@@ -10,7 +10,7 @@ import { X, Users, Radio } from 'lucide-react';
 import { toast } from 'sonner';
 import client from '@/lib/api/client';
 import { useAuth } from '@/lib/AuthContext';
-import { apiErrorMessage } from '@/lib/apiErrorMessage';
+import { apiErrorText } from '@/lib/serverText';
 import PeoplePicker, { type Person } from '@/components/messaging/PeoplePicker';
 import { token } from '@/lib/colorTokens';
 import { useTranslation } from 'react-i18next';
@@ -54,7 +54,7 @@ export default function CreateGroupDialog({ type, onClose, onCreated }: {
       onClose();
       router.push(`/messages/${data.id}`);
     } catch (err) {
-      toast.error(apiErrorMessage(err, isChannel ? t('messages.createChannelFailed') : t('messages.createGroupFailed')));
+      toast.error(apiErrorText(err, isChannel ? t('messages.createChannelFailed') : t('messages.createGroupFailed')));
       setBusy(false);
     }
   };

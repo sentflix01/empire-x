@@ -17,8 +17,8 @@ import { getSocket, connectSocket } from '@/lib/socket';
 import { useChatPresence } from '@/lib/useChatPresence';
 import { isUserOnline, type PresenceData } from '@/lib/presence';
 import { tickFor } from '@/lib/readReceipts';
-import { apiErrorMessage } from '@/lib/apiErrorMessage';
-import { chatTitle, chatAvatar, chatOtherUserId, inboxTime, uniqueChats, uniquePeople, type ChatSummary } from '@/lib/chatDisplay';
+import { apiErrorText } from '@/lib/serverText';
+import { chatTitle, chatAvatar, chatOtherUserId, inboxPreview, inboxTime, uniqueChats, uniquePeople, type ChatSummary } from '@/lib/chatDisplay';
 import { cn } from '@/lib/utils';
 import MessageTicks from '@/components/messaging/MessageTicks';
 import MessageSearch from '@/components/messaging/MessageSearch';
@@ -157,7 +157,7 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
       if (action === 'delete') await client.delete(`/api/messages/conversations/${row.id}/for-me`);
       if (action === 'accept') await client.post(`/api/messages/conversations/${row.id}/accept`);
       await load(['chats', 'business', 'requests', ...(boxes.archived ? ['archived' as const] : [])], true);
-    } catch (err) { toast.error(apiErrorMessage(err, t('messages.updateFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, t('messages.updateFailed'))); }
   };
 
   const empty: Record<Tab, { title: string; text: string }> = {
@@ -222,7 +222,7 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
         ))}
         {!loading && rows.length === 0 && (
           <li className="flex flex-col items-center px-6 py-20 text-center">
-            <p className="text-sm font-semibold">{q ? `No chats match “${q}”` : empty[tab].title}</p>
+            <p className="text-sm font-semibold">{q ? t('messages.noChatMatch', { q }) : empty[tab].title}</p>
             {!q && <p className="mt-1 max-w-xs text-xs text-muted-foreground">{empty[tab].text}</p>}
             {!q && tab === 'chats' && (
               <button type="button" onClick={() => setShowNew(true)} className="mt-4 h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">{t('messages.newMessageLabel')}</button>
@@ -266,7 +266,7 @@ function ChatRow({ c, me, selected, typing, online, onMenu }: {
   const unread = Number(c.unread_count) || 0;
   const isDm = c.type === 'dm';
   const mineLast = Boolean(c.last_message_id) && String(c.last_message_sender_id) === String(me);
-  const preview = typing ? t('messages.typing') : c.last_message || (c.is_request ? t('messages.request') : t('messages.noMessages'));
+  const preview = typing ? t('messages.typing') : inboxPreview(c.last_message as string | null | undefined) || (c.is_request ? t('messages.request') : t('messages.noMessages'));
 
   return (
     <li>
@@ -309,7 +309,7 @@ function ChatRow({ c, me, selected, typing, online, onMenu }: {
               )}
               {c.muted && <BellOff className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label={t('messages.muted')} />}
             </span>
-            <span className={cn('shrink-0 text-[11px]', unread ? 'font-semibold text-primary' : 'text-muted-foreground')}>{inboxTime(c.last_message_at)}</span>
+            <span className={cn('shrink-0 text-[11px]', unread ? 'font-semibold text-primary-subtle-foreground' : 'text-muted-foreground')}>{inboxTime(c.last_message_at)}</span>
           </span>
           <span className="mt-0.5 flex items-center justify-between gap-2">
             <span className={cn('flex min-w-0 items-center gap-1 truncate text-xs', typing ? 'italic text-primary' : 'text-muted-foreground', unread && !typing && 'font-semibold text-foreground')}>
@@ -322,7 +322,7 @@ function ChatRow({ c, me, selected, typing, online, onMenu }: {
             </span>
             {unread > 0 && (
               <span className={cn('flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-bold', c.muted ? 'bg-muted-foreground/40 text-background' : 'bg-primary text-primary-foreground')}
-                aria-label={`${unread} unread`}>
+                aria-label={t('messages.unread', { n: unread })}>
                 {unread > 99 ? '99+' : unread}
               </span>
             )}

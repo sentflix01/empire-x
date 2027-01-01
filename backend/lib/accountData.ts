@@ -334,7 +334,7 @@ export async function anonymizeAccount(db: Queryable, userId: string): Promise<v
   // the area, job, site and property details, Construction audit) do not.
   await db.query(
     `UPDATE orders SET buyer_name = NULL, buyer_phone = NULL, buyer_email = NULL, delivery_address = NULL, notes = NULL,
-                      transport_details = NULL, job_details = NULL
+                      transport_details = NULL, job_details = NULL, buyer_language = NULL
       WHERE buyer_id = $1`,
     [userId],
   );

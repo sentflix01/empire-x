@@ -20,3 +20,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/lib/chatRules.ts`
+
+**Language:** `messagePreview` uses the app's language for photos, files, products and order updates.

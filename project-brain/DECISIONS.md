@@ -5754,6 +5754,21 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   `frontend-next/test/map/fullScreenMap.test.tsx`.
 - **How to reverse:** revert the change; no data changed.
 
+### 2027-01-01 — The Home map searches the same way as the full-screen map
+
+- **Status:** Accepted (owner, 1 Jan 2027: "Fix the Home map search"). Extends "Search the full-screen map for a product or
+  service" (31 Dec 2026) to the small map on Home.
+- **Decision owner:** Project owner
+- **Problem:** the Home map kept the older search, which knows only products. "Haircut" or "hotel room" found nothing there and
+  something full screen. It also said "No results nearby" while a product pin was on the map.
+- **Decision:** both maps use one search, one marker and one card. Two details chosen while building, easy to change: the
+  kinds of business (shop, restaurant and so on) are one-tap searches, because as a filter they compared the kind of
+  business with the product's category and found almost nothing; and a search brings the map into view on a phone.
+- **Consequence:** a product sold by someone without a business no longer gets a pin in this search. It stays on the Nearby
+  page and in Search. `GET /api/maps/nearby/product-search` still answers but no screen uses it.
+- **Code:** `frontend-next/components/map/HomeMapTab.tsx`. **Tests:** `frontend-next/test/map/homeMapSearch.test.tsx`.
+- **How to reverse:** revert the change; no data changed.
+
 ### 2026-12-31 — The business profile has its own Edit button
 
 - **Status:** Accepted (owner, 31 Dec 2026: "Build the Edit button"). Changes the owner button in point 1 of "Profile is what
@@ -5829,6 +5844,22 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **How to reverse:** remove `TypeReminder` from `frontend-next/views/MyBusiness.tsx`; no data changed.
 - **Tests:** `frontend-next/test/business/myBusiness.test.tsx`.
 
+### 2027-01-01 — Gift card emails in the buyer's language
+
+- **Status:** Accepted (owner, 1 Jan 2027: "translate the gift card emails to Amharic"). Keeping the language with the order is
+  Proposed (owner to confirm).
+- **Decision owner:** Project owner
+- **Problem:** The server did not know which language a buyer uses. The code is emailed later, when the business confirms the
+  payment, so the buyer's browser is no longer there to ask.
+- **Decision:** the buying window sends the language in use; `en` or `am` is kept in `orders.buyer_language` (migrate148) and all
+  four emails about a gift order are written in it. Without one (older orders) they are in English. The language is
+  not sent to the seller's app with the order and is cleared when the buyer deletes their account. The texts are in
+  `backend/lib/giftEmails.ts`, not in the translation workbook, which only feeds the website.
+- **Options rejected:** both languages in every email (long, and the code is harder to find); the browser's `Accept-Language`
+  (many people use the app in Amharic on an English phone); a language setting on the account (guests have no account).
+- **How to reverse:** pass `'en'` in `emailGiftBuyer` (`backend/routes/directOrders.ts`); the column can stay or be dropped.
+- **Tests:** `backend/__tests__/giftEmails.test.ts`, `backend/test/db/giftCards.db.test.js`, `frontend-next/test/gifts/giftLanguage.test.tsx`.
+
 ### 2027-01-01 — Phone sign-up with Telegram and WhatsApp
 
 - **Status:** Accepted (owner, 1 Jan 2027: "Build both channels"): both channels, email optional, off until the owner has
@@ -5856,7 +5887,7 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   sent by a victim would let the scammer in).
 - **Paid option later:** WhatsApp replies beyond 1,000 a month (a payment card at Meta), or local SMS for people with neither app.
 - **Before launch:** a lawyer reads the privacy text (new data, and Meta and Telegram as providers outside Ethiopia).
-- **How to reverse:** turn both flags off. The header of `backend/db/migrate148.js` has the database steps.
+- **How to reverse:** turn both flags off. The header of `backend/db/migrate149.js` has the database steps.
 - **Sources (read 1 Jan 2027):** https://core.telegram.org/bots/telegram-login, https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing.md,
   https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/authentication-templates/authentication-templates.md,
   https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids.md, https://cloud.google.com/identity-platform/pricing

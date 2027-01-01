@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import { orderStatusText } from '@/lib/orderStatusText';
 
 interface OrderUpdateBubbleProps {
   metadata: Record<string, unknown>;
@@ -40,7 +41,7 @@ export default function OrderUpdateBubble({ metadata }: OrderUpdateBubbleProps) 
         </div>
         {status && (
           <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 capitalize ${statusClass}`}>
-            {status}
+            {orderStatusText(t, status)}
           </span>
         )}
       </div>
@@ -50,7 +51,7 @@ export default function OrderUpdateBubble({ metadata }: OrderUpdateBubbleProps) 
             href={`/orders/${orderId}`}
             className="block w-full text-center text-xs font-medium rounded-lg py-1.5 transition-colors bg-secondary text-foreground hover:bg-secondary/80"
           >
-            View Order
+            {t('messages.viewOrder')}
           </Link>
         </div>
       )}

@@ -40,7 +40,7 @@ export default function NewChatMenu({ onCreated }: { user?: unknown; contacts?: 
               <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center">
                 <Users className="w-4 h-4 text-primary" />
               </div>
-              New Group
+              {t('messages.newGroup')}
             </button>
             <div className="h-px bg-border/30" />
             <button
@@ -50,7 +50,7 @@ export default function NewChatMenu({ onCreated }: { user?: unknown; contacts?: 
               <div className="w-8 h-8 rounded-xl bg-brand-secondary/10 flex items-center justify-center">
                 <Radio className="w-4 h-4 text-brand-secondary" />
               </div>
-              New Channel
+              {t('messages.newChannel')}
             </button>
             <div className="h-px bg-border/30" />
             {/* Last seen, read receipts and who can message you live in one place. */}
@@ -59,7 +59,7 @@ export default function NewChatMenu({ onCreated }: { user?: unknown; contacts?: 
               <div className="w-8 h-8 rounded-xl bg-success/10 flex items-center justify-center">
                 <ShieldCheck className="w-4 h-4 text-success" />
               </div>
-              Message privacy
+              {t('messages.privacy')}
             </Link>
           </div>
         )}
