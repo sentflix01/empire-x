@@ -24,3 +24,5 @@ sonner toasts, and auth failures are handled globally by interceptors.
 **Integrations:** AuthContext (useAuth), zustand stores
 
 **Source file:** `frontend-next/views/Onboarding`
+
+**Language (31 December 2026):** all text is in `onboarding` in `locales/en.json`, with Amharic.

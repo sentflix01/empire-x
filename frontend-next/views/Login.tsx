@@ -23,6 +23,7 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import { useAuth } from '@/lib/AuthContext';
 import { safeReturnPath } from '@/lib/safeReturnPath';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
+import { serverText } from '@/lib/serverText';
 import { destinationAfterSignIn } from '@/lib/afterSignIn';
 import { checkEmail } from '@/lib/emailCheck';
 
@@ -225,8 +226,8 @@ function Login() {
   const messages = (
     <>
       {info && <div role="status" className="mb-4 rounded-lg bg-primary-subtle px-3 py-2.5 text-sm text-primary-subtle-foreground">{info}</div>}
-      {error && <div id="login-error" role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{error}</div>}
-      {/* A suspended account can still appeal, signed out (NB-012). */}
+      {error && <div id="login-error" role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{serverText(t, error)}</div>}
+      {/* A suspended account can still appeal, signed out (NB-012). `error` stays as the API sent it, for this check. */}
       {/suspended/i.test(error) && (
         <p className="-mt-2 mb-4 text-sm">
           <Link href="/appeal" className="text-primary hover:underline">{t('auth.appealSuspension')}</Link>

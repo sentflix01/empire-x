@@ -13,6 +13,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DateOfBirthField, { type DateOfBirthProblem } from '@/components/auth/DateOfBirthField';
 import { TERMS_VERSION } from '@/lib/legalVersions';
+import { serverText } from '@/lib/serverText';
 
 export interface AgeAndTermsAnswer {
   date_of_birth: string;
@@ -100,7 +101,7 @@ export default function AgeAndTermsForm({ id, submitLabel, onSubmit, error }: Ag
         </label>
         {fieldErrors.terms && <p id={`${id}-terms-error`} role="alert" className="mt-1.5 text-sm text-destructive">{fieldErrors.terms}</p>}
       </div>
-      {error && <div role="alert" className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{error}</div>}
+      {error && <div role="alert" className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{serverText(t, error)}</div>}
       <Button type="submit" className="w-full h-11 font-medium" disabled={busy}>
         {busy ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />{t('age.saving', 'Checking…')}</> : submitLabel}
       </Button>

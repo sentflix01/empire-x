@@ -5,7 +5,18 @@
 - `/referral` had its English written in the code, so the Amharic corrected on 31 December never showed. Its text is now in
   `referral` (English unchanged), with the invitation that is shared, the server's two refusals and the page tour's steps.
 - "Referral" is ግብዣ (invitation) in the menu, on this page and at sign-up. It was ጥሪ, which means a call.
+- On phones the page scrolls far enough that the floating buttons no longer cover "Apply".
 - `test/referral/referralLanguage.test.tsx` opens the page and fails when English is left. A native speaker should read the texts.
+
+## 2026-12-31 — Sign in, Create account and the password pages in Amharic
+
+- `/login`, `/register`, the date-of-birth and Terms step, the name screen after signing up, `/forgot-password`, `/reset-password`,
+  the "private business" notice and their page tour steps. Older lines were corrected to the polite form and to ፓስወርድ.
+- The sign-in API often sends an English sentence without an error `code`. `lib/serverText.ts` shows the listed ones
+  (`auth.server` in `en.json`) in the person's language; a test checks that the API still sends those exact words.
+- The Google button follows the chosen language. It was always in English.
+- The logo on the name screen has `role="img"`, so its label is allowed and read out (WCAG 4.1.2).
+- A native speaker and a lawyer should read the consent and age text before the production launch.
 
 ## 2026-12-31 — Four small Amharic corrections
 

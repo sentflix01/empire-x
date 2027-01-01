@@ -111,7 +111,8 @@ function Referral() {
   }
 
   return (
-    <div className="max-w-lg mx-auto space-y-4">
+    // Room at the end on phones, so the floating buttons do not cover "Apply".
+    <div className="max-w-lg mx-auto space-y-4 pb-32 md:pb-0">
       {/* Header */}
       <div className="flex items-center gap-3 pt-1">
         <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center shrink-0">
