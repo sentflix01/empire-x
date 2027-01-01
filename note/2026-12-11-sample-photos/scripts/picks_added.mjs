@@ -653,6 +653,8 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "Ng3xrviPrhk", A car being rinsed with a readable number plate: now A car mirror covered in soap foam (batch 139).
+  "Car Wash": "id:r5JYj9BtIVo",
   // Was "06Y5s9FPbXc", A dark waiting area with a readable airline name outside: now A bright, clean airport hall (batch 138).
   "Airport Shuttle": "id:_AdACURSeBk",
   // Was "RndRFJ1v1kk", A dark bakery with a readable bakery name: now A baker shaping dough into rolls (batch 138).
@@ -871,6 +873,10 @@ export const B = {
 // G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
+  // Was "tGtWKDdicn4", Cattle as dark outlines in a dark field: now Brown cows grazing in a green field (batch 139).
+  "Cattle Ranch": {"tGtWKDdicn4": "id:eGFmwUY20Ag"},
+  // Was "lRSChvh1Mhs", A tiny car in a dark landscape: now Driving a red car along a sunny coast road (batch 139).
+  "Car Rental": {"lRSChvh1Mhs": "id:-fW7YPjhifk"},
   // Was "9MSh_1-_slY", Dark seats in an airport hall: now Rows of clean seats inside a shuttle bus (batch 138).
   "Airport Shuttle": {"9MSh_1-_slY": "id:xhGoslHNDP8"},
   // Was "54bvLAWhWAM", A calculator with a readable maker's name beside scissors: now A calculator and pen on a red notebook (batch 138).
@@ -908,7 +914,8 @@ export const G = {
   // Was "6mcVaoGNz1w", A coach at night: now Travellers in orange seats on a coach, seen from behind (batch 128).
   "Tour Charter": {"6mcVaoGNz1w": "id:gtEarbgbTfg"},
   // Was "CtRE4_4L7b8", a dim field from above: now a harvester and tractor from above in daylight (batch 127).
-  "Farm Machinery": {"CtRE4_4L7b8": "id:aAAXPgwyMtc"},
+  // Was "GNhlIrxu1h0", A tiny tractor seen from high above: now A large red tractor on a field (batch 139).
+  "Farm Machinery": {"CtRE4_4L7b8": "id:aAAXPgwyMtc", "GNhlIrxu1h0": "id:-MRR3ZV5XQw"},
   // Was "pu20JkUx--A", a black and white barber table: now hands holding up brushes and scissors (batch 127).
   "Barber Supply": {"pu20JkUx--A": "id:KVVjmb3IIL8"},
   // Was "ZSPBhokqDMc", a blurred notebook: now a bright fan of colour swatches (batch 126).
@@ -1071,7 +1078,8 @@ export const G = {
   // Was "5OXE3KjDEfI", feet with a strong red tint: now feet in a bowl of water with flowers (batch 104).
   "Reflexology": {"aof9V5B3EmQ": "id:shlQ0Y190No", "5OXE3KjDEfI": "id:qeuJczNo54w"},
   // Was "ujTIkY_OAas", the same chair and papers: now a microphone in front of a crowd (batch 102).
-  "Event Management": {"ujTIkY_OAas": "id:LETdkk7wHQk"},
+  // Was "ITF7fD0TSCY", A conference room with a readable company name on the screen: now Rows of chairs ready for an event (batch 139).
+  "Event Management": {"ujTIkY_OAas": "id:LETdkk7wHQk", "ITF7fD0TSCY": "id:AUbnq-kgX40"},
   // Was "9IcKPSQ9G5Q", a vase on a white background: now a group of people joining hands (batch 102).
   "Mental Health": {"9IcKPSQ9G5Q": "id:Zyx1bK9mqmA"},
   // Was "zOVRgigQMQA", the same very dark hillside: now bright green terraced fields (batch 102).
@@ -1124,7 +1132,8 @@ export const G = {
   "Medical Waste": {"-olz676A3IU": "id:Sr7YIVy99pA", "zsKFQs2kDpM": "id:1SutQMy6UVU"},
   // Was "0sT9YhNgSEs", an empty meeting room: now rows of desks with computers (batch 100).
   // Was "qr4d407hSjo", a home desk: now a headset on a keyboard (batch 105).
-  "Call Center": {"0sT9YhNgSEs": "id:pYlBAu3de0w", "qr4d407hSjo": "id:y2bpSSuGR98"},
+  // Was "eveI7MOcSmw", A laptop with a readable screen: now An office desk phone close up (batch 139).
+  "Call Center": {"0sT9YhNgSEs": "id:pYlBAu3de0w", "qr4d407hSjo": "id:y2bpSSuGR98", "eveI7MOcSmw": "id:WQqViZ_Zd8M"},
   // Was "avvyNj7FWb8", rows of empty cabin seats: now the cockpit of an airliner on the ground (batch 100).
   // Was "_EIwgIWQh7A", a cabin ceiling: now a small plane's cockpit above the clouds (batch 100).
   // Was "yQIMP9TV9HQ", a dim view past a plane wing: now a close-up of cockpit controls (batch 125).
@@ -1179,7 +1188,8 @@ export const G = {
   // Was "dFohf_GUZJ0", a dark classroom: now a pile of colourful letters (batch 120).
   "Language School": {"OyCl7Y4y0Bk": "id:LpiBFfvyqgg", "dFohf_GUZJ0": "id:8HLMLrkyLvE"},
   // Was "ohLL3ohmRX4", a photo credited to the company account "Hyundai Motor Group": now a hand washing a foam-covered car with a wash mitt (batch 62).
-  "Car Wash": {"ohLL3ohmRX4": "id:4KUiiAK16PA"},
+  // Was "iSGFmUqBAbU", A foamy car with a readable number plate: now A red car between the brushes of a car wash (batch 139).
+  "Car Wash": {"ohLL3ohmRX4": "id:4KUiiAK16PA", "iSGFmUqBAbU": "id:5A0iVZ8EEZU"},
   // Was "QmH_pfIuojQ", a photo credited to the business account "Waves Barbershop": now a quilted leather barber chair in a dimly lit barbershop (batch 62).
   // Was "AXurvQTtO3Y", a very dark barbershop seen through glass: now a barber cutting a man's hair with scissors and a comb (batch 117).
   "Men's Salon": {"QmH_pfIuojQ": "id:BBGyxhtPpC0", "AXurvQTtO3Y": "id:Sb5TuW7Nr1o"},
