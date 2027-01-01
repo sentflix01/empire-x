@@ -5340,8 +5340,30 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/`. Tests:
   `frontend-next/test/profile/`, `frontend-next/test/business/myBusiness.test.tsx`.
 
+### 2027-01-01 — Selling tools only for owners; the + menu goes from the shortest words to the longest
+
+- **Status:** Accepted (owner, 1 Jan 2027, after the plan was read back: "Shortest on top"). It changes two points of
+  "Quick actions for owners" (2026-12-31, below): the order of the menu, and Orders in the top bar for everyone.
+- **Decision owner:** Project owner
+- **Decision:**
+  1. An **owner** has at least one business (`has_business`); everyone else signed in uses the app socially. Only owners
+     see the Orders icon, Orders and Coupons in the account menu, Create Showroom, Showroom Studio, the Studio and
+     "Promote now" boxes beside the page, and "List product" in Marketplace (the server refuses it without a business).
+  2. People without a business keep **Start a business**, the cart and Marketplace. What they bought is **My Purchases**
+     in the account menu: Orders without the My Sales tab.
+  3. Both + menus go from the **shortest words at the top to the longest at the bottom**.
+- **Details chosen while building:** the words are measured as they show, so the order is right in every language and for
+  Products, Services or both. The order is set when the menu opens and stays while it is open. A list of businesses keeps
+  its own order. Someone who deleted their business and has sales left still sees My Sales. Visitors see what they saw
+  before. This changes what is shown; the server's own checks are unchanged. Pages opened by their address still open.
+- **Options rejected:** removing Orders completely for people without a business (they could not find their purchases).
+- **How to reverse:** revert the change.
+- **Consequences:** `components/layout/AppLayout.tsx`, `components/QuickActions.tsx`, `views/Orders.tsx`,
+  `views/Marketplace.tsx`, `docs/product/SELLER_HANDBOOK.md`, `docs/frontend/COMPONENTS.md`.
+
 ### 2026-12-31 — Quick actions for owners: product, messages, story, products/services, site; Orders in the top bar
 
+- **Update (1 Jan 2027):** the order of the menu changed, and the Orders icon is only for owners (entry above).
 - **Status:** Accepted (owner, 31 Dec 2026: "Yes, build it", after the plan was read back). It changes the owner's list in
   "Quick actions button" (2026-12-30, below); the button, its Page guide and its flag stay.
 - **Decision owner:** Project owner
