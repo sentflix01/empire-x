@@ -2047,6 +2047,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1704026437826-7a316f21494d": { name: "William Warby", username: "wwarby" },
   "photo-1704455306251-b4634215d98f": { name: "Kari Bjorn Photography", username: "karibjorn" },
   "photo-1704621354138-e124277356f2": { name: "Kate Laine", username: "kikimora33" },
+  "photo-1704696738913-371c957ce2ec": { name: "engin akyurt", username: "enginakyurt" },
   "photo-1704796141009-5ed5cc8ca5f3": { name: "Lorenzo Hamers", username: "lorenzohamers" },
   "photo-1705088295609-3ce7befbe8ee": { name: "Gourmet Lenz", username: "gourmetlenz" },
   "photo-1705248382836-3618e25706d0": { name: "Victor Volkov", username: "lensyfoxography" },

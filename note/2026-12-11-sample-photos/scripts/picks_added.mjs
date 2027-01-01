@@ -525,7 +525,8 @@ export const A = {
 // the first pick. The photo record is in ../added_photos.json. Applied by add_items.mjs, merged by gen.mjs.
 export const H = {
   // Was "ReOks473OQ8", A fish stall with a readable stall name and faces: now Fresh fish, crab legs and shrimps on ice (batch 140).
-  "Fish Market": "id:tHjXXy1kk_Q",
+  // Was "tHjXXy1kk_Q", Fish with crab, shrimps and lobster, which many customers in Ethiopia do not eat; before that, ReOks473OQ8, a stall with a readable name and faces: now Whole fresh fish on ice (batch 140).
+  "Fish Market": "id:pYzsJK1dtW0",
   // Was "gWGgfIUNFuA", Hair samples beside business cards with a person's name: now Long curly black hair seen from behind (batch 140).
   "Hair Extensions": "id:zd34nkm8nEk",
   // Was "Ep7llSmzHmQ", A tiny rider on a forest track: now Cyclists on a mountain road (batch 138).
