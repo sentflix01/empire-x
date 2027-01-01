@@ -30,6 +30,7 @@ import { hasFirstSellerPrice } from './firstSellerPrice';
 import { withPlanLock } from './planLock';
 import { invalidateSubCache } from '../middleware/tierLimit';
 import { personProfileJoin } from './personProfile';
+import { saveNotice, planPaidNotice } from './notices';
 
 export class CheckoutError extends Error {
   constructor(public status: number, public code: string, message: string, public details: Record<string, unknown> = {}) {
@@ -236,15 +237,7 @@ export async function confirmPayment(txRef: string): Promise<{ outcome: ConfirmO
       [payment.id, periodStart, periodEnd],
     );
     if (payment.user_id) {
-      await client.query(
-        `INSERT INTO notifications (user_id, type, title, body, link) VALUES ($1, 'business', $2, $3, $4)`,
-        [
-          payment.user_id,
-          'Payment received',
-          `Your ${planForTier(tier).label} plan is active until ${periodEnd.toDateString()}. Your receipt is in Billing history.`,
-          `/business/subscription?businessId=${payment.business_id}`,
-        ],
-      );
+      await saveNotice(client, payment.user_id, 'business', planPaidNotice(planForTier(tier).label, periodEnd), `/business/subscription?businessId=${payment.business_id}`);
     }
     if (payment.draft_id && payment.user_id) {
       draftToPublish = { id: payment.draft_id, ownerId: payment.user_id, businessId: payment.business_id ?? undefined };

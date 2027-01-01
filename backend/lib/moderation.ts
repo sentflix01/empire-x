@@ -34,6 +34,7 @@ import { claimAlert, notifyAllAdmins } from './alerts';
 import { refreshLastMessage } from './messaging';
 import { getPrimaryFrontendUrl } from './frontendUrl';
 import { invalidateCache } from '../middleware/cache';
+import { type NoticeText, type Notice, saveNotice, decisionNotice, APPEAL_HINT_AM, reportOutcomeNotice, reportClosedNotice, siteRestoredNotice } from './notices';
 
 type Queryable = Pick<PoolClient, 'query'>;
 
@@ -95,12 +96,9 @@ export const APPEAL_LINK = '/account/standing';
 export const APPEAL_HINT = 'If you think we got this wrong, you can appeal once within 180 days: open this notice or Privacy & Security → Account standing, '
   + 'or, if your account is suspended, go to /appeal and confirm your email with a code. Where possible, a different person reviews it.';
 
-async function notify(db: Queryable, userId: string, title: string, body: string, link: string | null): Promise<void> {
-  const { rows: [row] } = await db.query(
-    `INSERT INTO notifications (user_id, type, title, body, link) VALUES ($1, 'moderation', $2, $3, $4) RETURNING *`,
-    [userId, title.slice(0, 200), body.slice(0, 1000), link],
-  );
-  if (row) emitNotification(userId, row as Record<string, unknown>);
+async function notify(db: Queryable, userId: string, n: Notice, link: string | null): Promise<void> {
+  const cut = (text: NoticeText) => ({ title: text.title.slice(0, 200), body: text.body.slice(0, 1000) });
+  emitNotification(userId, await saveNotice(db, userId, 'moderation', { ...cut(n), am: cut(n.am) }, link));
 }
 
 // ── Automated flags ──────────────────────────────────────────────────────────
@@ -645,15 +643,7 @@ export interface ActionResult {
 }
 
 /** Owner's notice. The appeal hint is added to every decision an owner can appeal (removal, warning, suspension). */
-function ownerNotice(action: ModerationAction, label: string, reason: string | null): { title: string; body: string } {
-  const title = action === 'remove_content' ? (label === 'website' ? 'Your website was taken down' : `Your ${label} was removed`)
-    : action === 'ban' ? 'Your account has been suspended' : `Warning about your ${label}`;
-  const base = action === 'warn'
-    ? `Your ${label} was reported and breaks the community guidelines. Reason: ${reason}. Further breaches can lead to removal or suspension.`
-    : `Reason: ${reason}`;
-  // Keep the notice within the 1000-character notification body.
-  return { title, body: APPEAL_HINT ? `${base.slice(0, 999 - APPEAL_HINT.length)} ${APPEAL_HINT}` : base };
-}
+const ownerNotice = (action: ModerationAction, label: string, reason: string | null) => decisionNotice(action, label, reason, { en: APPEAL_HINT, am: APPEAL_HINT_AM });
 
 /**
  * Applies a moderation action to a report's target and closes the report and
@@ -764,16 +754,12 @@ export async function actOnReport(reportId: string, action: ModerationAction, re
     const label = TARGET_LABEL[targetType];
     // Statement of reasons to the owner of the content (DSA Art. 17).
     if (ownerId && action !== 'dismiss') {
-      const notice = ownerNotice(action, label, reason);
-      await notify(client, ownerId, notice.title, notice.body, APPEAL_LINK);
+      await notify(client, ownerId, ownerNotice(action, label, reason), APPEAL_LINK);
     }
     // Tell each person who reported it what happened (not the automated flags).
     const reporters = [...new Set(closed.map((r) => r.reporter_id).filter((id): id is string => Boolean(id) && id !== ownerId))];
-    const outcomeText = action === 'dismiss' ? 'We reviewed it and found no breach of our guidelines.'
-      : action === 'remove_content' ? (label === 'website' ? 'We took the website down.' : `We removed the ${label}.`)
-        : action === 'ban' ? 'We suspended the account responsible.' : 'We warned the person responsible.';
     for (const reporterId of reporters) {
-      await notify(client, reporterId, 'Update on your report', `Thanks for your report about a ${label}. ${outcomeText}`, null);
+      await notify(client, reporterId, reportOutcomeNotice(label, action), null);
     }
 
     const { rows: [updated] } = await client.query('SELECT * FROM reports WHERE id = $1', [reportId]);
@@ -823,8 +809,7 @@ export async function setReportStatus(reportId: string, status: string, note: st
   );
   if (!report) return null;
   if (closing && report.reporter_id) {
-    await notify(pool, String(report.reporter_id), 'Update on your report',
-      status === 'dismissed' ? 'We reviewed your report and found no breach of our guidelines.' : 'We reviewed your report and closed it.', null)
+    await notify(pool, String(report.reporter_id), reportClosedNotice(status === 'dismissed'), null)
       .catch((err) => logger.warn({ err: (err as Error).message }, 'moderation: reporter notification failed'));
   }
   await auditLog({
@@ -869,12 +854,11 @@ export async function takeDownSiteAsAdmin(siteId: string, reason: string | null,
     );
     const ownerId = String(site.owner_id);
     if (!alreadyDown) {
-      const notice = ownerNotice('remove_content', 'website', reason);
-      await notify(client, ownerId, notice.title, notice.body, APPEAL_LINK);
+      await notify(client, ownerId, ownerNotice('remove_content', 'website', reason), APPEAL_LINK);
     }
     const reporters = [...new Set(closed.map((r) => r.reporter_id).filter((id): id is string => Boolean(id) && id !== ownerId))];
     for (const reporterId of reporters) {
-      await notify(client, reporterId, 'Update on your report', 'Thanks for your report about a website. We took the website down.', null);
+      await notify(client, reporterId, reportOutcomeNotice('website', 'remove_content'), null);
     }
     await client.query('COMMIT');
     result = { owner_id: ownerId, decision_id: String(decision.id), already_down: alreadyDown };
@@ -905,8 +889,7 @@ export async function restoreSiteAsAdmin(siteId: string, note: string | null, ac
     await client.query('BEGIN');
     restored = await restoreSite(client, siteId);
     if (restored) {
-      const change = restored.status === 'published' ? 'Your website is live again at the same address.' : 'Your website is back in your Studio.';
-      await notify(client, restored.ownerId, 'Your website was restored', `${change} Note from our team: ${note}`.slice(0, 1000), null);
+      await notify(client, restored.ownerId, siteRestoredNotice(restored.status === 'published', note), null);
     }
     await client.query('COMMIT');
   } catch (err) {

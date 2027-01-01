@@ -669,6 +669,8 @@ skip the fee (review 2026-11-29). A quote may come before that choice.
 
 ### Push notifications
 
+A push message that goes with a notification is in Amharic when the account uses Amharic (`users.language`), else in English.
+
 - `POST /api/push/subscribe` with `{ endpoint, keys: { p256dh, auth } }` saves this browser for the signed-in account. An address
   belongs to whoever subscribed last on that browser, and an account keeps its 10 newest browsers.
 - The endpoint must be an `https` address of a browser push service (Google, Mozilla, Apple or Windows; `PUSH_EXTRA_HOSTS` adds
@@ -1884,6 +1886,8 @@ Your notifications, newest first: `{ notifications: [...], next_cursor }`.
 - **`days=1..90`:** everything from the last N days, up to 500 (the Notifications page asks for 7).
 - **`cursor=<created_at>`:** older than that; `next_cursor` is null when there's nothing more.
 - **Also:** `limit` (default 20, max 200), `is_read`, `sort=unread_first`.
+- **Language:** `title` and `body` are in English, `title_am` and `body_am` in Amharic. The app shows the one its screen is in. The
+  Amharic is null when there is only one text: saved before migrate152, or typed by a person. `new_notification` carries all four.
 
 Notifications are kept; nothing deletes them except you (`DELETE /api/notifications/:id`) or deleting your account.
 

@@ -7,6 +7,7 @@
 import pool from '../db/pool';
 import logger from './logger';
 import { queueNotification } from './queue';
+import { loyaltyFullNotice } from './notices';
 
 export const MIN_NEEDED = 2;
 export const MAX_NEEDED = 20;
@@ -143,8 +144,7 @@ export async function tellWhenFull(order: { buyer_id?: unknown; business_id?: un
       [order.business_id, order.buyer_id]);
     if (!full) return;
     await queueNotification({
-      userId: String(order.buyer_id), type: 'business', title: `Your loyalty card is full: ${full.reward}`,
-      body: `Ask ${full.business ?? 'the business'} for your reward.`, link: full.site ? `/showrooms/${full.site}` : '/orders',
+      userId: String(order.buyer_id), type: 'business', ...loyaltyFullNotice(full.reward, full.business ?? null), link: full.site ? `/showrooms/${full.site}` : '/orders',
     });
   } catch (err) {
     // Never in the way of the order itself.

@@ -33,7 +33,7 @@ function buildNoticeHtml(businessName, day, subscriptionUrl) {
   return `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#172033">
     <h1 style="font-size:22px">Nodbusiness subscription update</h1>
     <p>This notice is about <strong>${title}</strong>.</p><p>${content}</p>
-    ${day < 10 ? `<p>${FREE_HINT}</p><p><a href="${escapeHtml(subscriptionUrl)}">Review your subscription</a></p>` : ''}
+    ${day < 10 ? `<p>${noticeTexts().FREE_HINT}</p><p><a href="${escapeHtml(subscriptionUrl)}">Review your subscription</a></p>` : ''}
     <p style="color:#667085;font-size:13px">Customer purchases are paid to the business owner or its selected payment provider. Nodbusiness does not hold those customer funds.</p>
   </div>`;
 }
@@ -144,18 +144,12 @@ function formatDay(date) {
   return new Date(date).toDateString();
 }
 
-/** Shown only to websites that do not fit Free; the others have already moved there. */
-const FREE_HINT = 'Or make it fit Free: one website, basic sections only, up to 50 products and services. Then publish it again.';
+/** The notification texts (TypeScript, loaded lazily). */
+const noticeTexts = () => require('../lib/notices');
 
 /** The in-app text for each expiry notice; it reaches owners even when email fails. */
-function expiryInAppNotice(row, day) {
-  const name = row.business_name || 'your business';
-  const removal = formatDay(new Date(new Date(row.current_period_end).getTime() + 10 * DAY));
-  if (day === 0) return { title: 'Your plan has ended', body: `${name} stays visible for 24 hours. Renew to keep it online. ${FREE_HINT}` };
-  if (day === 3 || day === 7) return { title: 'Your website is hidden', body: `Renew ${name} to make it visible again. It will be removed on ${removal} if it stays unpaid. ${FREE_HINT}` };
-  if (day === 9) return { title: 'Last day to renew', body: `${name} and its website will be removed tomorrow unless you renew today.` };
-  return { title: 'Business profile removed', body: `${name} was removed because its plan stayed unpaid. Your Nodbusiness account is still available.` };
-}
+const expiryInAppNotice = (row, day) =>
+  noticeTexts().planEndedNotice(row.business_name, day, new Date(new Date(row.current_period_end).getTime() + 10 * DAY));
 
 /**
  * One in-app notification per business, period and notice. Claimed in
@@ -169,10 +163,7 @@ async function sendInAppNotice(row, key, notice) {
     [row.business_id, row.current_period_end, `${key}:app`],
   );
   if (!claim.rowCount) return false;
-  await pool.query(
-    `INSERT INTO notifications (user_id, type, title, body, link) VALUES ($1, 'business', $2, $3, $4)`,
-    [row.owner_id, notice.title, notice.body, `/business/subscription?businessId=${row.business_id}`],
-  );
+  await noticeTexts().saveNotice(pool, row.owner_id, 'business', notice, `/business/subscription?businessId=${row.business_id}`);
   return true;
 }
 
@@ -208,10 +199,7 @@ async function processRenewalReminders(now, sendEmail, free) {
     const name = row.business_name || 'your business';
     try {
       const movesToFree = await free.fits(row.business_id);
-      if (await sendInAppNotice(row, 'renew_3d', {
-        title: trial ? 'Your free period ends soon' : 'Your plan ends soon',
-        body: `${name}: ${trial ? 'the free period' : 'the plan'} ends on ${formatDay(row.current_period_end)}. ${movesToFree ? 'Your website then moves to Free and stays online.' : 'Renew to keep your website published.'}`,
-      })) sent++;
+      if (await sendInAppNotice(row, 'renew_3d', noticeTexts().planEndsSoonNotice(row.business_name, trial, row.current_period_end, movesToFree))) sent++;
       if (!row.email) continue;
       const claim = await pool.query(
         `INSERT INTO business_subscription_notices (business_id, period_end, notice_key)
@@ -406,13 +394,7 @@ async function runBusinessSubscriptionLifecycle(now = new Date(), options = {}) 
       const moved = await free.move(row.business_id, now, daysOverdue >= 9);
       if (moved) {
         movedToFree++;
-        await sendInAppNotice(row, 'moved_to_free', moved === 'offline' ? {
-          title: 'Your plan has ended',
-          body: `${row.business_name || 'Your business'} has no published website, so it is now on the Free level and offline. Everything is saved. Publish a website with basic sections for free, or choose a plan.`,
-        } : {
-          title: 'Your website is now on Free',
-          body: `The plan of ${row.business_name || 'your business'} has ended. Your website stays online on the Free level: basic sections and up to 50 products and services.`,
-        });
+        await sendInAppNotice(row, 'moved_to_free', noticeTexts().movedToFreeNotice(row.business_name, moved === 'offline'));
         continue;
       }
     } catch (err) {

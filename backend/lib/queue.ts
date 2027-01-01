@@ -12,6 +12,7 @@
  */
 import logger from './logger';
 import { isRedisBypassed } from './redis';
+import { type NoticeText } from './notices';
 
 /** db/pool.ts has only a default export; test mocks return the pool itself. */
 function loadPool(): import('pg').Pool {
@@ -43,6 +44,8 @@ export interface NotificationJobData {
   body?: string;
   link?: string;
   type?: string;
+  /** The same text in Amharic (lib/notices.ts). */
+  am?: NoticeText;
 }
 
 export interface AiJobData {
@@ -198,17 +201,17 @@ export async function queueNotification(data: NotificationJobData): Promise<void
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const pool = loadPool();
     const { emitNotification } = require('../socket') as typeof import('../socket');
-    const { sendPushToUser } = require('../routes/push') as { sendPushToUser: (uid: string, title: string, body: string, link: string) => Promise<void> };
-    const { userId, title, body = '', link = '/notifications', type = 'info' } = data;
+    const { sendPushToUser } = require('../routes/push') as { sendPushToUser: (uid: string, title: string, body: string, link: string, am?: NoticeText) => Promise<void> };
+    const { userId, title, body = '', link = '/notifications', type = 'info', am } = data;
 
     const { rows } = await pool.query(
-      `INSERT INTO notifications (user_id, type, title, body, link)
-       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-      [userId, type, title, body, link],
+      `INSERT INTO notifications (user_id, type, title, body, link, title_am, body_am)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+      [userId, type, title, body, link, am?.title ?? null, am?.body ?? null],
     );
     const notif = rows[0] as Record<string, unknown>;
     emitNotification(userId, notif);
-    sendPushToUser(userId, title, body, link).catch(() => undefined);
+    sendPushToUser(userId, title, body, link, am).catch(() => undefined);
   };
 
   if (q) {
@@ -450,16 +453,16 @@ export async function startWorkers(): Promise<void> {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const pool = loadPool();
     const { emitNotification } = require('../socket') as typeof import('../socket');
-    const { sendPushToUser } = require('../routes/push') as { sendPushToUser: (uid: string, title: string, body: string, link: string) => Promise<void> };
-    const { userId, title, body = '', link = '/notifications', type = 'info' } = job.data;
+    const { sendPushToUser } = require('../routes/push') as { sendPushToUser: (uid: string, title: string, body: string, link: string, am?: NoticeText) => Promise<void> };
+    const { userId, title, body = '', link = '/notifications', type = 'info', am } = job.data;
     const { rows } = await pool.query(
-      `INSERT INTO notifications (user_id, type, title, body, link)
-       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-      [userId, type, title, body, link],
+      `INSERT INTO notifications (user_id, type, title, body, link, title_am, body_am)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+      [userId, type, title, body, link, am?.title ?? null, am?.body ?? null],
     );
     const notif = rows[0] as Record<string, unknown>;
     emitNotification(userId, notif);
-    sendPushToUser(userId, title, body, link).catch(() => undefined);
+    sendPushToUser(userId, title, body, link, am).catch(() => undefined);
     logger.debug({ userId, title }, 'Notification sent via queue');
   });
 

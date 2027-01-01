@@ -6,6 +6,8 @@ import { emitNotification } from '../socket';
 import { uuidParams } from '../lib/uuidParams';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
+import { saveNotice } from '../lib/notices';
+import { deliveryNotice } from '../lib/orderNotices';
 
 const router = Router();
 
@@ -77,11 +79,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       `UPDATE orders SET updated_at=NOW() WHERE id=$1`,
       [order_id],
     );
-    const { rows: [notif] } = await pool.query(
-      `INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'order',$2,$3,'/orders',false) RETURNING *`,
-      [order.buyer_id, `📦 Delivery update: ${status}`, note ?? `Your order for ${order.product_title} is ${status}`],
-    );
-    emitNotification(order.buyer_id as string, notif as Record<string, unknown>);
+    emitNotification(order.buyer_id as string, await saveNotice(pool, order.buyer_id, 'order', deliveryNotice(order, status, note), '/orders'));
     res.status(201).json(rows[0]);
   } catch { res.status(500).json({ error: 'Failed to add delivery update' }); }
 });

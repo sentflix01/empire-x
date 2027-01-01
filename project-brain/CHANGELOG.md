@@ -1,5 +1,16 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Notifications in Amharic
+
+- Notifications about orders, bookings, payments, messages, posts, follows, plans, moderation and the rest are saved in English and
+  Amharic (`backend/lib/notices.ts`, `backend/lib/orderNotices.ts`, migrate152). The list and the pop-up show the language the app
+  is in and switch with it.
+- The phone message that goes with one follows the account's language (`users.language`).
+- The saved English is unchanged: both versions saved the same texts in the database tests. Three phone messages now use the words
+  of the list: low stock ("units left"), a return request ("for order") and a payment through Chapa ("was confirmed").
+- Older notifications stay in English. What a person typed stays as typed. Telegram messages are still English. A native speaker should
+  read the Amharic.
+
 ## 2027-01-01 — Create account, sign in and Marketplace no longer log an error in Amharic
 
 - On most visits after the first, `/register`, `/login`, `/forgot-password`, `/choose-mode`, `/marketplace` and

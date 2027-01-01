@@ -33,6 +33,7 @@ import * as apiError from '../lib/apiError';
 import { planLocked } from '../lib/planLock';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
+import { saveNotice, lowStockNotice, priceDropNotice } from '../lib/notices';
 
 const router = Router();
 
@@ -481,12 +482,11 @@ router.put('/:id', requireAuth, planLocked((req) => 'business_id' in (req.body ?
       const prev = parseInt(String(existing.stock ?? '0'), 10);
       const next = parseInt(String(body.stock), 10);
       if (prev > LOW_STOCK_THRESHOLD && next <= LOW_STOCK_THRESHOLD && next >= 0) {
-        pool.query(
-          `INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'order',$2,$3,$4,false) RETURNING *`,
-          [existing.seller_id, `⚠️ Low stock: ${existing.title}`, `Only ${next} unit${next!==1?'s':''} left.`, `/products/edit?id=${req.params.id}`],
-        ).then(({rows:[notif]}) => {
-          emitNotification(existing.seller_id as string, notif as Record<string,unknown>);
-          sendPushToUser(existing.seller_id as string, `⚠️ Low stock: ${existing.title}`, `Only ${next} left.`, `/products/edit?id=${req.params.id}`).catch(()=>undefined);
+        const n = lowStockNotice(existing.title, next);
+        const edit = `/products/edit?id=${req.params.id}`;
+        saveNotice(pool, existing.seller_id, 'order', n, edit).then((row) => {
+          emitNotification(existing.seller_id as string, row);
+          sendPushToUser(existing.seller_id as string, n.title, n.body, edit, n.am).catch(()=>undefined);
         }).catch(()=>undefined);
       }
     }
@@ -503,21 +503,15 @@ router.put('/:id', requireAuth, planLocked((req) => 'business_id' in (req.body ?
         const alertIds = alerts.map((a: Record<string,unknown>) => a.id);
         await pool.query('UPDATE price_alerts SET is_triggered=TRUE WHERE id=ANY($1::uuid[])', [alertIds]);
         // Bulk INSERT notifications
-        const userIds = alerts.map((a: Record<string,unknown>) => a.user_id as string);
-        const values = userIds.flatMap((uid, i) => [
-          uid, `🏷️ Price drop! ${existing.title}`,
-          `Price dropped to ${newPrice.toLocaleString()} ${String(existing.currency ?? 'ETB')} — your target was ${alerts[i].target_price}`,
-          `/products/${req.params.id}`, 'order',
-        ]);
-        const placeholders = userIds.map((_,i) => `($${i*5+1},$${i*5+5},$${i*5+2},$${i*5+3},$${i*5+4},false)`).join(',');
+        const link = `/products/${req.params.id}`;
+        const drops = alerts.map((a: Record<string,unknown>) => ({ userId: String(a.user_id), n: priceDropNotice(existing.title, newPrice, String(existing.currency ?? 'ETB'), a.target_price) }));
+        const placeholders = drops.map((_,i) => `($${i*6+1},'order',$${i*6+2},$${i*6+3},$${i*6+4},false,$${i*6+5},$${i*6+6})`).join(',');
         const { rows: notifs } = await pool.query(
-          `INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ${placeholders} RETURNING *`,
-          values,
+          `INSERT INTO notifications (user_id,type,title,body,link,is_read,title_am,body_am) VALUES ${placeholders} RETURNING *`,
+          drops.flatMap(({ userId, n }) => [userId, n.title, n.body, link, n.am.title, n.am.body]),
         );
-        for (const notif of notifs) {
-          emitNotification(notif.user_id as string, notif as Record<string,unknown>);
-          sendPushToUser(notif.user_id as string, notif.title as string, notif.body as string, `/products/${req.params.id}`).catch(()=>undefined);
-        }
+        for (const notif of notifs) emitNotification(notif.user_id as string, notif as Record<string,unknown>);
+        for (const { userId, n } of drops) sendPushToUser(userId, n.title, n.body, link, n.am).catch(()=>undefined);
       }).catch((err: Error) => logger.error({ err: err.message }, 'Price alert bulk notification failed'));
     }
 

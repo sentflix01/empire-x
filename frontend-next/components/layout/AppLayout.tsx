@@ -3,6 +3,7 @@ import TryDemoButton from '@/components/landing/TryDemoButton';
 import { userInitial as initialOf } from '@/lib/userInitial';
 import React, { useState, useEffect, useEffectEvent, useRef } from "react";
 import { entities } from "@/lib/api/entities";
+import { notificationText } from '@/lib/notifications';
 import client from "@/lib/api/client";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -355,11 +356,12 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
     const isChatNote = (n: { type?: string }) => n?.type === 'message' || n?.type === 'inquiry';
     // Message notifications count on the Messages badge, not the bell, and stay
     // quiet while that chat is already open.
-    const onNotification = (notif: { type?: string; title: string; body?: string; link?: string }) => {
+    const onNotification = (notif: { type?: string; title: string; body?: string; title_am?: string | null; body_am?: string | null; link?: string }) => {
       if (isChatNote(notif) && notif.link && pathnameRef.current === notif.link) return;
       if (!isChatNote(notif)) setUnreadCount(c => c + 1);
-      toast(notif.title, {
-        description: notif.body || undefined,
+      const text = notificationText(notif);
+      toast(text.title, {
+        description: text.body || undefined,
         duration: 5000,
         action: notif.link
           ? { label: viewLabel(), onClick: () => { router.push(notif.link!); } }

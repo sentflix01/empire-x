@@ -4,6 +4,7 @@ import logger from '../lib/logger';
 import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
 import { loadWebPush, type WebPushApi } from '../lib/webPush';
+import type { NoticeText } from '../lib/notices';
 import { MAX_SUBSCRIPTIONS_PER_USER, PUSH_SEND_TIMEOUT_MS, arePushKeysValid, isAllowedPushEndpoint } from '../lib/pushEndpoint';
 
 const router = Router();
@@ -25,15 +26,19 @@ if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
   }
 }
 
+/** `am`: the same message in Amharic, sent instead when the person's account uses Amharic (users.language, migrate151). */
 export async function sendPushToUser(
   userId: string,
   title: string,
   body: string,
   url = '/notifications',
+  am?: NoticeText | null,
 ): Promise<void> {
   if (!webpush) return;
   try {
     const { rows } = await pool.query('SELECT * FROM push_subscriptions WHERE user_id=$1', [userId]);
+    if (!rows.length) return;
+    if (am && (await pool.query('SELECT language FROM users WHERE id=$1', [userId])).rows[0]?.language === 'am') ({ title, body } = am);
     for (const sub of rows) {
       // Never send to an address that is not a browser push service (audit NB-529).
       if (!isAllowedPushEndpoint(sub.endpoint)) continue;

@@ -67,14 +67,24 @@ import { ENROLMENT_HOLD_DAYS, classOrderTitle } from '../lib/classes';
 import { checkChoices, itemChoiceLists, priceForPicks, titleWithChoices } from '../lib/itemChoices';
 import { parseDay } from '../lib/roomAvailability';
 import { EDUCATION_SHOPS } from '../lib/contentRules';
-import { PROJECT_BUDGETS, UNIT_ENQUIRY_KINDS, UNIT_ENQUIRY_OPEN_DAYS, describeJob, equipmentDelivery, guardsInput, jobQuoteMode, projectInput, solarInput, visitInput, visitMode, type JobDetails } from '../lib/construction';
-import { ANIMAL_ENQUIRY_KINDS, LOT_REQUEST_KINDS, describeFarm, exportInput, farmQuoteMode, fieldVisitInput, fieldWorkInput, itemRules, requestTerms, vetVisitInput, visitKind } from '../lib/agriculture';
-import { ENQUIRY_KINDS, ENQUIRY_OPEN_DAYS, bookingMode, describeTransport, moveInput, parcelInput, quoteMode, rentalChoice, tripInput, vehicleInput, type Details, type RentalOptions } from '../lib/transport';
+import { PROJECT_BUDGETS, UNIT_ENQUIRY_KINDS, UNIT_ENQUIRY_OPEN_DAYS, equipmentDelivery, guardsInput, jobQuoteMode, projectInput, solarInput, visitInput, visitMode, type JobDetails } from '../lib/construction';
+import { ANIMAL_ENQUIRY_KINDS, LOT_REQUEST_KINDS, exportInput, farmQuoteMode, fieldVisitInput, fieldWorkInput, itemRules, requestTerms, vetVisitInput, visitKind } from '../lib/agriculture';
+import { ENQUIRY_KINDS, ENQUIRY_OPEN_DAYS, bookingMode, moveInput, parcelInput, quoteMode, rentalChoice, tripInput, vehicleInput, type Details, type RentalOptions } from '../lib/transport';
 import { MAX_DAYS_AHEAD as BOOKING_DAYS_AHEAD } from '../lib/slotAvailability';
 import { CheckoutError, assertDeliveryChosen, priceCheckout, reserveCouponUse, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
 import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED_MESSAGE, deriveOrderLinkToken, guestKeyExpired } from '../lib/idempotencyKey';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
+import { type Notice, saveNotice } from '../lib/notices';
+import {
+  newRequestNotice, newStayNotice, newTourNotice, newOrderNotice, newMenuOrderNotice, newDateRequestNotice, newQuoteNotice,
+  newJobApplicationNotice, newSchoolApplicationNotice, newEnquiryNotice, newLotRequestNotice, newEnrolmentNotice, giftOrderedNotice,
+  membershipOrderedNotice, newAppointmentNotice, bookingConfirmedByGuestNotice, bookingCancelledNotice, enrolmentCancelledNotice,
+  paymentReportedNotice, paymentConfirmedNotice, paymentMissingNotice, bookingPricedNotice, requestPricedNotice, placeFreeNotice,
+  requestDeclinedNotice, depositNotPaidNotice, bookingReleasedNotice, bookingClosedNotice, menuOrderClosedNotice,
+  menuOrderUnconfirmedNotice, unansweredNotice, waitingListClosedNotice, enrolmentLapsedNotice, enrolmentUnconfirmedNotice,
+  stayLapsedNotice, requestLapsedNotice, codLapsedNotice, codUnconfirmedNotice, orderExpiredBuyerNotice, orderExpiredSellerNotice,
+} from '../lib/orderNotices';
 
 const router = Router();
 
@@ -110,14 +120,10 @@ function text(value: unknown, max: number): string | null {
   return trimmed && trimmed.length <= max ? trimmed : null;
 }
 
-async function notifyUser(userId: string | null, title: string, body: string, link: string): Promise<void> {
+async function notifyUser(userId: string | null, n: Notice, link = '/orders'): Promise<void> {
   if (!userId) return;
   try {
-    const { rows } = await pool.query(
-      `INSERT INTO notifications (user_id, type, title, body, link, is_read) VALUES ($1,'order',$2,$3,$4,false) RETURNING *`,
-      [userId, title, body, link],
-    );
-    if (rows[0]) emitNotification(userId, rows[0] as Record<string, unknown>);
+    emitNotification(userId, await saveNotice(pool, userId, 'order', n, link));
   } catch (err) { logger.warn({ err: (err as Error).message }, 'direct order notification failed'); }
 }
 
@@ -424,10 +430,7 @@ router.post('/requests', guestLimiter, optionalAuth, async (req: Request, res: R
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...(await sellerPaymentDetails(businessId)) });
 
-    const listed = listedPrice ? ` (listed as ${listedPrice})` : '';
-    const what = terms.details ? `${requestTitle} (${describeFarm(terms.details) || `${quantity}×`})` : `${quantity}× ${requestTitle}`;
-    const per = terms.unit ? ` Set the price per ${terms.unit} to confirm it${terms.deliveries ? `; the total counts all ${terms.deliveries} deliveries` : ''}.` : ' Set the price to confirm it.';
-    void notifyUser(sellerId, `New request: ${itemTitle}`, `${buyerName} requested ${what}${listed}.${per}`, '/orders');
+    void notifyUser(sellerId, newRequestNotice({ item: itemTitle, requested: requestTitle, quantity, buyer: buyerName, listed: listedPrice, terms }));
     void emailOwner(sellerId, (lang) => newRequestEmail(lang, { item: itemTitle, requested: requestTitle, quantity, buyer: buyerName, listed: listedPrice, days: PAYMENT_WINDOW_DAYS, terms }));
     void emailBuyer(order, (lang) => requestSentEmail(lang, { item: itemTitle, buyer: buyerName, url: link }));
   } catch (err) {
@@ -548,12 +551,10 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...(await sellerPaymentDetails(room.business_id)) });
 
-    const when = `${stay.checkIn} to ${stay.checkOut}`;
     const amount = `${total.toLocaleString('en-US')} ${String(room.currency)}`;
     const unit = machine ? 'machine' : car ? 'vehicle' : 'room';
-    const rentalNote = [describeTransport(transport), describeJob(job)].filter(Boolean).join(' · ');
     const tellOwner = !order.unconfirmed_until;
-    if (tellOwner) void notifyUser(room.owner_id, `New ${car ? 'rental' : 'booking'} request: ${String(room.name)}`, `${buyerName} asks for ${stay.rooms} ${unit}${stay.rooms === 1 ? '' : 's'}, ${when} (${amount}${rentalNote ? `, ${rentalNote}` : ''}). Confirm within ${ROOM_REQUEST_HOLD_HOURS} hours.`, '/orders');
+    if (tellOwner) void notifyUser(room.owner_id, newStayNotice({ name: String(room.name), buyer: buyerName, kind: unit, count: stay.rooms, from: stay.checkIn, to: stay.checkOut, amount, filled: { transport, job }, hours: ROOM_REQUEST_HOLD_HOURS }));
     if (tellOwner) void emailOwner(room.owner_id, (lang) => newStayEmail(lang, {
       name: String(room.name), buyer: buyerName, kind: machine ? 'machine' : car ? 'vehicle' : 'room', count: stay.rooms, from: stay.checkIn, to: stay.checkOut,
       nights: stay.nights, guests: stay.guests, amount, hours: ROOM_REQUEST_HOLD_HOURS, filled: { transport, job },
@@ -649,7 +650,7 @@ router.post('/tour-bookings', guestLimiter, optionalAuth, async (req: Request, r
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...(await sellerPaymentDetails(dep.business_id)) });
     const amount = `${total.toLocaleString('en-US')} ${String(dep.currency)}`;
     const tellOwner = !order.unconfirmed_until;
-    if (tellOwner) void notifyUser(dep.owner_id, `New tour booking: ${String(dep.name)}`, `${contact.buyerName} asks for ${people} seat${people === 1 ? '' : 's'} on ${pretty} (${amount}). Confirm within ${ROOM_REQUEST_HOLD_HOURS} hours.`, '/orders');
+    if (tellOwner) void notifyUser(dep.owner_id, newTourNotice({ name: String(dep.name), buyer: contact.buyerName, people, day: pretty, amount, hours: ROOM_REQUEST_HOLD_HOURS }));
     if (tellOwner) void emailOwner(dep.owner_id, (lang) => newTourEmail(lang, { name: String(dep.name), buyer: contact.buyerName, people, day: pretty, amount, hours: ROOM_REQUEST_HOLD_HOURS }));
     void emailGuestBooking(order, confirm.code, (lang) => tourRequestedEmail(lang, { name: String(dep.name), buyer: contact.buyerName, people, day: pretty, hours: ROOM_REQUEST_HOLD_HOURS, url: confirmLink(link, confirm.code) }));
   } catch (err) {
@@ -824,7 +825,7 @@ async function createDirectOrder(req: Request, res: Response, body: Record<strin
     res.status(201).json({ order: { ...publicOrder(order), items: pricing.items }, pricing, access_token: token, order_url: link, ...details });
 
     const summary = priced.lines.map((l) => `${l.quantity}× ${l.title}${l.variantLabel ? ` (${l.variantLabel})` : ''}`).join(', ');
-    void notifyUser(priced.sellerId, `New order: ${title}`, `${contact.buyerName} ordered ${summary} and will pay you directly.`, '/orders');
+    void notifyUser(priced.sellerId, newOrderNotice(order, contact.buyerName, summary));
     void emailOwner(priced.sellerId, (lang) => newOrderEmail(lang, {
       order, buyer: contact.buyerName, summary, total: priced.total, currency: priced.currency,
       discount: priced.discount ? { amount: priced.discount, code: priced.coupon?.code } : null,
@@ -932,9 +933,7 @@ async function markUnconfirmed(db: { query: typeof pool.query }, order: Record<s
 
 /** The business hears of a guest's booking once the guest opened the emailed link (lib/bookingHolds.ts). */
 function tellOwnerConfirmed(order: Record<string, unknown>): void {
-  const title = String(order.product_title);
-  const who = String(order.buyer_name || 'A customer');
-  void notifyUser(String(order.seller_id), `New booking: ${title}`, `${who} confirmed this booking from their email. Open Orders to answer it.`, '/orders');
+  void notifyUser(String(order.seller_id), bookingConfirmedByGuestNotice(order));
   void emailOwner(String(order.seller_id), (lang) => bookingConfirmedByGuestEmail(lang, { order }));
 }
 
@@ -1056,8 +1055,7 @@ async function reportPayment(req: Request, res: Response, order: Record<string, 
   res.json({ order: publicOrder(reported) });
   // Push and email once per report; a buyer adding a reference or receipt later only updates the app.
   if (before === 'awaiting_payment') void alertPaymentReported(reported);
-  void notifyUser(String(order.seller_id), `Payment reported: ${String(order.product_title)}`,
-    `${String(order.buyer_name || 'The buyer')} says they paid${reference ? ` (ref ${reference})` : ''}. Check your account, then confirm the payment.`, '/orders');
+  void notifyUser(String(order.seller_id), paymentReportedNotice(order, reference));
 }
 
 router.post('/link/:token/report-payment', reportLimiter, receiptUpload.single('receipt'), async (req: Request, res: Response) => {
@@ -1107,10 +1105,9 @@ router.post('/:id/confirm-payment', requireAuth, async (req: Request, res: Respo
     // A membership starts now that the money arrived; if this fails, the job membership-reminders starts it.
     const member = order.product_type === 'membership'
       ? await startMembership(String(order.id)).catch((err: Error) => { logger.error({ err: err.message, orderId: order.id }, 'membership start failed'); return null; }) : null;
-    const untilText = member ? ` Your membership runs until ${new Date(member.ends_at).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' })}. It does not renew by itself.` : '';
     res.json({ order: publicOrder(order), ...(order.product_type === 'gift' ? { gift_code_issued: !!gift } : {}) });
     void tellWhenFull(access.order);
-    void notifyUser(order.buyer_id as string | null, `Payment confirmed: ${String(order.product_title)}`, `The seller confirmed your payment.${untilText}`, '/orders');
+    void notifyUser(order.buyer_id as string | null, paymentConfirmedNotice(order, member ? new Date(member.ends_at) : null));
     if (gift) void emailGiftCode(order, gift.code, gift.view);
     else void emailBuyer(order, (lang) => paymentConfirmedEmail(lang, { order, memberUntil: member ? new Date(member.ends_at) : null }));
   } catch { apiError.serverError(res, 'Could not confirm the payment'); }
@@ -1127,7 +1124,7 @@ router.post('/:id/reject-payment', requireAuth, async (req: Request, res: Respon
     if (!rows.length) { res.status(409).json({ error: 'Only a reported payment can be marked as not received' }); return; }
     const order = rows[0] as Record<string, unknown>;
     res.json({ order: publicOrder(order) });
-    void notifyUser(order.buyer_id as string | null, `Payment not received: ${String(order.product_title)}`, 'The seller has not received your payment yet. Check the details and try again.', '/orders');
+    void notifyUser(order.buyer_id as string | null, paymentMissingNotice(order));
     void emailBuyer(order, (lang) => paymentMissingEmail(lang, { order }));
   } catch { apiError.serverError(res, 'Could not update the payment'); }
 });
@@ -1247,10 +1244,8 @@ router.post('/menu', guestLimiter, optionalAuth, async (req: Request, res: Respo
     const link = orderUrl(token);
     const pricing = menuPricing(priced);
     res.status(201).json({ order: { ...publicOrder(order), items: pricing.items }, pricing, access_token: token, order_url: link, ...details });
-    const when = priced.readyAt ? priced.readyAt.toLocaleString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'as soon as possible';
     const summary = priced.lines.map((l) => `${l.quantity}× ${l.title}`).join(', ');
-    const how = priced.deliveryMethod === 'delivery' ? `delivery to ${priced.deliveryZone?.name}` : 'pickup';
-    void notifyUser(priced.site.ownerId, `New order: ${title}`, `${contact.buyerName} ordered ${summary} for ${how}, ready ${when}.`, '/orders');
+    void notifyUser(priced.site.ownerId, newMenuOrderNotice(order, contact.buyerName, summary, priced.deliveryMethod === 'delivery' ? String(priced.deliveryZone?.name) : null, priced.readyAt));
     void emailOwner(priced.site.ownerId, (lang) => newMenuOrderEmail(lang, { order, buyer: contact.buyerName, summary, deliverTo: priced.deliveryMethod === 'delivery' ? String(priced.deliveryZone?.name) : null, readyAt: priced.readyAt, total: priced.total, currency: priced.currency }));
     void emailBuyer(order, (lang) => menuOrderedEmail(lang, { order, buyer: contact.buyerName, summary, deliverTo: priced.deliveryMethod === 'delivery' ? String(priced.deliveryZone?.name) : null, readyAt: priced.readyAt, total: priced.total, currency: priced.currency, url: link }));
   } catch (err) {
@@ -1324,9 +1319,7 @@ function dateRequestHandler(kind: 'catering' | 'event') {
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
-    const subject = kind === 'catering' ? `Catering request: ${pretty}` : `Date request: ${what}, ${pretty}`;
-    const asks = kind === 'catering' ? `asks for catering for ${guests} ${guestWord}` : `asks about ${pretty} for a ${what.toLowerCase()} with ${guests} ${guestWord}`;
-    void notifyUser(site.owner_id, subject, `${contact.buyerName} ${asks}. Set the price to reply.`, '/orders');
+    void notifyUser(site.owner_id, newDateRequestNotice({ kind, what, day: pretty, guests, buyer: contact.buyerName }));
     void emailOwner(site.owner_id, (lang) => newDateRequestEmail(lang, { kind, what, day: pretty, guests, buyer: contact.buyerName, notes }));
     void emailBuyer(order, (lang) => priceAskedEmail(lang, { kind: kind === 'catering' ? 'catering' : 'event', about: pretty, buyer: contact.buyerName, url: link }));
   } catch (err) {
@@ -1444,8 +1437,7 @@ router.post('/quote-request', guestLimiter, optionalAuth, async (req: Request, r
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
     const by = neededBy ? new Date(`${neededBy}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' }) : null;
-    const extra = [describeTransport(transport) || null, (farmMode ? describeFarm(job) : describeJob(job)) || null, budget ? `budget ${budget}` : null, by ? `needed by ${by}` : null].filter(Boolean).join(', ');
-    void notifyUser(site.owner_id, `Quote request: ${service}`, `${contact.buyerName} asks for a quote${extra ? ` (${extra})` : ''}. Set the price to reply.`, '/orders');
+    void notifyUser(site.owner_id, newQuoteNotice({ service, buyer: contact.buyerName, filled: farmMode ? { transport, farm: job } : { transport, job }, budget, neededBy: by }));
     void emailOwner(site.owner_id, (lang) => newQuoteEmail(lang, { service, buyer: contact.buyerName, details, filled: farmMode ? { transport, farm: job } : { transport, job }, budget, neededBy: by }));
     void emailBuyer(order, (lang) => priceAskedEmail(lang, { kind: 'quote', about: service, buyer: contact.buyerName, url: link }));
   } catch (err) {
@@ -1499,7 +1491,7 @@ router.post('/job-application', guestLimiter, optionalAuth, async (req: Request,
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
-    void notifyUser(site.owner_id, `New application: ${String(job.title).trim()}`, `${contact.buyerName} applied. Contact them directly, or decline in Orders.`, '/orders');
+    void notifyUser(site.owner_id, newJobApplicationNotice(String(job.title).trim(), contact.buyerName));
     void emailOwner(site.owner_id, (lang) => newJobApplicationEmail(lang, { job: String(job.title).trim(), buyer: contact.buyerName, notes, days: APPLICATION_OPEN_DAYS }));
     void emailBuyer(order, (lang) => jobAppliedEmail(lang, { job: String(job.title).trim(), buyer: contact.buyerName, url: link }));
   } catch (err) {
@@ -1569,8 +1561,7 @@ router.post('/vehicle-enquiry', guestLimiter, optionalAuth, async (req: Request,
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
     const day = preferred ? new Date(`${preferred}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short' }) : null;
-    const what = kind === 'viewing' ? `would like to view ${name} on ${day}` : `has a question about ${name}`;
-    void notifyUser(site.owner_id, title, `${contact.buyerName} ${what}. Call them back, or decline in Orders.`, '/orders');
+    void notifyUser(site.owner_id, newEnquiryNotice(order, name, contact.buyerName, day, 'view'));
     void emailOwner(site.owner_id, (lang) => newEnquiryEmail(lang, { order, name, buyer: contact.buyerName, day, see: 'view', message, days: ENQUIRY_OPEN_DAYS }));
     void emailBuyer(order, (lang) => enquirySentEmail(lang, { order, buyer: contact.buyerName, url: link, agreeTime: kind === 'viewing' }));
   } catch (err) {
@@ -1641,8 +1632,7 @@ router.post('/unit-enquiry', guestLimiter, optionalAuth, async (req: Request, re
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
     const day = preferred ? new Date(`${preferred}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short' }) : null;
-    const what = kind === 'visit' ? `would like to visit ${name} on ${day}` : `has a question about ${name}`;
-    void notifyUser(site.owner_id, title, `${contact.buyerName} ${what}. Call them back, or decline in Orders.`, '/orders');
+    void notifyUser(site.owner_id, newEnquiryNotice(order, name, contact.buyerName, day, 'visit'));
     void emailOwner(site.owner_id, (lang) => newEnquiryEmail(lang, { order, name, buyer: contact.buyerName, day, see: 'visit', message, days: UNIT_ENQUIRY_OPEN_DAYS }));
     void emailBuyer(order, (lang) => enquirySentEmail(lang, { order, buyer: contact.buyerName, url: link, agreeTime: kind === 'visit', property: true }));
   } catch (err) {
@@ -1721,8 +1711,7 @@ async function storeEnquiry(req: Request, res: Response, opts: {
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
     const day = preferred ? new Date(`${preferred}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short' }) : null;
-    const what = kind === 'viewing' ? `would like to see ${name} on ${day}` : `has a question about ${name}`;
-    void notifyUser(site.owner_id, title, `${contact.buyerName} ${what}. Call them back, or decline in Orders.`, '/orders');
+    void notifyUser(site.owner_id, newEnquiryNotice(order, name, contact.buyerName, day, 'see'));
     void emailOwner(site.owner_id, (lang) => newEnquiryEmail(lang, { order, name, buyer: contact.buyerName, day, see: 'see', message, days: ENQUIRY_OPEN_DAYS }));
     void emailBuyer(order, (lang) => enquirySentEmail(lang, { order, buyer: contact.buyerName, url: link, agreeTime: kind === 'viewing' }));
   } catch (err) {
@@ -1790,8 +1779,7 @@ router.post('/lot-request', guestLimiter, optionalAuth, async (req: Request, res
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
-    const extra = describeFarm(details);
-    void notifyUser(site.owner_id, title, `${contact.buyerName} asks for ${kind === 'sample' ? 'a sample' : 'an offer'} (${extra}). Reply with a price, or decline.`, '/orders');
+    void notifyUser(site.owner_id, newLotRequestNotice(order, kind, details, contact.buyerName));
     void emailOwner(site.owner_id, (lang) => newLotRequestEmail(lang, { order, kind, details, buyer: contact.buyerName, message }));
     void emailBuyer(order, (lang) => lotRequestedEmail(lang, { order, buyer: contact.buyerName, url: link }));
   } catch (err) {
@@ -1952,19 +1940,18 @@ router.post('/enrolments', guestLimiter, optionalAuth, async (req: Request, res:
     const link = orderUrl(token);
     const waitlisted = !!order.waitlisted;
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, waitlisted });
-    const who = order.learner_name ? ` for ${String(order.learner_name)}` : '';
     if (waitlisted) {
-      void notifyUser(ownerId, `Waiting list: ${what}`, `${contact.buyerName} joined the waiting list${who}. Offer the place in Orders when a seat is free.`, '/orders');
+      void notifyUser(ownerId, newEnrolmentNotice(order, what, contact.buyerName, 'waiting'));
       void emailBuyer(order, (lang) => waitingListEmail(lang, { order, what, buyer: contact.buyerName, url: link }));
       return;
     }
     const tellOwner = !order.unconfirmed_until;
     if (order.status === 'confirmed') {
-      if (tellOwner) void notifyUser(ownerId, `New sign-up: ${what}`, `${contact.buyerName} signed up${who}.`, '/orders');
+      if (tellOwner) void notifyUser(ownerId, newEnrolmentNotice(order, what, contact.buyerName, 'signed-up'));
       void emailGuestBooking(order, confirm.code, (lang) => signedUpEmail(lang, { order, what, buyer: contact.buyerName, url: confirmLink(link, confirm.code) }));
       return;
     }
-    if (tellOwner) void notifyUser(ownerId, `New enrolment: ${what}`, `${contact.buyerName} asks to enrol${who}. Confirm it in Orders.`, '/orders');
+    if (tellOwner) void notifyUser(ownerId, newEnrolmentNotice(order, what, contact.buyerName, 'asks'));
     if (tellOwner) void emailOwner(ownerId, (lang) => newEnrolmentEmail(lang, { order, what, buyer: contact.buyerName, days: ENROLMENT_HOLD_DAYS }));
     void emailGuestBooking(order, confirm.code, (lang) => enrolmentSentEmail(lang, { order, what, buyer: contact.buyerName, url: confirmLink(link, confirm.code) }));
   } catch (err) {
@@ -2010,7 +1997,7 @@ router.post('/:id/offer-place', requireAuth, async (req: Request, res: Response)
     }
     if (!order) { res.status(409).json({ error: 'This enrolment changed; refresh and try again' }); return; }
     res.json({ order: publicOrder(order) });
-    void notifyUser(order.buyer_id as string | null, `A place is free: ${String(order.product_title)}`, order.status === 'confirmed' ? 'You have a place.' : 'The school will confirm your place and how to pay.', '/orders');
+    void notifyUser(order.buyer_id as string | null, placeFreeNotice(order));
     void emailBuyer(order, (lang) => placeFreeEmail(lang, { order }));
   } catch { apiError.serverError(res, 'Could not offer the place'); }
 });
@@ -2070,7 +2057,7 @@ router.post('/school-application', guestLimiter, optionalAuth, async (req: Reque
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
-    void notifyUser(site.owner_id, `New application: ${chosenProgram}`, `${contact.buyerName} applied for ${childName} (${chosenTerm}). Contact the parent, or decline in Orders.`, '/orders');
+    void notifyUser(site.owner_id, newSchoolApplicationNotice(chosenProgram, contact.buyerName, childName, chosenTerm));
     void emailOwner(site.owner_id, (lang) => newSchoolApplicationEmail(lang, { program: chosenProgram, child: childName, term: chosenTerm, buyer: contact.buyerName, days: ADMISSION_OPEN_DAYS }));
     void emailBuyer(order, (lang) => schoolAppliedEmail(lang, { program: chosenProgram, child: childName, buyer: contact.buyerName, url: link }));
   } catch (err) {
@@ -2131,7 +2118,7 @@ router.post('/gifts', guestLimiter, optionalAuth, async (req: Request, res: Resp
     const details = await sellerPaymentDetails(offer.business_id);
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...details });
-    void notifyUser(offer.owner_id, `${giftWord === 'package' ? 'Package' : 'Gift card'} ordered: ${String(offer.name)}`, `${contact.buyerName} ordered ${String(offer.name)}. Confirm when you receive the payment; the code is then emailed.`, '/orders');
+    void notifyUser(offer.owner_id, giftOrderedNotice(String(offer.name), contact.buyerName, giftWord === 'package'));
     void emailBuyer(order, (lang) => giftOrderedEmail(lang, { name: String(offer.name), buyer: contact.buyerName, link }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Gift order failed');
@@ -2197,7 +2184,7 @@ router.post('/memberships', guestLimiter, requireAuth, async (req: Request, res:
     await db.query('COMMIT');
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
-    void notifyUser(site.owner_id, `Membership ordered: ${plan.name}`, `${contact.buyerName} ordered a membership. Confirm when you receive the payment; it then starts.`, '/orders');
+    void notifyUser(site.owner_id, membershipOrderedNotice(plan.name, contact.buyerName));
     void emailBuyer(order, (lang) => membershipOrderedEmail(lang, { order, buyer: contact.buyerName, url: link }));
   } catch (err) {
     await db?.query('ROLLBACK').catch(() => undefined);
@@ -2419,11 +2406,8 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     const token = tokens[0];
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...details, ...(weeks > 1 ? { series: orders.map((o, i) => ({ order: publicOrder(o), access_token: tokens[i] })) } : {}) });
-    const forWhom = order.learner_name ? ` for ${String(order.learner_name)}` : '';
-    const withWhom = order.staff_name ? ` with ${String(order.staff_name)}` : '';
-    const trip = [describeTransport(transport), farmVisit ? describeFarm(job) : describeJob(job)].filter(Boolean).join(' · ');
     const tellOwner = !order.unconfirmed_until;
-    if (tellOwner) void notifyUser(service.owner_id, `New booking: ${String(order.product_title)}`, `${contact.buyerName} booked ${String(order.product_title)}${withWhom}${forWhom}${weeks > 1 ? ` and the same time for ${weeks - 1} more weeks` : ''}${trip ? ` (${trip})` : ''}.`, '/orders');
+    if (tellOwner) void notifyUser(service.owner_id, newAppointmentNotice(order, contact.buyerName, weeks, farmVisit ? { transport, farm: job } : { transport, job }));
     if (tellOwner) void emailOwner(service.owner_id, (lang) => newAppointmentEmail(lang, { order, buyer: contact.buyerName, people: party, filled: farmVisit ? { transport, farm: job } : { transport, job } }));
     void emailGuestBooking(order, confirm.code, (lang) => appointmentBookedEmail(lang, {
       order, buyer: contact.buyerName, business: String(service.business_name), url: confirmLink(link, confirm.code),
@@ -2453,7 +2437,7 @@ async function cancelAppointment(res: Response, order: Record<string, unknown>):
   );
   if (!rows.length) { res.status(409).json({ error: 'Booking changed; refresh and try again' }); return; }
   res.json({ order: publicOrder(rows[0] as Record<string, unknown>) });
-  void notifyUser(String(order.seller_id), `Booking cancelled: ${String(order.product_title)}`, `${String(order.buyer_name || 'The customer')} cancelled.`, '/orders');
+  void notifyUser(String(order.seller_id), bookingCancelledNotice(order));
 }
 
 /**
@@ -2471,8 +2455,7 @@ async function cancelEnrolment(res: Response, order: Record<string, unknown>): P
   );
   if (!rows.length) { res.status(409).json({ error: 'Enrolment changed; refresh and try again' }); return; }
   res.json({ order: publicOrder(rows[0] as Record<string, unknown>) });
-  const what = order.waitlisted ? 'left the waiting list' : 'cancelled the enrolment';
-  void notifyUser(String(order.seller_id), `Enrolment cancelled: ${String(order.product_title)}`, `${String(order.buyer_name || 'The learner')} ${what}.`, '/orders');
+  void notifyUser(String(order.seller_id), enrolmentCancelledNotice(order));
 }
 
 router.post('/link/:token/cancel', reportLimiter, async (req: Request, res: Response) => {
@@ -2555,9 +2538,7 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
       if (!rows.length) { res.status(409).json(lapsedHold(access.order) ? HOLD_LAPSED : { error: 'Only a request can be priced' }); return; }
       const order = rows[0] as Record<string, unknown>;
       res.json({ order: publicOrder(order) });
-      const total = `${Number(order.total_price).toLocaleString('en-US')} ${String(order.currency)}`;
-      const how = payAtVisit ? 'You pay at the visit.' : 'Pay the business with the details on your booking page, or at the visit.';
-      void notifyUser(order.buyer_id as string | null, `Price confirmed: ${String(order.product_title)}`, `The business confirmed ${total}. ${how}`, '/orders');
+      void notifyUser(order.buyer_id as string | null, bookingPricedNotice(order, payAtVisit));
       void emailBuyer(order, (lang) => bookingPricedEmail(lang, { order, payAtVisit }));
       return;
     }
@@ -2580,8 +2561,7 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
     if (!rows.length) { res.status(409).json(lapsedHold(access.order) ? HOLD_LAPSED : { error: 'Only a request can be priced' }); return; }
     const order = rows[0] as Record<string, unknown>;
     res.json({ order: publicOrder(order) });
-    const total = `${Number(order.total_price).toLocaleString('en-US')} ${String(order.currency)}`;
-    void notifyUser(order.buyer_id as string | null, `Price confirmed: ${String(order.product_title)}`, `The seller confirmed ${total}. Pay them directly, then report the payment.`, '/orders');
+    void notifyUser(order.buyer_id as string | null, requestPricedNotice(order));
     void emailBuyer(order, (lang) => requestPricedEmail(lang, { order, days: PAYMENT_WINDOW_DAYS }));
   } catch (err) {
     // A price × amount × deliveries beyond the total column (about 10 billion ETB) is refused, not a 500 (seventh review).
@@ -2604,23 +2584,23 @@ router.post('/:id/decline-request', requireAuth, async (req: Request, res: Respo
     res.json({ order: publicOrder(order) });
     if (order.product_type === 'admission') {
       // A school application (Education audit F-004): no price, so no "nothing was charged".
-      void notifyUser(order.buyer_id as string | null, `${String(order.product_title)}: no place offered`, 'Thank you for applying. The school cannot offer a place this time.', '/orders');
+      void notifyUser(order.buyer_id as string | null, requestDeclinedNotice(order));
       void emailBuyer(order, (lang) => requestDeclinedEmail(lang, { order }));
       return;
     }
     if (order.product_type === 'enquiry') {
       // A vehicle enquiry (Transport audit F-005): nothing was ordered or reserved.
-      void notifyUser(order.buyer_id as string | null, `${String(order.product_title)}: closed`, 'The seller closed your enquiry. Nothing was ordered or reserved.', '/orders');
+      void notifyUser(order.buyer_id as string | null, requestDeclinedNotice(order));
       void emailBuyer(order, (lang) => requestDeclinedEmail(lang, { order }));
       return;
     }
     if (order.product_type === 'application') {
       // A job application (Professional Services audit F-005): no price, so no "nothing was charged".
-      void notifyUser(order.buyer_id as string | null, `${String(order.product_title)}: not taken forward`, 'Thank you for applying. The business will not take your application further.', '/orders');
+      void notifyUser(order.buyer_id as string | null, requestDeclinedNotice(order));
       void emailBuyer(order, (lang) => requestDeclinedEmail(lang, { order }));
       return;
     }
-    void notifyUser(order.buyer_id as string | null, `Request declined: ${String(order.product_title)}`, 'The seller cannot take this request.', '/orders');
+    void notifyUser(order.buyer_id as string | null, requestDeclinedNotice(order));
     void emailBuyer(order, (lang) => requestDeclinedEmail(lang, { order }));
   } catch { apiError.serverError(res, 'Could not decline the request'); }
 });
@@ -2678,64 +2658,63 @@ export async function expireStaleDirectOrders(): Promise<number> {
     if (order.product_type === 'appointment') {
       if (order.deposit_amount && new Date(String(order.starts_at)).getTime() > Date.now()) {
         // An unpaid deposit releases the time before the visit (Beauty audit F-004): tell both sides.
-        void notifyUser(String(order.seller_id), `Deposit not paid: ${String(order.product_title)}`, 'No deposit was confirmed in time, so the time is free for others again.', '/orders');
-        void notifyUser(order.buyer_id as string | null, `Booking released: ${String(order.product_title)}`, 'The deposit was not confirmed in time, so the time was released.', '/orders');
+        void notifyUser(String(order.seller_id), depositNotPaidNotice(order));
+        void notifyUser(order.buyer_id as string | null, bookingReleasedNotice(order));
         void emailBuyer(order, (lang) => bookingReleasedEmail(lang, { order }));
         continue;
       }
       // A booking left unconfirmed a day after its time (Health & Medical audit F-003).
-      void notifyUser(String(order.seller_id), `Booking closed: ${String(order.product_title)}`, 'It was not marked attended or paid within a day of its time.', '/orders');
+      void notifyUser(String(order.seller_id), bookingClosedNotice(order));
       continue;
     }
     if (order.product_type === 'menu') {
       // A menu order not marked paid a few hours after its ready time (Food audit F-002; review 2026-11-29).
-      void notifyUser(String(order.seller_id), `Order closed: ${String(order.product_title)}`, 'It was not marked paid within 6 hours of its ready time. If it was collected, you can still find it under closed orders.', '/orders');
-      void notifyUser(order.buyer_id as string | null, `Order closed: ${String(order.product_title)}`, 'The business did not confirm this order in time.', '/orders');
+      void notifyUser(String(order.seller_id), menuOrderClosedNotice(order));
+      void notifyUser(order.buyer_id as string | null, menuOrderUnconfirmedNotice(order));
       continue;
     }
     if (order.product_type === 'admission') {
       // A school application nobody answered closes quietly after ADMISSION_OPEN_DAYS (Education audit F-004).
-      void notifyUser(String(order.seller_id), `Application closed: ${String(order.product_title)}`, `It got no answer within ${ADMISSION_OPEN_DAYS} days.`, '/orders');
+      void notifyUser(String(order.seller_id), unansweredNotice(order, ADMISSION_OPEN_DAYS));
       continue;
     }
     if (order.product_type === 'enrolment' && order.prev_status === 'requested') {
       // Education audit F-003: a waiting-list place lapses when the class starts; an unconfirmed enrolment frees its seat.
       if (order.waitlisted) {
-        void notifyUser(order.buyer_id as string | null, `Waiting list closed: ${String(order.product_title)}`, 'The class has started and no place came free. Nothing was charged.', '/orders');
+        void notifyUser(order.buyer_id as string | null, waitingListClosedNotice(order));
         void emailBuyer(order, (lang) => waitingListClosedEmail(lang, { order }));
         continue;
       }
-      void notifyUser(String(order.seller_id), `Enrolment closed: ${String(order.product_title)}`, order.class_id ? 'It was not confirmed in time, so the seat is free again.' : 'It was not confirmed in time.', '/orders');
-      void notifyUser(order.buyer_id as string | null, `Enrolment closed: ${String(order.product_title)}`, 'The school did not confirm it in time. Nothing was charged.', '/orders');
+      void notifyUser(String(order.seller_id), enrolmentLapsedNotice(order));
+      void notifyUser(order.buyer_id as string | null, enrolmentUnconfirmedNotice(order));
       void emailBuyer(order, (lang) => enrolmentClosedEmail(lang, { order }));
       continue;
     }
     if (order.product_type === 'enquiry') {
       // A vehicle enquiry closes quietly after ENQUIRY_OPEN_DAYS (Transport audit F-005).
-      void notifyUser(String(order.seller_id), `Enquiry closed: ${String(order.product_title)}`, `It got no answer within ${ENQUIRY_OPEN_DAYS} days.`, '/orders');
+      void notifyUser(String(order.seller_id), unansweredNotice(order, ENQUIRY_OPEN_DAYS));
       continue;
     }
     if (order.product_type === 'application') {
       // An application nobody answered closes quietly after APPLICATION_OPEN_DAYS (Professional Services audit F-005).
-      void notifyUser(String(order.seller_id), `Application closed: ${String(order.product_title)}`, `It got no answer within ${APPLICATION_OPEN_DAYS} days.`, '/orders');
+      void notifyUser(String(order.seller_id), unansweredNotice(order, APPLICATION_OPEN_DAYS));
       continue;
     }
     if (order.prev_status === 'requested' && ['room', 'rental', 'tour'].includes(String(order.product_type))) {
       // A room, rental or tour request the business did not answer within its hold (Hospitality review 2026-12-04).
-      const what = order.product_type === 'tour' ? 'seats' : order.product_type === 'rental' ? (order.job_details ? 'machine' : 'vehicle') : 'room';
-      void notifyUser(String(order.seller_id), `Request closed: ${String(order.product_title)}`, `It was not confirmed within ${ROOM_REQUEST_HOLD_HOURS} hours, so the ${what} ${what === 'seats' ? 'are' : 'is'} free again.`, '/orders');
-      void notifyUser(order.buyer_id as string | null, `Request closed: ${String(order.product_title)}`, 'The business did not confirm in time. Nothing was charged.', '/orders');
+      void notifyUser(String(order.seller_id), stayLapsedNotice(order, ROOM_REQUEST_HOLD_HOURS));
+      void notifyUser(order.buyer_id as string | null, requestLapsedNotice(order));
       void emailBuyer(order, (lang) => requestLapsedEmail(lang, { order, hours: ROOM_REQUEST_HOLD_HOURS }));
       continue;
     }
     if (order.prev_status === 'pending') {
       // Only cash-on-delivery orders are 'pending' here: the seller did not confirm it within COD_PENDING_DAYS (QA pass 2 D-6).
-      void notifyUser(String(order.seller_id), `Order closed: ${String(order.product_title)}`, 'This cash-on-delivery order was not confirmed within 7 days, so its stock is free again.', '/orders');
-      void notifyUser(order.buyer_id as string | null, `Order closed: ${String(order.product_title)}`, 'The seller did not confirm this order within 7 days. Nothing was charged; you can order again.', '/orders');
+      void notifyUser(String(order.seller_id), codLapsedNotice(order));
+      void notifyUser(order.buyer_id as string | null, codUnconfirmedNotice(order));
       continue;
     }
-    void notifyUser(order.buyer_id as string | null, `Order expired: ${String(order.product_title)}`, 'The payment was not confirmed in time.', '/orders');
-    void notifyUser(String(order.seller_id), `Order expired: ${String(order.product_title)}`, order.unit_price === null ? 'The request got no price within 7 days.' : buyerSaidPaid ? 'The buyer said they paid, but the payment was not confirmed in time. Check your account.' : 'No payment was confirmed within 7 days.', '/orders');
+    void notifyUser(order.buyer_id as string | null, orderExpiredBuyerNotice(order));
+    void notifyUser(String(order.seller_id), orderExpiredSellerNotice(order, buyerSaidPaid));
     void emailBuyer(order, (lang) => orderExpiredEmail(lang, { order, days: PAYMENT_WINDOW_DAYS, saidPaid: buyerSaidPaid }));
   }
   return rows.length;

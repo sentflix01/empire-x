@@ -7,6 +7,7 @@
 import pool from '../db/pool';
 import logger from './logger';
 import { personProfileJoin } from './personProfile';
+import { sitePublishedNotice } from './notices';
 
 export interface PublishedShowroom {
   id: string;
@@ -34,12 +35,13 @@ export async function announceShowroomPublished(showroom: PublishedShowroom): Pr
       [showroom.owner_id, `${showroom.title} is now live on Nodbusiness.${blurb}`, showroom.cover_image ?? null, link, showroom.id],
     );
     if (!rows.length) return false; // already announced (e.g. re-published)
+    const n = sitePublishedNotice(showroom.title);
     await pool.query(
-      `INSERT INTO notifications (user_id, type, title, body, link, is_read)
-       SELECT f.follower_id, 'business_published', $2, $3, $4, FALSE
+      `INSERT INTO notifications (user_id, type, title, body, link, is_read, title_am, body_am)
+       SELECT f.follower_id, 'business_published', $2, $3, $4, FALSE, $5, $6
          FROM follows f WHERE f.followed_id = $1
         LIMIT ${MAX_FOLLOWER_NOTIFICATIONS}`,
-      [showroom.owner_id, `${showroom.title} is now live`, 'A business you follow just published its site.', link],
+      [showroom.owner_id, n.title, n.body, link, n.am.title, n.am.body],
     );
     return true;
   } catch (err) {

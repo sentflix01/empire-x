@@ -44,6 +44,8 @@ import { salesSummary } from '../services/salesSummary';
 import { ORDER_BUSINESS_SQL, SELLER_TODOS, SELLER_TODO_SQL, SELLER_URGENT_SQL, WAITING_TODO, isSellerTodo } from '../lib/sellerTodo';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
+import { saveNotice } from '../lib/notices';
+import { newCartOrderNotice, orderCompletedNotice, saleCompletedNotice, chapaPaidBuyerNotice, chapaPaidSellerNotice, chapaPaidSellerPush } from '../lib/orderNotices';
 
 const router = Router();
 
@@ -322,15 +324,9 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     }
     res.status(201).json(clientOrder(order));
     try {
-      const { rows: [notification] } = await pool.query(
-        `INSERT INTO notifications (user_id,type,title,body,link,is_read)
-         VALUES ($1,'order',$2,$3,'/orders',false) RETURNING *`,
-        [order.seller_id, `New order: ${order.product_title}`, `${order.buyer_name || 'A buyer'} ordered ${order.quantity}× ${order.product_title}.`],
-      );
-      if (notification) {
-        emitNotification(String(order.seller_id), notification as Record<string, unknown>);
-        sendPushToUser(String(order.seller_id), String(notification.title), String(notification.body), '/orders').catch(() => undefined);
-      }
+      const news = newCartOrderNotice(order);
+      emitNotification(String(order.seller_id), await saveNotice(pool, order.seller_id, 'order', news, '/orders'));
+      sendPushToUser(String(order.seller_id), news.title, news.body, '/orders', news.am).catch(() => undefined);
     } catch { /* order creation must not depend on notification delivery */ }
     try {
       const { rows: buyers } = await pool.query('SELECT email FROM users WHERE id=$1', [req.user!.id]);
@@ -415,18 +411,15 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       const buyerId = (existing.buyer_id as string | null) ?? null; // null for guest orders
       void tellWhenFull(existing);
       if (buyerId) notifyUser(buyerId, `📦 <b>Your order is complete!</b>\n${existing.product_title}\nThank you for shopping on Nodbusiness 👑`).catch(()=>undefined);
-      const [buyerNotifResult, sellerNotifResult] = await Promise.all([
-        buyerId
-          ? pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'order','📦 Order completed!',$2,'/orders',false) RETURNING *`, [buyerId, `Your order for ${existing.product_title} is complete.`])
-          : Promise.resolve({ rows: [] as Record<string, unknown>[] }),
-        pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'order','✅ Sale completed!',$2,'/orders',false) RETURNING *`, [existing.seller_id, `Order for ${existing.product_title} has been completed.`]),
+      const [done, sold] = [orderCompletedNotice(existing), saleCompletedNotice(existing)];
+      const [buyerNotif, sellerNotif] = await Promise.all([
+        buyerId ? saveNotice(pool, buyerId, 'order', done, '/orders') : null,
+        saveNotice(pool, existing.seller_id, 'order', sold, '/orders'),
       ]);
-      const buyerNotif = buyerNotifResult.rows[0];
-      const sellerNotif = sellerNotifResult.rows[0];
-      if (buyerId && buyerNotif) emitNotification(buyerId, buyerNotif as Record<string,unknown>);
-      emitNotification(existing.seller_id as string, sellerNotif as Record<string,unknown>);
-      if (buyerId) sendPushToUser(buyerId, '📦 Order completed!', `Your order for ${existing.product_title} is complete.`, '/orders').catch(()=>undefined);
-      sendPushToUser(existing.seller_id as string, '✅ Sale completed!', `Order for ${existing.product_title} has been completed.`, '/orders').catch(()=>undefined);
+      if (buyerId && buyerNotif) emitNotification(buyerId, buyerNotif);
+      emitNotification(existing.seller_id as string, sellerNotif);
+      if (buyerId) sendPushToUser(buyerId, done.title, done.body, '/orders', done.am).catch(()=>undefined);
+      sendPushToUser(existing.seller_id as string, sold.title, sold.body, '/orders', sold.am).catch(()=>undefined);
     }
     res.json(clientOrder(updated as Record<string, unknown>));
   } catch (err) {
@@ -830,14 +823,15 @@ router.get('/chapa/verify/:tx_ref', async (req: Request, res: Response) => {
     const rows = await transitionPaymentOrders(pool, 'chapa_tx_ref', tx_ref, 'paid');
     for (const order of rows) {
       notifyUser(order.seller_id as string, `💰 <b>Payment Confirmed!</b>\n${order.product_title}\nAmount: ${order.total_price} ${order.currency||'ETB'} via Chapa ✅`).catch(()=>undefined);
-      sendPushToUser(order.seller_id as string,'💰 Payment received!',`${order.product_title} — ${order.total_price} ETB via Chapa`,'/orders').catch(()=>undefined);
-      sendPushToUser(order.buyer_id as string,'✅ Payment confirmed!',`Your payment for ${order.product_title} was successful.`,'/orders').catch(()=>undefined);
-      const [{ rows:[buyerNotif] },{ rows:[sellerNotif] }] = await Promise.all([
-        pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'order','✅ Payment confirmed!',$2,'/orders',false) RETURNING *`, [order.buyer_id, `Your payment for ${order.product_title} was confirmed via Chapa.`]),
-        pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'order','💰 Payment received!',$2,'/orders',false) RETURNING *`, [order.seller_id, `Payment for ${order.product_title} was received via Chapa.`]),
+      const [paid, received, phone] = [chapaPaidBuyerNotice(order), chapaPaidSellerNotice(order), chapaPaidSellerPush(order)];
+      sendPushToUser(order.seller_id as string, phone.title, phone.body, '/orders', phone.am).catch(()=>undefined);
+      sendPushToUser(order.buyer_id as string, paid.title, paid.body, '/orders', paid.am).catch(()=>undefined);
+      const [buyerNotif, sellerNotif] = await Promise.all([
+        saveNotice(pool, order.buyer_id, 'order', paid, '/orders'),
+        saveNotice(pool, order.seller_id, 'order', received, '/orders'),
       ]);
-      emitNotification(order.buyer_id as string, buyerNotif as Record<string,unknown>);
-      emitNotification(order.seller_id as string, sellerNotif as Record<string,unknown>);
+      emitNotification(order.buyer_id as string, buyerNotif);
+      emitNotification(order.seller_id as string, sellerNotif);
     }
     if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/orders/success?tx_ref=${encodeURIComponent(String(tx_ref))}&provider=chapa`); return; }
     res.json({ success:true, tx_ref, order:rows[0]??null });

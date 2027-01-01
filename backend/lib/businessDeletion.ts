@@ -15,6 +15,7 @@
 import type { PoolClient } from 'pg';
 import pool from '../db/pool';
 import logger from './logger';
+import { saveNotice, businessClosedNotice, deletionApprovedNotice, deletionRejectedNotice } from './notices';
 
 export const CLOSING_DAYS = 30;
 export const DELETION_REASONS = ['closing', 'duplicate', 'rebranding', 'moving', 'other'] as const;
@@ -183,10 +184,7 @@ export async function runBusinessDeletions(): Promise<{ deleted: number; waiting
         "UPDATE business_deletion_requests SET status = 'completed', completed_at = NOW(), updated_at = NOW() WHERE id = $1",
         [request.id],
       );
-      await client.query(
-        `INSERT INTO notifications (user_id, type, title, body, link) VALUES ($1, 'business', $2, $3, $4)`,
-        [request.owner_id, 'Business closed', `${request.business_name} has been deleted as you requested. Orders and payment receipts stay in your history.`, '/orders'],
-      );
+      await saveNotice(client, request.owner_id, 'business', businessClosedNotice(request.business_name), '/orders');
       await client.query('COMMIT');
       deleted += 1;
     } catch (err) {
@@ -278,12 +276,7 @@ export async function approveDeletionRequest(requestId: string, reviewerId: stri
       );
     }
     const closes = new Date(updated.closes_at).toISOString().slice(0, 10);
-    await client.query(
-      `INSERT INTO notifications (user_id, type, title, body, link) VALUES ($1, 'business', $2, $3, $4)`,
-      [request.owner_id, 'Deletion request approved',
-        `${request.business_name} closes on ${closes}. Your announcement was sent to ${customers.length} customer(s) and is shown on your website until then.${note ? ` Note from Nodbusiness: ${note}` : ''}`,
-        request.business_id ? `/business/edit?id=${request.business_id}` : null],
-    );
+    await saveNotice(client, request.owner_id, 'business', deletionApprovedNotice(request.business_name, closes, customers.length, note), request.business_id ? `/business/edit?id=${request.business_id}` : null);
     await client.query('COMMIT');
     return { closes_at: updated.closes_at, customers_notified: customers.length };
   } catch (err) {
@@ -306,11 +299,7 @@ export async function rejectDeletionRequest(requestId: string, reviewerId: strin
         WHERE id = $1`,
       [requestId, reviewerId, note],
     );
-    await client.query(
-      `INSERT INTO notifications (user_id, type, title, body, link) VALUES ($1, 'business', $2, $3, $4)`,
-      [request.owner_id, 'Deletion request not approved', `${request.business_name} stays open. Nodbusiness: ${note}`,
-        request.business_id ? `/business/edit?id=${request.business_id}` : null],
-    );
+    await saveNotice(client, request.owner_id, 'business', deletionRejectedNotice(request.business_name, note), request.business_id ? `/business/edit?id=${request.business_id}` : null);
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);

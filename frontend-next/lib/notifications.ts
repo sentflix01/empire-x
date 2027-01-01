@@ -1,4 +1,12 @@
+import i18n from 'i18next';
 import client from '@/lib/api/client';
+
+interface NotificationText { title: string; body?: string | null; title_am?: string | null; body_am?: string | null }
+
+/** What a notification says in the language the app is in. Older ones were saved in English only. */
+export function notificationText(n: NotificationText): { title: string; body: string } {
+  return i18n.language?.startsWith('am') && n.title_am ? { title: n.title_am, body: n.body_am ?? '' } : { title: n.title, body: n.body ?? '' };
+}
 
 /**
  * Creates a notification for a specific user.

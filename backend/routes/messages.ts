@@ -41,6 +41,7 @@ import { PRIVATE_STORAGE_UNAVAILABLE, storePrivateFile } from '../lib/privateFil
 import { validateFileBytes } from '../middleware/upload';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
+import { type Notice, messageNotice, messageRequestNotice } from '../lib/notices';
 
 const router = Router();
 const memPresence = new Map<string, { status: string; last_seen: string }>();
@@ -156,18 +157,18 @@ async function deliver(conv: ConversationRow, ids: string[], senderId: string, f
   for (const id of ids) emitToUser(id, 'conversation_updated', summary);
   for (const s of state) emitToUser(String(s.user_id), 'unread_changed', { conversation_id: conv.id });
 
-  const short = preview.slice(0, 80);
+  const short = { en: preview.slice(0, 80), am: messagePreview(fields.type, fields.content, 'am').slice(0, 80) };
   const link = `/messages/${conv.id}`;
-  const where = business && !ownerSpeaks ? ` · ${business.business_name}` : conv.type === 'dm' ? '' : ` in ${conv.name ?? 'a group'}`;
-  const notify = async (recipients: string[], title: string) => {
-    const rows = await insertMessageNotifications(recipients, title, short, link);
-    for (const n of rows) emitNotification(String(n.user_id), n);
-    for (const rid of recipients) sendPushToUser(rid, title, short, link).catch(() => undefined);
+  const place = business && !ownerSpeaks ? { business: String(business.business_name) } : conv.type === 'dm' ? null : { group: conv.name as string | null };
+  const notify = async (recipients: string[], n: Notice) => {
+    const rows = await insertMessageNotifications(recipients, n, link);
+    for (const row of rows) emitNotification(String(row.user_id), row);
+    for (const rid of recipients) sendPushToUser(rid, n.title, n.body, link, n.am).catch(() => undefined);
   };
   // Muted chats stay quiet; a request says so.
   const awake = state.filter((s) => !s.muted);
-  void notify(awake.filter((s) => !s.request).map((s) => String(s.user_id)), `${senderName ?? 'Someone'}${where}`);
-  void notify(awake.filter((s) => s.request).map((s) => String(s.user_id)), `Message request from ${senderName ?? 'someone'}`);
+  void notify(awake.filter((s) => !s.request).map((s) => String(s.user_id)), messageNotice(senderName, place, short));
+  void notify(awake.filter((s) => s.request).map((s) => String(s.user_id)), messageRequestNotice(senderName, short));
   return outgoing;
 }
 

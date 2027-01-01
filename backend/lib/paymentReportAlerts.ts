@@ -16,29 +16,26 @@
 import pool from '../db/pool';
 import logger from './logger';
 import { getPrimaryFrontendUrl } from './frontendUrl';
-import { BOOKING_TIME_ZONE } from './roomAvailability';
 import type { Email, EmailLanguage } from './emailText';
 import { memberEmail } from './memberEmail';
 import { paymentReminderEmail, paymentReportedEmail, reportedOrderClosedEmail } from './sellerEmails';
 import { sendCustomEmail } from '../utils/mailer';
 import { sendPushToUser } from '../routes/push';
 import { emitNotification } from '../socket';
+import { type Notice, saveNotice } from './notices';
+import { paymentReportedPush, reportedOrderClosedPush, paymentReminderNotice } from './orderNotices';
 
 export const PAYMENT_REMINDER_HOURS = 24;
 
 type OrderRow = Record<string, unknown>;
 
-const closingTime = (order: OrderRow) => new Date(String(order.payment_expires_at)).toLocaleString('en-GB', {
-  timeZone: BOOKING_TIME_ZONE, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
-});
-
-async function pushAndEmail(order: OrderRow, title: string, body: string, write: (lang: EmailLanguage, p: { order: OrderRow; url: string }) => Email): Promise<void> {
+async function pushAndEmail(order: OrderRow, n: Notice, write: (lang: EmailLanguage, p: { order: OrderRow; url: string }) => Email): Promise<void> {
   const sellerId = String(order.seller_id);
   try {
     const member = await memberEmail(sellerId);
     const email = member && write(member.lang, { order, url: `${getPrimaryFrontendUrl()}/orders` });
     const sent = await Promise.allSettled([
-      sendPushToUser(sellerId, title, body, '/orders'),
+      sendPushToUser(sellerId, n.title, n.body, '/orders', n.am),
       member && email ? sendCustomEmail(member.to, email.subject, email.html) : undefined,
     ]);
     for (const s of sent) if (s.status === 'rejected') throw s.reason;
@@ -49,14 +46,12 @@ async function pushAndEmail(order: OrderRow, title: string, body: string, write:
 
 /** The buyer says they paid. `order` is the row after the report. */
 export async function alertPaymentReported(order: OrderRow): Promise<void> {
-  await pushAndEmail(order, `Payment reported: ${String(order.product_title)}`,
-    `${String(order.buyer_name || 'The buyer')} says they paid. Check your account, then confirm.`, paymentReportedEmail);
+  await pushAndEmail(order, paymentReportedPush(order), paymentReportedEmail);
 }
 
 /** The order closed although the buyer had reported a payment. */
 export async function alertReportedOrderClosed(order: OrderRow): Promise<void> {
-  await pushAndEmail(order, `Order closed, payment not confirmed: ${String(order.product_title)}`,
-    `${String(order.buyer_name || 'The buyer')} said they paid, but it was not confirmed in time.`, reportedOrderClosedEmail);
+  await pushAndEmail(order, reportedOrderClosedPush(order), reportedOrderClosedEmail);
 }
 
 /**
@@ -73,16 +68,11 @@ export async function remindUnconfirmedPayments(): Promise<number> {
     [PAYMENT_REMINDER_HOURS],
   );
   for (const order of rows) {
-    const title = `Order closes soon, payment not confirmed: ${String(order.product_title)}`;
-    const body = `${String(order.buyer_name || 'The buyer')} says they paid. Check your account and answer before ${closingTime(order)} (Addis Ababa time).`;
+    const n = paymentReminderNotice(order);
     try {
-      const { rows: [n] } = await pool.query(
-        `INSERT INTO notifications (user_id, type, title, body, link, is_read) VALUES ($1,'order',$2,$3,'/orders',false) RETURNING *`,
-        [order.seller_id, title, body],
-      );
-      if (n) emitNotification(String(order.seller_id), n as Record<string, unknown>);
+      emitNotification(String(order.seller_id), await saveNotice(pool, order.seller_id, 'order', n, '/orders'));
     } catch (err) { logger.warn({ err: (err as Error).message, orderId: order.id }, 'payment reminder notification failed'); }
-    await pushAndEmail(order, title, body, paymentReminderEmail);
+    await pushAndEmail(order, n, paymentReminderEmail);
   }
   return rows.length;
 }
