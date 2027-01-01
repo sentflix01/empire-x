@@ -5,7 +5,8 @@
  * announced (NU-5), a person with no profile yet goes to the name screen
  * (NU-1), every word translated (NU-4).
  */
-import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
@@ -408,5 +409,5 @@ function Login() {
 }
 
 export default function LoginPage() {
-  return <ErrorBoundary><Suspense><Login /></Suspense></ErrorBoundary>;
+  return <ErrorBoundary><PageSuspense><Login /></PageSuspense></ErrorBoundary>;
 }

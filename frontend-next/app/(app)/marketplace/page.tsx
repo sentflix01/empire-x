@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import Marketplace, { type MarketplaceInitialPage } from '@/views/Marketplace';
 import { loadPublicMarketplacePage } from '@/lib/sharePreview';
 
@@ -7,8 +7,8 @@ import { loadPublicMarketplacePage } from '@/lib/sharePreview';
 export default async function Page() {
   const initialPage = await loadPublicMarketplacePage() as unknown as MarketplaceInitialPage | null;
   return (
-    <Suspense fallback={null}>
+    <PageSuspense fallback={null}>
       <Marketplace initialPage={initialPage} />
-    </Suspense>
+    </PageSuspense>
   );
 }

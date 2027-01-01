@@ -1,12 +1,12 @@
 'use client';
-import { Suspense } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import Search from '@/views/Search';
 
 export default function Page() {
   return (
-    <Suspense fallback={null}>
+    <PageSuspense fallback={null}>
       <Search />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

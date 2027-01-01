@@ -1,14 +1,14 @@
 'use client';
-import { Suspense } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import Profile from '@/views/Profile';
 import MainContent from '@/components/layout/MainContent';
 
 export default function Page() {
   return (
     <MainContent>
-      <Suspense fallback={null}>
+      <PageSuspense fallback={null}>
         <Profile />
-      </Suspense>
+      </PageSuspense>
     </MainContent>
   );
 }

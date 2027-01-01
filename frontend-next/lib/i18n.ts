@@ -58,6 +58,12 @@ if (typeof document !== 'undefined') {
   if (i18n.language) syncLang(i18n.language);
 }
 
+/**
+ * An English copy that never changes language, for a part of the page that hydrates
+ * after the saved language is on (components/PageSuspense.tsx). The server uses i18n itself.
+ */
+export const firstRenderI18n = typeof window === 'undefined' ? i18n : i18n.cloneInstance({ lng: 'en' });
+
 /** Loads a language's words if needed, then shows them. Resolves when they are on screen. */
 export async function ensureLanguage(lng: string): Promise<void> {
   const base = (lng || 'en').split('-')[0];
