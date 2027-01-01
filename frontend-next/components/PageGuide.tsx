@@ -990,7 +990,7 @@ export default function PageGuide() {
     />
 
     {open && mounted && createPortal(
-      <div className="fixed inset-0 z-guide" aria-label="Page guide">
+      <div className="fixed inset-0 z-guide" aria-label={words.launcher}>
         {/* Clicking the dimmed backdrop closes the guide, so it can never trap the page. */}
         <svg data-testid="page-guide-backdrop" className="absolute inset-0 h-full w-full" aria-hidden="true" onClick={event => { event.preventDefault(); close(); }}>
           <defs>

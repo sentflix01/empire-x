@@ -140,6 +140,8 @@
     "exploreLink": "ወይም እንደ እንግዳ ይጎብኙ",
     "heroConnect": "ያገናኙትና ያጋሩት።",
     "contact": "አድራሻ",
+    "switchToLight": "ወደ ብርሃን ቀይር",
+    "switchToDark": "ወደ ጨለማ ቀይር",
     "prevVideo": "ቀዳሚው ቪዲዮ",
     "nextVideo": "ቀጣዩ ቪዲዮ",
     "slider": "ተንሸራታች",
@@ -948,12 +950,23 @@
     "title": "ማሳወቂያዎች",
     "allCaughtUp": "ሁሉም ተነብቧል!",
     "noNotifications": "ምንም ማሳወቂያ የለም።",
-    "markAllRead": "ሁሉንም እንደተነበበ ምልክት አድርግ",
-    "marking": "እየምልክት...",
+    "markAllRead": "ሁሉንም እንደተነበቡ ምልክት አድርግ",
+    "marking": "ምልክት በማድረግ ላይ…",
     "delete": "አጥፋ",
-    "failedDelete": "ማሳወቂያ ማጥፋት አልተሳካም",
-    "failedMarkAll": "ሁሉንም እንደተነበበ ምልክት ማድረግ አልተሳካም",
-    "markedAll": "ሁሉም ማሳወቂያዎች እንደተነበቡ ምልክት ተደርጓል"
+    "failedDelete": "ማሳወቂያውን ማጥፋት አልተቻለም",
+    "failedMarkAll": "ሁሉንም እንደተነበቡ ምልክት ማድረግ አልተቻለም",
+    "markedAll": "ሁሉም ማሳወቂያዎች እንደተነበቡ ምልክት ተደርጓል",
+    "today": "ዛሬ",
+    "yesterday": "ትናንት",
+    "loadFailed": "ማሳወቂያዎችን መጫን አልተቻለም",
+    "loadOlderFailed": "የቆዩ ማሳወቂያዎችን መጫን አልተቻለም",
+    "markReadFailed": "እንደተነበበ ምልክት ማድረግ አልተቻለም",
+    "signInTitle": "ማሳወቂያዎችን ለማየት ይግቡ",
+    "signInText": "ማሳወቂያዎችዎ እዚህ ይታያሉ።",
+    "signIn": "ይግቡ",
+    "showOlder": "የቆዩትን አሳይ",
+    "noOlder": "የቆዩ ማሳወቂያዎች የሉም",
+    "unread": "ያልተነበበ"
   },
   "profile": {
     "businessesHeading": "ንግዶች",
@@ -1378,7 +1391,8 @@
     "enabling": "እያነቃ...",
     "notNow": "አሁን አይደለም",
     "enabled": "ፑሽ ማሳወቂያዎች ነቅተዋል 🔔",
-    "failed": "ማሳወቂያዎችን ማንቃት አልተሳካም። የአሳሽዎን ቅንብሮች ይፈትሹ።"
+    "failed": "ማሳወቂያዎችን ማንቃት አልተሳካም። የአሳሽዎን ቅንብሮች ይፈትሹ።",
+    "dismiss": "የማሳወቂያ ጥያቄውን ዝጋ"
   },
   "notFound": {
     "message": "ይህ ገጽ በ Nodbusiness ላይ የለም።",
@@ -1454,7 +1468,8 @@
     "quickLinks": "ፈጣን ሊንኮች",
     "promoteNow": "አሁን አስተዋውቅ",
     "seeAllTrending": "በመታየት ላይ ያሉትን ሁሉ ይመልከቱ →",
-    "verifiedBadge": "የተረጋገጠ"
+    "verifiedBadge": "የተረጋገጠ",
+    "justNow": "አሁን"
   },
   "showroomWizard": {
     "title": "ሾዎሩም ስቱዲዮ",
@@ -2144,7 +2159,11 @@
     "socialFeed": "ማኅበራዊ ገጽ",
     "businessFeed": "የንግድ ገጽ",
     "closeSearch": "ፍለጋውን ዝጋ",
-    "tryDemo": "ማሳያውን ይሞክሩ"
+    "tryDemo": "ማሳያውን ይሞክሩ",
+    "dragToMove": "(ለማንቀሳቀስ ይጎትቱ)",
+    "skipToContent": "ወደ ዋናው ይዘት ይለፉ",
+    "sectionFailed": "ይህን ክፍል በመጫን ላይ ችግር አጋጥሟል።",
+    "tryAgain": "እንደገና ይሞክሩ"
   },
   "reactions": {
     "title": "ምላሾች",
@@ -2375,6 +2394,7 @@
     }
   },
   "paymentAccounts": {
+    "loading": "በመጫን ላይ…",
     "adding": "በማከል ላይ…"
   },
   "visibility": {
@@ -2466,6 +2486,10 @@
     "codeOrRecovery": "ከመተግበሪያው የሚገኝ ኮድ ወይም የመልሶ ማግኛ ኮድ",
     "turnOffFull": "ባለሁለት ደረጃ መግቢያን አጥፋ",
     "copied": "ተቀድቷል"
+  },
+  "friendsPage": {
+    "mutualCount_one": "{{count}} የጋራ ጓደኛ",
+    "mutualCount_other": "{{count}} የጋራ ጓደኞች"
   },
   "closingNotice": {
     "title": "{{date}} ይዘጋል",
@@ -3206,7 +3230,10 @@
         "title": "ያሉበትን ቦታ ማን ያያል",
         "description": "እስካልቀየሩት ድረስ ለማንም አይታይም። አካባቢዎን ለሁሉም ጓደኞችዎ ወይም ለመረጧቸው ጓደኞች ብቻ ማጋራት ይችላሉ።"
       }
-    }
+    },
+    "launcherTop": "የገጽ",
+    "launcherBottom": "መመሪያ",
+    "launcherMove": "የገጽ መመሪያ (ለማንቀሳቀስ ይጎትቱ)"
   },
   "builder": {
     "sections": {
