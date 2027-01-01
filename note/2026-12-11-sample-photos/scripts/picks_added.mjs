@@ -955,7 +955,8 @@ export const G = {
   // Was "fXllai8Px5I", a dark, tiny shower of sparks: now stacked metal pipes (batch 123).
   "Metal Fabrication": {"fXllai8Px5I": "id:S32zqWHnYwk"},
   // Was "4EuDjEzlSMU", dark, dull fish: now whole fresh fish on ice (batch 123).
-  "Fish Market": {"4EuDjEzlSMU": "id:zqGaKPxDyaY"},
+  // Was "zkX25Sr08cw", silver fish with a crab in the corner, which many customers in Ethiopia do not eat: now fresh whole fish on ice (batch 140).
+  "Fish Market": {"4EuDjEzlSMU": "id:zqGaKPxDyaY", "zkX25Sr08cw": "id:yFU8qIDo9s4"},
   // Was "diCnQaalDWU", a blurred plan: now precision-made metal gears (batch 122).
   "Engineering": {"diCnQaalDWU": "id:6wGG9k0lffU"},
   // Was "MtZ1v9186Ow", a dark device on a table: now a field and harvest machines from above (batch 122).
