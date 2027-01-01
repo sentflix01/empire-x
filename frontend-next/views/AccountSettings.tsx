@@ -18,6 +18,7 @@ import { BellOff } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
+import { serverText } from '@/lib/serverText';
 import TwoFactorSettings from '@/components/settings/TwoFactorSettings';
 import SignInPhone from '@/components/settings/SignInPhone';
 
@@ -41,7 +42,7 @@ function ChangePasswordForm() {
       toast.success(t('account.pwChanged'));
       setCurrent(''); setNext(''); setConfirm(''); setExpanded(false);
     } catch (err: any) {
-      toast.error(apiErrorMessage(err, t('account.pwFailed')));
+      toast.error(serverText(t, apiErrorMessage(err, t('account.pwFailed'))));
     }
     setSaving(false);
   }
