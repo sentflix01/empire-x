@@ -3,6 +3,7 @@ import React from 'react';
 import { AlertCircle } from 'lucide-react';
 import { reportClientError } from './GlobalErrorReporter';
 import { captureError } from '@/lib/sentry';
+import { tx } from '@/lib/tx';
 
 interface Props {
   children: React.ReactNode;
@@ -62,12 +63,12 @@ export default class ErrorBoundary extends React.Component<Props, State> {
           className="rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-6 text-center my-4"
         >
           <AlertCircle className="w-8 h-8 text-destructive/50 mx-auto mb-2" aria-hidden="true" />
-          <p data-page-guide="page-notice" className="text-sm font-medium text-destructive">Something went wrong loading this section.</p>
+          <p data-page-guide="page-notice" className="text-sm font-medium text-destructive">{tx('shell.sectionFailed', 'Something went wrong loading this section.')}</p>
           <button data-page-guide="page-notice-action"
             onClick={() => this.setState({ hasError: false, error: null })}
             className="mt-3 text-xs text-primary hover:underline font-medium"
           >
-            Try again
+            {tx('shell.tryAgain', 'Try again')}
           </button>
         </div>
       );

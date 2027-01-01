@@ -12,7 +12,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ replace, push: vi.fn() }
 vi.mock('next/link', () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a>,
 }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, d?: unknown) => (typeof d === 'string' ? d : k) }) }));
+vi.mock('react-i18next', async (original) => ({ ...(await original<typeof import('react-i18next')>()), useTranslation: () => ({ t: (k: string, d?: unknown) => (typeof d === 'string' ? d : k) }) }));
 const refreshUser = vi.fn();
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'user-1', full_name: 'Sent Reader' }, refreshUser }) }));
 const put = vi.hoisted(() => vi.fn().mockResolvedValue({}));

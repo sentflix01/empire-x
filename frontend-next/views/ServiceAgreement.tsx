@@ -312,7 +312,7 @@ function RefundContent() {
           <li><strong>If we close your account without you breaking our rules:</strong> refund of the unused part of the period</li>
           <li><strong>Enterprise plans:</strong> as agreed in your contract</li>
         </ul>
-        <p>Refunds go back through the original payment provider (Chapa for ETB, Stripe for USD), usually within 5&ndash;10 business days.</p>
+        <p>To ask for a refund of a plan, email <A subject="Plan refund" /> with the name of your business. Refunds go back through the original payment provider (Chapa for ETB, Stripe for USD), usually within 5&ndash;10 business days.</p>
       </Accordion>
       <Accordion title="3. How to Ask for a Plan Refund">
         <p>Email <A subject="Plan refund" /> with the business name, plan, payment date and payment reference.</p>

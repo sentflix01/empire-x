@@ -1,11 +1,11 @@
 'use client';
-import { Suspense } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import ShowroomWizard from '@/views/ShowroomWizard';
 
 export default function ShowroomCreatePage() {
   return (
-    <Suspense fallback={null}>
+    <PageSuspense fallback={null}>
       <ShowroomWizard />
-    </Suspense>
+    </PageSuspense>
   );
 }

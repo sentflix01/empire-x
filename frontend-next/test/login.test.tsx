@@ -20,7 +20,8 @@ vi.mock('@/lib/api/auth', () => ({
   },
 }));
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (original) => ({
+  ...(await original<typeof import('react-i18next')>()),
   useTranslation: () => ({
     t: (key: string, opts?: any) => typeof opts === 'string' ? opts : (opts?.defaultValue ?? key),
     i18n: { language: 'en' },

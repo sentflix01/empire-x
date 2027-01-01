@@ -716,17 +716,17 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:83 |
-| `GET` | `/api/orders/sales-summary` | 🔒 auth | routes/orders.ts:127 |
-| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:143 |
-| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:151 |
-| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:231 |
-| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:354 |
-| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:446 |
-| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:760 |
-| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:800 |
-| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:807 |
-| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:820 |
+| `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:84 |
+| `GET` | `/api/orders/sales-summary` | 🔒 auth | routes/orders.ts:128 |
+| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:144 |
+| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:152 |
+| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:224 |
+| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:347 |
+| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:439 |
+| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:753 |
+| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:793 |
+| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:800 |
+| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:813 |
 
 ## phoneAuth — sign up and sign in with a phone number, free of message costs
 

@@ -1570,7 +1570,8 @@
     "enabling": "Enabling...",
     "notNow": "Not now",
     "enabled": "Push notifications enabled 🔔",
-    "failed": "Couldn't enable notifications. Check your browser settings."
+    "failed": "Couldn't enable notifications. Check your browser settings.",
+    "dismiss": "Dismiss notifications prompt"
   },
   "notFound": {
     "message": "This page doesn't exist on Nodbusiness.",
@@ -1646,7 +1647,8 @@
     "quickLinks": "Quick Links",
     "promoteNow": "Promote Now",
     "seeAllTrending": "See all trending →",
-    "verifiedBadge": "Verified"
+    "verifiedBadge": "Verified",
+    "justNow": "just now"
   },
   "showroomWizard": {
     "title": "Showroom Studio",
@@ -2462,7 +2464,11 @@
     "socialFeed": "Social Feed",
     "businessFeed": "Business Feed",
     "closeSearch": "Close search",
-    "tryDemo": "Try the demo"
+    "tryDemo": "Try the demo",
+    "dragToMove": "(drag to move)",
+    "skipToContent": "Skip to main content",
+    "sectionFailed": "Something went wrong loading this section.",
+    "tryAgain": "Try again"
   },
   "postMenu": {
     "policyEveryone": "Everyone",
@@ -3344,7 +3350,8 @@
     "deleteHint": "A business with no customers yet can be deleted here. It removes the business, its website and its settings. Orders and payment receipts stay in your history.",
     "deleteButton": "Delete business",
     "deleteConfirmTitle": "Delete {{name}}?",
-    "deleteConfirmDescription": "This removes the business and its website for everyone and cannot be undone. Orders and payment receipts stay in your history. Any time left on its plan is not refunded.",
+    "deleteConfirmDescription": "This removes the business and its website for everyone and cannot be undone. Orders and payment receipts stay in your history.",
+    "deleteRefund": "If you paid for its plan, or the plan was renewed, in the last 14 days, you can ask for a full refund. After 14 days, the time left is not refunded.",
     "deleteConfirmLabel": "Type the business name to confirm",
     "deleteConfirm": "Delete permanently",
     "deleteCancel": "Cancel",
@@ -5949,7 +5956,10 @@
         "title": "Full-screen map",
         "description": "Open the map on the whole screen. Search a product or service to see who near you has it, and see friends who share their location with you."
       }
-    }
+    },
+    "launcherTop": "Page",
+    "launcherBottom": "Guide",
+    "launcherMove": "Page guide (drag to move)"
   },
   "builder": {
     "sections": {

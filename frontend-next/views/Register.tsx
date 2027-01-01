@@ -13,7 +13,8 @@
  *    under 18 is refused and no account is made (decision 2026-12-09
  *    "App batch", part 1). A new Google account gives them on the next step.
  */
-import React, { Suspense, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
@@ -505,9 +506,9 @@ function Register() {
 export default function RegisterPage() {
   return (
     <ErrorBoundary>
-      <Suspense fallback={null}>
+      <PageSuspense fallback={null}>
         <Register />
-      </Suspense>
+      </PageSuspense>
     </ErrorBoundary>
   );
 }
