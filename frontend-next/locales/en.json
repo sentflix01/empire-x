@@ -8982,6 +8982,13 @@
     "blocked": "We could not get your location, so nothing changed. Allow location for this site in your browser and try again.",
     "saveFailed": "Could not save this setting"
   },
+  "homeMap": {
+    "emptyTitle": "Find who has it near you",
+    "emptyBody": "Search for a product, a service or a business name. The map shows who near you has it, nearest first.",
+    "people_zero": "No people found for “{{query}}” within {{km}} km",
+    "people_one": "{{count}} person found for “{{query}}” within {{km}} km",
+    "people_other": "{{count}} people found for “{{query}}” within {{km}} km"
+  },
   "fullMap": {
     "title": "Full-screen map",
     "open": "Open full-screen map",

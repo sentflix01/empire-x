@@ -1,3 +1,8 @@
+/*
+ * Only MapSearchPerson is used by the screens since 1 Jan 2027: the Home map shows the same results as the full-screen
+ * map (lib/nearbyOffers.ts). The product types below describe GET /api/maps/nearby/product-search, which still answers.
+ */
+
 /** A product as GET /api/maps/nearby/product-search returns it. Price is NUMERIC, so a decimal string. */
 export interface MapSearchProduct {
   id: string;
