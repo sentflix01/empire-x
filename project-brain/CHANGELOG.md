@@ -1,12 +1,5 @@
 # Project Brain Changelog
 
-## 2027-01-01 — Patched glob in all three packages
-
-- The npm override for `glob` moves from 14 to 15.0.21 in `backend/`, `frontend-next/` and `.github/tools/vercel-cli/`, for six
-  Dependabot alerts (2 advisories, moderate and low). It comes in through Sentry's build plugin, Jest, `exceljs` and the Vercel CLI;
-  our own code does not call it.
-- Do not use `npm audit fix --force` for this: it would downgrade Sentry and Jest.
-
 ## 2027-01-01 — Gift card emails in Amharic
 
 - The buyer's four emails (order received, the gift code, payment not received, order expired) are written in the language
@@ -20,6 +13,13 @@
 - 15 more server answers for resetting and changing a password, signing in and signing up are in the person's language
   (`auth.server`), such as "Reset link has expired" and "Current password is incorrect".
 - `/reset-password` offers "Request a new link" under the error when the link is wrong or expired. Before, it was a dead end.
+
+## 2027-01-01 — Patched glob in all three packages
+
+- The npm override for `glob` moves from 14 to 15.0.21 in `backend/`, `frontend-next/` and `.github/tools/vercel-cli/`, for six
+  Dependabot alerts (2 advisories, moderate and low). It comes in through Sentry's build plugin, Jest, `exceljs` and the Vercel CLI;
+  our own code does not call it.
+- Do not use `npm audit fix --force` for this: it would downgrade Sentry and Jest.
 
 ## 2027-01-01 — Gift cards and packages in Amharic
 
