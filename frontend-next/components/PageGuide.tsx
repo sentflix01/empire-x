@@ -132,6 +132,12 @@ const stepMaker = (t: Translate): MakeStep => (key, target) => ({
 function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideStep[] {
   const make = stepMaker(t);
   const tourId = getTourId(pathname);
+  // Every page that needs a business shows this to someone without one (OwnerPage).
+  const startBusiness = () => [
+        make('startBusinessHeading', '[data-page-guide="start-business-heading"]'),
+        make('startBusinessSteps', '[data-page-guide="start-business-steps"]'),
+        make('startBusinessButton', '[data-page-guide="start-business-button"]'),
+  ];
 
   switch (tourId) {
     case 'LANDING':
@@ -240,6 +246,7 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'PRODUCT-SCAN':
       return [
+        ...startBusiness(),
         make('scanViewfinder', '[data-page-guide="scan-viewfinder"]'),
         make('scanTorch', '[data-page-guide="scan-torch"]'),
         make('scanResult', '[data-page-guide="scan-result"]'),
@@ -414,6 +421,7 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'INVENTORY':
       return [
+        ...startBusiness(),
         make('inventoryHeader', '[data-page-guide="inventory-header"]'),
         make('inventoryAddBtn', '[data-page-guide="inventory-add-btn"]'),
         make('inventoryScan', '[data-page-guide="inventory-scan"]'),
@@ -424,6 +432,7 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'SUBSCRIPTION':
       return [
+        ...startBusiness(),
         make('subHeader', '[data-page-guide="sub-header"]'),
         make('needBusiness', '[data-page-guide="needs-business"]'),
         make('subBusiness', '[data-page-guide="sub-business"]'),
@@ -453,6 +462,7 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'COUPONS':
       return [
+        ...startBusiness(),
         make('couponsHeader', '[data-page-guide="coupons-header"]'),
         make('couponsCreateBtn', '[data-page-guide="coupons-create-btn"]'),
         make('couponsList', '[data-page-guide="coupons-list"]'),
@@ -462,15 +472,14 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'MY-BUSINESS':
       return [
-        make('startBusinessHeading', '[data-page-guide="start-business-heading"]'),
-        make('startBusinessSteps', '[data-page-guide="start-business-steps"]'),
-        make('startBusinessButton', '[data-page-guide="start-business-button"]'),
+        ...startBusiness(),
         make('myBusinessSummary', '[data-page-guide="my-business-summary"]'),
         make('myBusinessWaiting', '[data-page-guide="my-business-waiting"]'),
         make('myBusinessTools',   '[data-page-guide="my-business-tools"]'),
       ];
     case 'ANALYTICS':
       return [
+        ...startBusiness(),
         make('analyticsHeader', '[data-page-guide="analytics-header"]'),
         make('analyticsExport', '[data-page-guide="analytics-export"]'),
         make('analyticsBusiness', '[data-page-guide="analytics-business"]'),
