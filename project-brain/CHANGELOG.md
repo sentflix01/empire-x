@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2027-01-01 — The invite-friends page in Amharic
+
+- `/referral` had its English written in the code, so the Amharic corrected on 31 December never showed. Its text is now in
+  `referral` (English unchanged), with the invitation that is shared, the server's two refusals and the page tour's steps.
+- "Referral" is ግብዣ (invitation) in the menu, on this page and at sign-up. It was ጥሪ, which means a call.
+- `test/referral/referralLanguage.test.tsx` opens the page and fails when English is left. A native speaker should read the texts.
+
 ## 2026-12-31 — Four small Amharic corrections
 
 - Two appeal refusals from the server (the 180 days are over; the appeal session ended) are now in Amharic.

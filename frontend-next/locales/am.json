@@ -420,7 +420,7 @@
     "codeSentDesc": "አዲስ ኮዱን ከኢሜይልህ ፈልግ።",
     "or": "ወይም",
     "devLoginHint": "የDev ግቡ:",
-    "referralApplied": "የጥሪ ኮድ {{code}} ይተገበራል — 20 ቦነስ ነጥቦችን ታገኛለህ!",
+    "referralApplied": "የግብዣ ኮድ {{code}} ይተገበራል — 20 ተጨማሪ ነጥቦችን ያገኛሉ!",
     "mfaFinishHere": "ይህ መለያ ባለሁለት ደረጃ መግቢያ ይጠቀማል። ለመጨረስ እዚህ ይግቡ።",
     "mfaTitle": "ባለሁለት ደረጃ መግቢያ",
     "mfaSubtitle": "እርስዎ መሆንዎን ለማረጋገጥ አንድ ደረጃ ብቻ ቀርቷል",
@@ -812,21 +812,38 @@
     "locationBlocked": "አካባቢዎን ማግኘት ስላልቻልን ካርታው አዲስ አበባን ያሳያል። ምልክትዎን ለማስቀመጥ ካርታውን ይንኩ።"
   },
   "referral": {
-    "title": "የጥሪ ፕሮግራም",
-    "subtitle": "ጓደኞችን ይጋብዙ፣ ሽልማቶችን ያግኙ",
-    "yourCode": "የጥሪ ኮድዎ",
+    "title": "የግብዣ ፕሮግራም",
+    "subtitle": "ጓደኞችን ይጋብዙ፣ አብረው ነጥብ ያግኙ",
+    "yourCode": "የግብዣ ኮድዎ",
     "copy": "ቅዳ",
-    "copied": "ተቀዳ!",
+    "copied": "ተቀድቷል!",
     "share": "አጋራ",
     "howItWorks": "እንዴት ይሰራል",
-    "step1": "ኮድዎን ለጓደኞችዎ ያጋሩ",
-    "step2": "ሊንክዎን ተጠቅመው ይመዘገባሉ",
-    "step3": "ሁለታችሁም ተጨማሪ ነጥቦችን ታገኛላችሁ",
-    "yourPoints": "ነጥቦችዎ",
-    "totalReferrals": "ጠቅላላ ጥሪዎች",
-    "bonusEarned": "የተሰበሰበ ቦነስ",
-    "noReferrals": "ምንም ጥሪዎች የሉም",
-    "inviteFriends": "ጓደኞችን ይጋብዙ"
+    "step1": "የግብዣ ኮድዎን ወይም ሊንክዎን ለጓደኞችዎ ያጋሩ",
+    "step2": "ጓደኛዎ ይመዘገባል፣ ኮድዎንም ያስገባል",
+    "step3": "ለእርስዎ {{mine}} ነጥብ · ለጓደኛዎ {{theirs}} የእንኳን ደህና መጡ ነጥብ",
+    "yourPoints": "ጠቅላላ ነጥቦቼ",
+    "totalReferrals": "የተጋበዙ ጓደኞች",
+    "bonusEarned": "የተገኙ ነጥቦች",
+    "noReferrals": "እስካሁን የተጋበዘ ጓደኛ የለም",
+    "inviteFriends": "ጓደኞችን ይጋብዙ",
+    "copyCode": "የግብዣ ኮዱን ቅዳ",
+    "codeCopied": "የግብዣ ኮዱ ተቀድቷል",
+    "link": "የግብዣ ሊንክ",
+    "copyLink": "የግብዣ ሊንኩን ቅዳ",
+    "linkCopied": "የግብዣ ሊንኩ ተቀድቷል",
+    "shareWithFriends": "ለጓደኞች አጋራ",
+    "shareTitle": "Nodbusinessን ይቀላቀሉ",
+    "shareText": "በNodbusiness ላይ አብረን እንሁን — ማኅበራዊ ግንኙነት፣ ግብይት እና አገልግሎቶች በአንድ መተግበሪያ። በግብዣ ሊንኬ ሲመዘገቡ {{points}} ተጨማሪ ነጥብ ያገኛሉ!",
+    "haveCode": "የግብዣ ኮድ አለዎት?",
+    "haveCodeHint": "የጓደኛዎን ኮድ ያስገቡና {{points}} የእንኳን ደህና መጡ ነጥብ ያግኙ",
+    "codePlaceholder": "ለምሳሌ ABC12345",
+    "codeLabel": "የጓደኛዎ የግብዣ ኮድ",
+    "applying": "በማስገባት ላይ…",
+    "applied": "የግብዣ ኮዱ ተቀባይነት አግኝቷል! {{points}} ነጥብ አግኝተዋል",
+    "applyFailed": "የግብዣ ኮዱን ማስገባት አልተቻለም",
+    "invalidCode": "የግብዣ ኮዱ ትክክል አይደለም",
+    "alreadyApplied": "የግብዣ ኮድ አስቀድሞ አስገብተዋል"
   },
   "coupons": {
     "title": "የእኔ ኩፖኖች",
@@ -907,7 +924,7 @@
     "offline": "ኦፍላይን",
     "suggestion1": "ሾዎሩም እንዴት እፈጥራለሁ?",
     "suggestion2": "ትዕዛዞቼን የት ማግኘት እችላለሁ?",
-    "suggestion3": "የጥሪ ፕሮግራሙ እንዴት ይሰራል?",
+    "suggestion3": "የግብዣ ፕሮግራሙ እንዴት ይሰራል?",
     "suggestion4": "ምርት እንዴት እሸጣለሁ?",
     "startTour": "የተመራ ጉብኝት ጀምር",
     "startTourRequest": "እያየሁት ካለው ገጽ የተመራ ጉብኝት ጀምር። የተረጋገጠ አንድ ክፍል አብራራና ከመቀጠልህ በፊት እስክጠይቅ ጠብቅ።",
@@ -964,7 +981,7 @@
     "createShowroom": "ሾዎሩም ፍጠር",
     "showroomStudio": "ሾዎሩም ስቱዲዮ",
     "adminPanel": "አስተዳዳሪ ፓኔል",
-    "referral": "ጥሪ",
+    "referral": "ግብዣ",
     "coupons": "የእኔ ኩፖኖች",
     "analytics": "ትንተና",
     "cart": "ጋሪ",
@@ -2300,6 +2317,22 @@
         "title": "Subscription ጉዞ አለቀ",
         "description": "ክፍያ ካደረጉ Pro ምልክቱ ወዲያው ይሰራሉ።"
       },
+      "referralCode": {
+        "title": "ኮድዎ",
+        "description": "ጓደኛዎ ከተመዘገበ በኋላ ይህን ኮድ ያስገባል። ለመቅዳት አጠገቡ ያለውን ቁልፍ ይንኩ።"
+      },
+      "referralCopy": {
+        "title": "ሊንክዎ",
+        "description": "ያው ግብዣ በሊንክ መልክ። በማንኛውም ውይይት ውስጥ ሊልኩት ይችላሉ።"
+      },
+      "referralStats": {
+        "title": "ነጥቦችዎ",
+        "description": "በኮድዎ ስንት ጓደኞች እንደተቀላቀሉ፣ በዚያ ያገኙት ነጥብ እና ጠቅላላ ነጥቦችዎ።"
+      },
+      "referralShare": {
+        "title": "ይላኩት",
+        "description": "ሊንኩን በስልክዎ ወይም በኮምፒውተርዎ ባለ መተግበሪያ ለመላክ “ለጓደኞች አጋራ” የሚለውን ይንኩ።"
+      },
       "scorecardStreak": {
         "title": "ቀጣይ ቆይ",
         "description": "ዘወትር ይጠቀሙ ቀጣዩን ቅደም ለማቆየት።"
@@ -2367,6 +2400,10 @@
       },
       "adminFlags": {
         "title": "Feature Flags"
+      },
+      "referralApply": {
+        "title": "ጓደኛ ጋብዞዎታል?",
+        "description": "ኮዱን እዚህ ይጻፉና የእንኳን ደህና መጡ ነጥብዎን ለማግኘት “ተግብር” የሚለውን ይንኩ።"
       },
       "settingsEdit": {
         "title": "ስምዎ እና ፎቶዎ",
