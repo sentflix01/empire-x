@@ -4,7 +4,7 @@
 > (`frontend-next/views/ServiceAgreement.tsx`). That text is what users see; this
 > page carries the same facts with the detail the team and counsel need. Change
 > both together.
-> **Last updated:** 2026-12-31 (personal location sharing with friends, §2, §4 and the retention table; 2026-12-30: YouTube videos in the feed banner play by themselves, §4; 2026-12-28: follow requests added to §9; 2026-12-27: YouTube videos in the feed banner; 2026-12-24: waiting lists, loyalty cards and memberships added; rebuilt from the code: audit NB-024, NB-025, NB-030,
+> **Last updated:** 2027-01-01 (the language of order emails, §2; 2026-12-31: personal location sharing with friends, §2, §4 and the retention table; 2026-12-30: YouTube videos in the feed banner play by themselves, §4; 2026-12-28: follow requests added to §9; 2026-12-27: YouTube videos in the feed banner; 2026-12-24: waiting lists, loyalty cards and memberships added; rebuilt from the code: audit NB-024, NB-025, NB-030,
 > NB-031; decision 2026-12-09 "Legal texts and community guidelines aligned with the
 > code"). A lawyer should review it before the production clone launches.
 
@@ -27,7 +27,7 @@ this notice, GDPR Art. 13 and 14).
 | Account | Email, name, password hash (bcrypt), Google account ID if "Sign in with Google", two-step sign-in settings | `backend/routes/auth.ts`, `backend/routes/mfa.ts` |
 | Profile and business | Photo, cover, bio, city or address you add, business name, contact phone and email, the bank or mobile-money accounts a seller chooses to show buyers. Optional business details: contact links, legal name, manager's name, registration and license details (the owner chooses whether customers see the license and the manager's name) and a tax number, which only the owner and our team can see | `user_profiles`, `businesses`, `business_details`, payment accounts |
 | Content | Posts, comments, stories, reviews, listings, photos, polls, messages. Messages are stored in the database as plain text (provider disk encryption only), not end-to-end encrypted | `posts`, `comments`, `stories`, `messages` … |
-| Orders | Buyer name, phone, email, delivery address, notes; for a gift card, the language its emails are written in; payment reference; receipt photo (private bucket, signed links to buyer and seller only) | `backend/routes/directOrders.ts`, `backend/lib/privateReceipts.ts` |
+| Orders | Buyer name, phone, email, delivery address, notes; the language its emails are written in (English or Amharic); payment reference; receipt photo (private bucket, signed links to buyer and seller only) | `backend/routes/directOrders.ts`, `backend/lib/privateReceipts.ts` |
 | Identity verification (optional) | Photo of an ID document and a selfie, reviewed by an admin by eye; no face recognition | `backend/routes/verification.ts` (private bucket, 5-minute signed links) |
 | Location | Device position when the person allows it, sent with a nearby search and not saved. Only if the person turns on location sharing (off by default): the latest position, rounded to about 1 km, and the friends chosen to see it. Enterprise businesses can share a live position, which is public to viewers of that business | `backend/routes/maps.ts`, `backend/lib/locationSharing.ts`, `backend/routes/locations.ts` |
 | Plan payments | Plan, amount, currency, provider reference, status. Card data goes to Stripe or Chapa only | `backend/lib/subscriptionPayments.ts` |

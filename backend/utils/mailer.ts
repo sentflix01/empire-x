@@ -7,6 +7,7 @@
  *   3. SMTP  (SMTP_HOST/USER/PASS)       — blocked on Render's free plan
  *   4. Console fallback                  — dev only, prints to terminal
  */
+import { amharic, emailLanguage, escapeHtml } from '../lib/emailText';
 import nodemailer from 'nodemailer';
 import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
 import logger from '../lib/logger';
@@ -19,6 +20,8 @@ export interface OrderLike {
   quantity: number;
   total_price?: number;
   currency?: string;
+  /** The language the buyer ordered in (orders.buyer_language); anything else is English. */
+  buyer_language?: unknown;
 }
 
 /**
@@ -74,11 +77,6 @@ async function sendViaSMTP(to: string, subject: string, html: string): Promise<v
 // ── Dispatcher ────────────────────────────────────────────────────────────────
 
 const smtpSettings = () => [process.env.SMTP_HOST, process.env.SMTP_USER, process.env.SMTP_PASS];
-
-/** Escapes text for an email's HTML body. Every value a member can type goes through this (audit NB-306). */
-export function escapeHtml(value: unknown): string {
-  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
-}
 
 /** A subject line: no line breaks or control characters (header injection), at most 200 characters. */
 export function safeSubject(subject: string): string {
@@ -195,22 +193,23 @@ export async function sendPasswordResetEmail(to: string, token: string, accountM
 }
 
 export async function sendOrderConfirmation(to: string, order: OrderLike): Promise<void> {
-  const html = `
+  const am = emailLanguage(order.buyer_language) === 'am';
+  const body = `
     <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px;background:#fff;">
       <div style="text-align:center;margin-bottom:24px;">
         <h1 style="color:#d97706;font-size:28px;margin:0;">👑 Nodbusiness</h1>
       </div>
       <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px;">
-        <h2 style="color:#166534;margin:0 0 12px;">✅ Order Confirmed!</h2>
+        <h2 style="color:#166534;margin:0 0 12px;">✅ ${am ? 'ትዕዛዝዎ ተመዝግቧል!' : 'Order Confirmed!'}</h2>
         <p style="color:#374151;margin:0;"><strong>${escapeHtml(order.product_title)}</strong></p>
-        <p style="color:#6b7280;margin:4px 0 0;">Qty: ${escapeHtml(order.quantity)} · Total: ${escapeHtml(order.total_price?.toLocaleString() ?? '—')} ${escapeHtml(order.currency ?? 'ETB')}</p>
+        <p style="color:#6b7280;margin:4px 0 0;">${am ? 'ብዛት' : 'Qty'}: ${escapeHtml(order.quantity)} · ${am ? 'ጠቅላላ' : 'Total'}: ${escapeHtml(order.total_price?.toLocaleString() ?? '—')} ${escapeHtml(order.currency ?? 'ETB')}</p>
       </div>
       <p style="color:#374151;font-size:14px;margin-top:20px;">
-        Your order has been placed successfully. The seller will process it shortly.
+        ${am ? 'ትዕዛዝዎ በተሳካ ሁኔታ ተልኳል። ሻጩ በቅርቡ ያስተናግደዋል።' : 'Your order has been placed successfully. The seller will process it shortly.'}
       </p>
     </div>`;
 
-  await sendEmail(to, `✅ Order confirmed: ${order.product_title}`, html).catch((err: Error) => {
+  await sendEmail(to, `✅ ${am ? 'ትዕዛዝዎ ተመዝግቧል፦' : 'Order confirmed:'} ${order.product_title}`, am ? amharic(body) : body).catch((err: Error) => {
     console.error('Order confirmation email failed:', err.message);
   });
 }

@@ -1,15 +1,14 @@
 /** The gift card buyer's emails in English and Amharic (lib/giftEmails.ts). */
-import { emailLanguage, giftCodeEmail, giftExpiredEmail, giftOrderedEmail, giftPaymentMissingEmail, type GiftEmail } from '../lib/giftEmails';
+import { emailLanguage, type Email } from '../lib/emailText';
+import { giftCodeEmail, giftOrderedEmail } from '../lib/giftEmails';
 import type { GiftCodeView } from '../lib/giftCodes';
 
 const CODE = 'ABCD-EFGH-JKMN';
 const view = { kind: 'gift_card', name: 'ካርድ', currency: 'ETB', initial_value: 1000, initial_visits: null, expires_at: '2027-11-29T00:00:00Z' } as unknown as GiftCodeView;
-const all = (lang: 'en' | 'am', name = 'ካርድ', extra = 'ሰላም'): GiftEmail[] => [
+const all = (lang: 'en' | 'am', name = 'ካርድ', extra = 'ሰላም'): Email[] => [
   giftOrderedEmail(lang, { name, buyer: extra, link: 'https://x.test/order/t' }),
   giftCodeEmail(lang, { code: CODE, view: { ...view, name }, business: extra, recipient: extra }),
   giftCodeEmail(lang, { code: CODE, view: { ...view, name, kind: 'package', initial_visits: 5 }, business: null, recipient: null }),
-  giftPaymentMissingEmail(lang, name),
-  giftExpiredEmail(lang, { name, days: 7, saidPaid: true }),
 ];
 
 describe('gift card emails', () => {
@@ -37,10 +36,6 @@ describe('gift card emails', () => {
     for (const lang of ['en', 'am'] as const) {
       for (const { html } of all(lang, '<img src=x>', '<b>x</b>')) expect(html).not.toMatch(/<img|<b>/);
     }
-  });
-
-  it('mentions contacting the seller only when the buyer said they paid', () => {
-    expect(giftExpiredEmail('am', { name: 'x', days: 7, saidPaid: false }).html).not.toContain('NodBusiness');
   });
 
   it('keeps only the two languages the emails are written in', () => {

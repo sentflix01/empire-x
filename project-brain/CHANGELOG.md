@@ -6,6 +6,16 @@
   link within 24 hours. The download and the orders page now leave out the same columns (`backend/lib/clientOrder.ts`).
 - The buyer's own orders, and everything else in the file, are unchanged, except that the same codes are left out there too.
 
+## 2027-01-01 — Order, booking and request emails in Amharic
+
+- Every email to a customer about an order is written in the language they ordered in: orders, menu orders, rooms, rentals, tours,
+  appointments and their reminder, classes, memberships, quotes, applications and enquiries, then the price, payment, decline and
+  expiry emails (`backend/lib/orderEmails.ts`). English wording is unchanged: both versions sent the same emails in the database tests.
+- The app sends its language with every order (`X-App-Language`); `orders.buyer_language` keeps it. Earlier orders get English.
+- The words the server adds to an order's title ("3 nights", "Quote:", the date) are in Amharic too; names stay as typed.
+- Still English: emails to sellers (their language is not stored), notifications in the app, and the website waiting-list email.
+  A native speaker should read the Amharic.
+
 ## 2027-01-01 — Gift card emails in Amharic
 
 - The buyer's four emails (order received, the gift code, payment not received, order expired) are written in the language
@@ -56,6 +66,7 @@
   picker, and order statuses on chat cards. Apart from the order card's status words, the English on screen is the same.
 - Days and dates follow the language. What people write, names and saved quick replies are never translated.
 - Cancel in the delete, block and leave windows is ተመለስ ("go back"), because the usual word, ሰርዝ, can be read as "delete".
+  The quick-reply editor does the same, and leaving a reply or an edit says ተው ("leave it") to screen readers.
 - Chat refusals the API sends as English sentences are shown in the person's language (`messages.server`, `lib/serverText.ts`).
 - Accessibility: darker small text on tinted bubbles, unread times and "Add people" (WCAG 1.4.3); the order card's link and the
   pinned bar are named by what they show (WCAG 2.5.3).
@@ -823,6 +834,7 @@
 - Sample photos batch 138: six photos with readable business names, dark scenes or tiny subjects replaced (Bakery & Pastry twice, Airport Shuttle twice, Accounting & Tax, Bike Tour). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 139: seven photos with a readable plate, screen or company name, dark scenes or tiny subjects replaced (Car Wash twice, Car Rental, Call Center, Cattle Ranch, Event Management, Farm Machinery). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 140: eleven photos with a readable person's, company's or maker's name, number plate or faces, or a dark or fading subject, replaced (Hair Extensions, Fish Market, Fire Safety, Bike Tour, Car Rental twice, Event Management, Car Wash, Car Care Products twice, Flower Export). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 141: fourteen photos with a readable company or brand name, number plate, passport number or face, or a dark or dated subject, replaced (Fuel Transport twice, Hostel, Hotel Restaurant, Image Consultant, Immigration, Home Healthcare, Import/Export twice, Ice Cream Shop twice, Gym & Fitness, Gift Shop, Hair Salon). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
