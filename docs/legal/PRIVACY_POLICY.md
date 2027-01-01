@@ -4,7 +4,7 @@
 > (`frontend-next/views/ServiceAgreement.tsx`). That text is what users see; this
 > page carries the same facts with the detail the team and counsel need. Change
 > both together.
-> **Last updated:** 2027-01-01 (phone sign-in with Telegram or WhatsApp, §2, §4.1 and §9; the language of order emails, §2; 2026-12-31: personal location sharing with friends, §2, §4 and the retention table; 2026-12-30: YouTube videos in the feed banner play by themselves, §4; 2026-12-28: follow requests added to §9; 2026-12-27: YouTube videos in the feed banner; 2026-12-24: waiting lists, loyalty cards and memberships added; rebuilt from the code: audit NB-024, NB-025, NB-030,
+> **Last updated:** 2027-01-01 (certificates and awards, §2 and §4; phone sign-in with Telegram or WhatsApp, §2, §4.1 and §9; the language of order emails, §2; 2026-12-31: personal location sharing with friends, §2, §4 and the retention table; 2026-12-30: YouTube videos in the feed banner play by themselves, §4; 2026-12-28: follow requests added to §9; 2026-12-27: YouTube videos in the feed banner; 2026-12-24: waiting lists, loyalty cards and memberships added; rebuilt from the code: audit NB-024, NB-025, NB-030,
 > NB-031; decision 2026-12-09 "Legal texts and community guidelines aligned with the
 > code"). A lawyer should review it before the production clone launches.
 
@@ -25,7 +25,7 @@ this notice, GDPR Art. 13 and 14).
 | Category | What | Where it comes from (code) |
 |---|---|---|
 | Account | Email, name, password hash (bcrypt), Google account ID if "Sign in with Google", two-step sign-in settings | `backend/routes/auth.ts`, `backend/routes/mfa.ts` |
-| Profile and business | Photo, cover, bio, city or address you add, business name, contact phone and email, the bank or mobile-money accounts a seller chooses to show buyers. Optional business details: contact links, legal name, manager's name, registration and license details (the owner chooses whether customers see the license and the manager's name) and a tax number, which only the owner and our team can see | `user_profiles`, `businesses`, `business_details`, payment accounts |
+| Profile and business | Photo, cover, bio, city or address you add, business name, contact phone and email, the bank or mobile-money accounts a seller chooses to show buyers. Optional business details: contact links, legal name, manager's name, registration and license details (the owner chooses whether customers see the license and the manager's name) and a tax number, which only the owner and our team can see. Optional certificates and awards of a person: name, issuer, year, last day, number, link | `user_profiles`, `businesses`, `business_details`, `owner_credentials`, payment accounts |
 | Content | Posts, comments, stories, reviews, listings, photos, polls, messages. Messages are stored in the database as plain text (provider disk encryption only), not end-to-end encrypted | `posts`, `comments`, `stories`, `messages` … |
 | Orders | Buyer name, phone, email, delivery address, notes; the language its emails are written in (English or Amharic); payment reference; receipt photo (private bucket, signed links to buyer and seller only) | `backend/routes/directOrders.ts`, `backend/lib/privateReceipts.ts` |
 | Identity verification (optional) | Photo of an ID document and a selfie, reviewed by an admin by eye; no face recognition | `backend/routes/verification.ts` (private bucket, 5-minute signed links) |
@@ -51,6 +51,7 @@ are ever added, they need opt-in consent first.
 ## 4. Who can see personal data
 
 - **Everyone:** public profile, posts, reviews, listings, business pages, a shared live location.
+- **People with an account:** the certificates and awards a person adds (`owner_credentials`), unless either blocked the other.
 - **Friends the person chooses** (all friends, or only picked ones): their area, about 1 km wide, while location sharing
   is on. Off by default; never everyone (decision 2026-12-31).
 - **Sellers a buyer orders from:** name, phone, email, delivery address. If the seller

@@ -310,7 +310,8 @@ function BusinessCreate() {
   // The profile edit is longer, so its parts have headings.
   const heading = (key: string) => fromProfile && <h2 className="border-t border-border/50 pt-5 font-display text-lg font-semibold">{t(`businessForm.part.${key}`)}</h2>;
   return (
-      <div className="max-w-lg mx-auto">
+      {/* A field opened by its address (#business-tin) stays below the top bar, with its label. */}
+      <div className="max-w-lg mx-auto [&_[id^=business-]]:scroll-mt-28">
         <button onClick={() => { if (mayLeave()) router.back(); }} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
           <ArrowLeft className="w-4 h-4" /> {t('common.back')}
         </button>

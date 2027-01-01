@@ -20,6 +20,7 @@ vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: h.user, authChecke
 vi.mock('@/lib/ProfileViewContext', async (original) => ({ ...(await original<object>()), useProfileView: () => ({ profileViewMode: 'business', setProfileViewMode: vi.fn(), profileViewTokens: { activeTabClass: '' } }) }));
 vi.mock('@/lib/messaging', () => ({ useStartChat: () => ({ start: vi.fn(), busy: false }) }));
 vi.mock('@/lib/api/businessOverview', () => ({ fetchBusinessOverview: h.overview }));
+vi.mock('@/lib/api/credentials', () => ({ fetchCredentials: vi.fn(async () => []) }));
 vi.mock('@/lib/api/entities', () => ({
   entities: { UserProfile: list(() => [h.profile]), Business: list(() => h.businesses), Showroom: list(() => h.sites), Post: list(() => []), Product: list(() => []) },
 }));
@@ -116,6 +117,13 @@ describe('About on the Business view', () => {
     fireEvent.click(within(screen.getByRole('heading', { level: 2, name: /Toy Shop/ })).getByRole('button'));
     expect(screen.getByText('reviews of toys')).toBeInTheDocument();
     expect(screen.queryByText('details of salon')).toBeNull();
+  });
+
+  it('shows the readiness checklist to the owner only', async () => {
+    const readiness = { seller_kind: null, legal_name: false, tin: false, license: 'missing', phone: true, hours: false, return_policy: false };
+    h.overview.mockResolvedValue({ businesses: [{ id: 'salon', name: 'Hair Salon', live: true, visibility: 'public', readiness }] });
+    await openAbout();
+    expect(await screen.findByText('Only you can see this list.')).toBeInTheDocument();
   });
 
   it('says what the identity check means, and what is missing', async () => {

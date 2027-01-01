@@ -93,6 +93,10 @@
       "description": "coupons"
     },
     {
+      "name": "credentials",
+      "description": "certificates and awards on a person's profile"
+    },
+    {
       "name": "delivery",
       "description": "delivery"
     },
@@ -5624,6 +5628,142 @@
         "x-source": "backend/routes/coupons.ts:96"
       }
     },
+    "/api/credentials": {
+      "get": {
+        "operationId": "get_credentials",
+        "tags": [
+          "credentials"
+        ],
+        "summary": "GET /api/credentials",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/credentials.ts:29"
+      },
+      "post": {
+        "operationId": "post_credentials",
+        "tags": [
+          "credentials"
+        ],
+        "summary": "POST /api/credentials",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/credentials.ts:44"
+      }
+    },
+    "/api/credentials/{id}": {
+      "put": {
+        "operationId": "put_credentials_id",
+        "tags": [
+          "credentials"
+        ],
+        "summary": "PUT /api/credentials/{id}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/credentials.ts:54"
+      },
+      "delete": {
+        "operationId": "delete_credentials_id",
+        "tags": [
+          "credentials"
+        ],
+        "summary": "DELETE /api/credentials/{id}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/credentials.ts:64"
+      }
+    },
     "/api/delivery/order/{orderId}": {
       "get": {
         "operationId": "get_delivery_order_orderId",
@@ -10801,7 +10941,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:436"
+        "x-source": "backend/index.ts:437"
       }
     },
     "/metrics": {
@@ -10831,7 +10971,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:436"
+        "x-source": "backend/index.ts:437"
       }
     },
     "/api/internal/jobs/{name}": {

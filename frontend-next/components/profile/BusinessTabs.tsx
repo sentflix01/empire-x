@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { BadgeCheck, EyeOff } from 'lucide-react';
 import type { UserProfile } from '@/lib/api/entities';
 import type { AuthUser } from '@/lib/AuthContext';
-import { fetchBusinessOverview } from '@/lib/api/businessOverview';
+import { fetchBusinessOverview, type BusinessOverviewItem } from '@/lib/api/businessOverview';
 import { getAccentTokens } from '@/lib/ProfileViewContext';
 import { BusinessFeedCard } from '@/components/feed/BusinessShowroomFeed';
 import BusinessProfile, { type ProfileBusinessRecord } from '@/components/profile/BusinessProfile';
 import BusinessAbout from '@/components/profile/BusinessAbout';
-import PersonAbout, { hasPersonAbout } from '@/components/profile/PersonAbout';
+import PersonAbout from '@/components/profile/PersonAbout';
 import ProfileTabs from '@/components/profile/ProfileTabs';
+import ReadinessChecklist from '@/components/profile/ReadinessChecklist';
 
 type FeedCard = React.ComponentProps<typeof BusinessFeedCard>['biz'];
 /** Who can see a business, when it is not everyone. */
@@ -40,27 +41,24 @@ export default function BusinessTabs({ profile, businesses, cards, selected, pag
   const { t } = useTranslation();
   const [tab, setTab] = useState<'posts' | 'about'>('posts');
   const [about, setAbout] = useState<'person' | 'businesses'>('person');
-  const [hidden, setHidden] = useState<Record<string, Hidden>>({});
+  const [overview, setOverview] = useState<BusinessOverviewItem[]>([]);
   // Personal details need an account (docs/decisions/platform-model-decisions.md §7).
   const showPerson = Boolean(user);
   const aboutPart = showPerson ? about : 'businesses';
 
-  // Only the owner gets businesses that others do not see, so only the owner needs the labels.
+  // Only the owner gets businesses that others do not see, and only the owner sees the readiness checklist.
   useEffect(() => {
-    setHidden({});
+    setOverview([]);
     if (!isOwner) return;
     let current = true;
-    fetchBusinessOverview().then((overview) => {
-      if (!current) return;
-      setHidden(Object.fromEntries(overview.businesses
-        .filter((b) => !b.live || b.visibility === 'private')
-        .map((b) => [b.id, b.live ? 'members' as const : 'owner' as const])));
-    }).catch(() => undefined); // no label rather than a wrong one
+    fetchBusinessOverview().then(({ businesses: own }) => { if (current) setOverview(own); })
+      .catch(() => undefined); // no label or checklist rather than a wrong one
     return () => { current = false; };
   }, [isOwner]);
 
   const hiddenNote = (id: unknown) => {
-    const state = hidden[String(id ?? '')];
+    const item = overview.find((b) => b.id === id);
+    const state: Hidden | null = !item ? null : !item.live ? 'owner' : item.visibility === 'private' ? 'members' : null;
     return state && (
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {t(state === 'owner' ? 'profile.onlyYouSee' : 'profile.onlyMembersSee')}
@@ -115,8 +113,8 @@ export default function BusinessTabs({ profile, businesses, cards, selected, pag
                   <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" /> {t('profile.identityChecked')}
                 </p>
               )}
-              <PersonAbout profile={profile} />
-              {!hasPersonAbout(profile) && <p className="py-8 text-center text-sm text-muted-foreground">{t(isOwner ? 'profile.aboutEmptyOwner' : 'profile.aboutEmpty')}</p>}
+              {isOwner && <ReadinessChecklist businesses={overview} verified={Boolean(profile.is_verified)} />}
+              <PersonAbout profile={profile} signedIn={showPerson} isOwner={isOwner} />
             </div>
           ) : (
             <BusinessAbout businesses={businesses.length ? businesses : [{ ...profile, id: '' } as ProfileBusinessRecord]} ownerId={profile.user_id}

@@ -57,7 +57,7 @@ export default function PersonalProfile({ profile, user, isOwner, relation = nul
         </div>
       )}
 
-      {tab === "about" && <PersonAbout profile={profile} />}
+      {tab === "about" && <PersonAbout profile={profile} signedIn={Boolean(user)} isOwner={isOwner} />}
 
     </div>
   );

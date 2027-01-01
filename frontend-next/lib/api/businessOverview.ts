@@ -24,6 +24,12 @@ export interface BusinessOverviewItem {
   live?: boolean;
   /** The business has a place on the map. Missing from an older API. */
   on_map?: boolean;
+  /** What the owner has filled in, for their checklist. Missing from an older API. */
+  readiness?: {
+    seller_kind: 'registered' | 'individual' | null;
+    legal_name: boolean; tin: boolean; phone: boolean; hours: boolean; return_policy: boolean;
+    license: 'missing' | 'no_date' | 'valid' | 'ends_soon' | 'expired';
+  };
   todo: TodoCounts;
   out_of_stock: number;
 }
