@@ -11,7 +11,8 @@ export const A = {
   // "Heavy Equipment" / "Dump truck hire" was "EN1tF2EG-50", a quarry seen from high above: now a yellow dump truck crossing a stream (batch 98).
   "Heavy Equipment": {"Dump truck hire": "id:mnHhOwTCBfU"},
   // "Cosmetic Dentistry" / "Veneers" was "W9YEY6G8LVM", a dental implant model: now four thin white dental veneers (batch 97).
-  "Cosmetic Dentistry": {"Veneers": "id:WvVW7mRaZE8"},
+  // "Cosmetic Dentistry" / "Smile consultation" was "VckdJzo7ig0", a dental X-ray screen with readable personal details: now a clean model of teeth on a white table (batch 142a).
+  "Cosmetic Dentistry": {"Veneers": "id:WvVW7mRaZE8", "Smile consultation": "id:4u2fG9mqGvQ"},
   // "Juice Bar" / "Spris" was "CrK843Pl9a4", sundae-like desserts: now a tall glass of layered yellow and red juice (batch 97).
   "Juice Bar": {"Spris": "id:Y0K2yZqLryk"},
   // "Ambulance Service" / "Event standby" was "UmqF84xPUX4", a badly blurred ambulance: now a parked ambulance with its blue light (batch 96).
@@ -19,7 +20,8 @@ export const A = {
   // "Souvenir Shop" / "Handwoven scarf" was "OlaxpKIm4Ew", a whole shop front: now a row of colourful scarves (batch 96).
   "Souvenir Shop": {"Handwoven scarf": "id:4elcA2EcuFo"},
   // "Notary Public" / "Certified copies" was "UGEQSGkyGj8", a wedding envelope: now a sealed envelope and a seal stamp (batch 95).
-  "Notary Public": {"Certified copies": "id:j0VL_haSyhM"},
+  // "Notary Public" / "Signature witnessing" was "ZKkuYgbTRl8", an official record with readable personal details: now a pen on a blank page (batch 142a).
+  "Notary Public": {"Certified copies": "id:j0VL_haSyhM", "Signature witnessing": "id:XYogQSkSYZ8"},
   // "Pharmacy & Drugstore" / "Digital thermometer" was "e8YFkjN2CzY", pills and a face mask: now a hand holding a digital thermometer (batch 94).
   "Pharmacy & Drugstore": {"Digital thermometer": "id:04HE-456KIg"},
   // "Boat Transport" / "Goods by boat" was "XFVexp9K5nc", a distant ferry with no goods visible: now a boat loaded with wooden furniture (batch 93).
@@ -99,7 +101,8 @@ export const A = {
   // "License Assistance" / "Licence renewal help" was "dww9tgI7x4Y", envelopes and a wax stamp: now hands writing on a form (batch 84).
   "License Assistance": {"Licence renewal help": "id:oCDvUGPSy94"},
   // "Business Registration" / "Licence renewal" was "JYVLuyGyxlQ", a craft table: now hands filling in an official form (batch 84).
-  "Business Registration": {"Licence renewal": "id:KgLkBRGyDLM"},
+  // "Business Registration" / "Private company (PLC) registration" was "wB9iWZKwljw", a letter with readable company details: now a handshake on a plain background (batch 142a).
+  "Business Registration": {"Licence renewal": "id:KgLkBRGyDLM", "Private company (PLC) registration": "id:idDvA4jPBO8"},
   // "Quantity Surveyor" / "Payment certificate review" was "_1QHMYHNeN0", an almost black photo: now hands working with a calculator at a desk (batch 84).
   // "Quantity Surveyor" / "Cost estimate" was "akWdzmpP0Qc", a blurry calculator: now a calculator and pen on worked figures (batch 88).
   "Quantity Surveyor": {"Payment certificate review": "id:JhevWHCbVyw", "Cost estimate": "id:Vs6ip7fsld8"},
@@ -342,7 +345,8 @@ export const A = {
   "Fashion & Clothing Store": {"Netela scarf": "id:hnCM87XGihE", "Hand-woven cotton dress": "id:2qud2wxDlyY", "Linen shirt": "id:Cm1u9QGDx0Q"},
   // "Fertility Clinic" / "First consultation" was a photo credited to the studio account "Bermix Studio": now a doctor's hands typing at a desk beside a stethoscope (batch 61).
   // "Fertility Clinic" / "First consultation" was "FQQoUPVb_1c", hands on a keyboard: now a doctor writing notes beside a stethoscope (batch 98).
-  "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8", "First consultation": "id:ai5uaJfRFxc"},
+  // "Fertility Clinic" / "Couple consultation" was "0Sxaye8EA7M", a pregnancy scan with readable personal details: now a couple making a heart with their hands (batch 142a).
+  "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8", "First consultation": "id:ai5uaJfRFxc", "Couple consultation": "id:FO18LpXMlvk"},
   // "Fish Farm" / "Tilapia, whole" was "mMRi4rf92D4", live orange fish crowded together: now a fresh catch of whole tilapia (batch 92).
   "Fish Farm": {"Tilapia fillet": "id:nwSCt6ImBZQ", "Tilapia, whole": "id:WkFEqQcynb4"},
   // "Fish Market" / "Nile perch fillet (1 kg)" was "GIpcS2IXsdc", blue-looking frozen fish: now fresh white fish fillets with lemons (batch 96).
@@ -524,6 +528,8 @@ export const A = {
 // H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.mjs, which is kept as the record of
 // the first pick. The photo record is in ../added_photos.json. Applied by add_items.mjs, merged by gen.mjs.
 export const H = {
+  // Was "yJn0zZdFIwU", blood tubes with readable personal details: now a microscope with a lit glass slide (batch 142a).
+  "Diagnostic Lab": "id:YDLlT9DNOI4",
   // Was "LPdaW746WAw", An open passport showing part of its number: now A traveller with a suitcase walking towards an open road (batch 141).
   "Immigration": "id:_g1WdcKcV3w",
   // Was "ZjEEJ-TjJgs", A dark buffet with a recognisable face: now A buffet table with fresh food and flowers (batch 141).
@@ -667,6 +673,8 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "0Sxaye8EA7M", a pregnancy scan with readable personal details: now hands resting on a pregnant belly (batch 142a).
+  "Maternity Clinic": "id:SCteCA0Mf1A",
   // Was "a0hwRzSc4E0", An old hair-washing basin: now A bright salon with a row of chairs (batch 141).
   "Hair Salon": "id:OKXwmdbdXkk",
   // Was "CHRSuUZonZ4", Ice cream tubs with readable labels: now Three colourful ice cream scoops in a glass (batch 141).
@@ -1017,7 +1025,9 @@ export const G = {
   // Was "rmWtVQN5RzU", a model of the blood vessels of the head: now two people holding hands in support (batch 117).
   "Oncology Center": {"rmWtVQN5RzU": "id:EKHB_4kEYzw"},
   // Was "vTknj2OxDVg", a newborn's feet in deep shadow: now a newborn's feet in a white blanket (batch 117).
-  "Maternity Clinic": {"vTknj2OxDVg": "id:Q14UHT-TI7Q"},
+  // Was "VARnrLiC4w0", a pregnancy scan with small print: now hands forming a heart on a pregnant belly (batch 142a).
+  // Was "-Lozu9wT_Qk", pregnancy scans with small print: now white baby shoes in two open hands (batch 142a).
+  "Maternity Clinic": {"vTknj2OxDVg": "id:Q14UHT-TI7Q", "VARnrLiC4w0": "id:3Ttu8ck513A", "-Lozu9wT_Qk": "id:yCHR4I2eqFs"},
   // Was "kXK4dYneOpo", a dark guitar, the third guitar in a row: now a carved wooden hand drum (batch 117).
   "Music Instruments": {"kXK4dYneOpo": "id:-6f1cihOn3k"},
   // Was "bRuXAqt84ag", a dark luggage cart: now a hand setting a table with plates and cutlery (batch 116).
