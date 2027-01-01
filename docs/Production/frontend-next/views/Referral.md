@@ -26,3 +26,6 @@ sonner toasts, and auth failures are handled globally by interceptors.
 - `/api/referral/apply`
 
 **Source file:** `frontend-next/views/Referral`
+
+**Languages (1 Jan 2027):** the text comes from `referral` in `locales/en.json`
+and is in Amharic. Test: `test/referral/referralLanguage.test.tsx`.
