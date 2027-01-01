@@ -60,6 +60,7 @@
   picker, and order statuses on chat cards. Apart from the order card's status words, the English on screen is the same.
 - Days and dates follow the language. What people write, names and saved quick replies are never translated.
 - Cancel in the delete, block and leave windows is ተመለስ ("go back"), because the usual word, ሰርዝ, can be read as "delete".
+  The quick-reply editor does the same, and leaving a reply or an edit says ተው ("leave it") to screen readers.
 - Chat refusals the API sends as English sentences are shown in the person's language (`messages.server`, `lib/serverText.ts`).
 - Accessibility: darker small text on tinted bubbles, unread times and "Add people" (WCAG 1.4.3); the order card's link and the
   pinned bar are named by what they show (WCAG 2.5.3).

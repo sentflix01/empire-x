@@ -20,3 +20,6 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/messaging/ChoiceDialog.tsx`
+
+**Cancel in Amharic:** the button uses `messages.cancelChoice` (ተመለስ, "go back"), not the shared `common.cancel` (ሰርዝ), because
+ሰርዝ also means "delete" and this dialog confirms deleting, blocking, reporting and leaving.
