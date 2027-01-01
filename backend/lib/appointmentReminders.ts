@@ -14,6 +14,8 @@ import pool from '../db/pool';
 import logger from './logger';
 import { isEnabled } from './featureFlags';
 import { sendCustomEmail } from '../utils/mailer';
+import { emailLanguage, escapeHtml } from './emailText';
+import { appointmentReminderEmail } from './orderEmails';
 import { emitNotification } from '../socket';
 import { notifyUser as telegramNotify } from '../routes/telegram';
 import { BOOKING_TIME_ZONE } from './roomAvailability';
@@ -21,16 +23,14 @@ import { BOOKING_TIME_ZONE } from './roomAvailability';
 export const REMINDER_HOURS_BEFORE = 24;
 const BOOKED = ['requested', 'awaiting_payment', 'payment_reported', 'paid', 'confirmed'];
 
-const escapeHtml = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
-
 /** Sends due reminders; returns how many bookings were reminded. */
 export async function sendAppointmentReminders(now = new Date()): Promise<number> {
   if (!(await isEnabled('appointment_reminders', null))) return 0;
-  const { rows } = await pool.query<{ id: string; buyer_id: string | null; buyer_email: string | null; buyer_name: string | null; product_title: string; starts_at: Date; business_id: string; staff_name: string | null }>(
+  const { rows } = await pool.query<{ id: string; buyer_id: string | null; buyer_email: string | null; buyer_name: string | null; product_title: string; starts_at: Date; business_id: string; staff_name: string | null; buyer_language: string | null; product_type: string }>(
     `UPDATE orders SET reminder_sent_at = NOW()
       WHERE product_type = 'appointment' AND reminder_sent_at IS NULL AND status = ANY($1)
         AND starts_at > $2 AND starts_at <= $2::timestamptz + make_interval(hours => $3)
-      RETURNING id, buyer_id, buyer_email, buyer_name, product_title, starts_at, business_id,
+      RETURNING id, buyer_id, buyer_email, buyer_name, product_title, product_type, buyer_language, starts_at, business_id,
                 (SELECT st.display_name FROM appointment_staff st WHERE st.id = staff_id) AS staff_name`,
     [BOOKED, now, REMINDER_HOURS_BEFORE],
   );
@@ -49,9 +49,10 @@ export async function sendAppointmentReminders(now = new Date()): Promise<number
     const text = `Your booking at ${biz?.business_name ?? 'the business'}${r.staff_name ? ` with ${r.staff_name}` : ''} is on ${when} (Addis Ababa time).`;
     try {
       if (r.buyer_email) {
-        await sendCustomEmail(r.buyer_email, title,
-          `<p>Hello ${escapeHtml(r.buyer_name || '')},</p><p>${escapeHtml(text)}</p>
-           ${phoneShown ? `<p>To change or cancel, call ${escapeHtml(biz!.business_contact_phone)} or use the link in your booking email.</p>` : '<p>To cancel, use the link in your booking email.</p>'}`);
+        const email = appointmentReminderEmail(emailLanguage(r.buyer_language) ?? 'en', {
+          order: { ...r }, buyer: r.buyer_name, business: biz?.business_name ?? null, startsAt: new Date(r.starts_at), phone: phoneShown ? biz!.business_contact_phone : null,
+        });
+        await sendCustomEmail(r.buyer_email, email.subject, email.html);
       }
       if (r.buyer_id) {
         const { rows: [n] } = await pool.query(

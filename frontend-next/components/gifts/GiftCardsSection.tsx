@@ -85,7 +85,7 @@ export default function GiftCardsSection({ businessId, title, description, theme
 }
 
 function GiftSheet({ offer, onClose }: { offer: GiftOffer; onClose: () => void }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const me = useSignedInContact();
   const [form, setForm] = useState({ name: me.name, phone: '', email: me.email, recipient: '' });
   usePrefillSignedIn(setForm);
@@ -106,9 +106,7 @@ function GiftSheet({ offer, onClose }: { offer: GiftOffer; onClose: () => void }
   const submit = async () => {
     setBusy(true); setError('');
     try {
-      const data = await buyGift({ offer_id: offer.id, buyer_name: form.name.trim(), buyer_phone: form.phone.trim(), buyer_email: form.email.trim(), recipient_name: form.recipient.trim() || undefined,
-        // The emails about this order come in the language used here.
-        language: i18n.language.startsWith('am') ? 'am' : 'en' });
+      const data = await buyGift({ offer_id: offer.id, buyer_name: form.name.trim(), buyer_phone: form.phone.trim(), buyer_email: form.email.trim(), recipient_name: form.recipient.trim() || undefined });
       setToken(data.access_token);
     } catch (err) {
       setError(giftErrorText(t, err, 'gifts.error'));

@@ -5769,6 +5769,23 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Code:** `frontend-next/components/map/HomeMapTab.tsx`. **Tests:** `frontend-next/test/map/homeMapSearch.test.tsx`.
 - **How to reverse:** revert the change; no data changed.
 
+### 2027-01-01 — One message to owners who are not on the map
+
+- **Status:** Accepted (owner, 1 Jan 2027: "Build the notification"). The wording and the 24-hour wait are Proposed (owner to confirm).
+- **Decision owner:** Project owner
+- **Problem:** none of the 7 public businesses on the live site had a map location, so the map was empty. The card on My
+  business (31 Dec 2026) is seen only by owners who open that page.
+- **Decision:** one notification in the app per business that customers can see and that has no location. Never repeated, also
+  not after it is deleted. Tapping it opens the map in the business's details.
+- **Changes the earlier choice** "no notification, too much for a one-time task" (31 Dec 2026) for the message inside the app
+  only. Still no phone push, email or Telegram.
+- **Limits:** the text is in English, like the other notifications saved by the server. "I sell online only" is kept on the
+  owner's device, so someone who chose it still gets the message once; the text says it can be ignored.
+- **Options rejected:** repeating it (nagging); a switch per owner (one message does not need one).
+- **How to reverse:** set `FF_MAP_LOCATION_NOTICES=false`, or revert; `business_notices` can stay or be dropped. Messages
+  already sent stay with their owners.
+- **Code:** `backend/lib/mapLocationNotices.ts`, `backend/db/migrate149.js`. **Tests:** `backend/test/db/mapLocationNotices.db.test.js`.
+
 ### 2026-12-31 — The business profile has its own Edit button
 
 - **Status:** Accepted (owner, 31 Dec 2026: "Build the Edit button"). Changes the owner button in point 1 of "Profile is what
@@ -5859,3 +5876,17 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   (many people use the app in Amharic on an English phone); a language setting on the account (guests have no account).
 - **How to reverse:** pass `'en'` in `emailGiftBuyer` (`backend/routes/directOrders.ts`); the column can stay or be dropped.
 - **Tests:** `backend/__tests__/giftEmails.test.ts`, `backend/test/db/giftCards.db.test.js`, `frontend-next/test/gifts/giftLanguage.test.tsx`.
+
+### 2027-01-01 — All customer order emails in the customer's language
+
+- **Status:** Accepted (owner, 1 Jan 2027: "translate the other order emails to Amharic"). How the language reaches the server is
+  Proposed (owner to confirm). Extends "Gift card emails in the buyer's language" above.
+- **Decision owner:** Project owner
+- **Problem:** The other 30 or so customer emails were English only, and only gift orders kept a language.
+- **Decision:** the app sends `X-App-Language` with every order, booking and request, from the language on screen; all of them keep it in
+  `orders.buyer_language`. Dates stay in the Gregorian calendar on the 24-hour clock in Addis Ababa time, as on the website.
+- **Not included:** emails to sellers. A seller has no order language, so their account would have to remember one.
+- **Options rejected:** a language field in each of the 18 order forms (easy to forget in the next one); the browser's `Accept-Language`
+  (many people use the app in Amharic on an English phone).
+- **How to reverse:** return `'en'` in `inBuyerLanguage` (`backend/routes/directOrders.ts`) and in the reminder; nothing stored needs to change.
+- **Tests:** `backend/__tests__/orderEmails.test.ts`, `backend/test/db/orderEmailLanguage.db.test.js`, `frontend-next/test/orderLanguageHeader.test.ts`.

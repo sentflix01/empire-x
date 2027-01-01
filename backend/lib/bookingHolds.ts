@@ -9,6 +9,7 @@
  *    then it holds its place for UNCONFIRMED_HOLD_MINUTES only (`orders.unconfirmed_until`, read by
  *    HOLDS_ROOMS_SQL), and the business is told only once it is confirmed.
  */
+import { amharic, type EmailLanguage } from './emailText';
 import crypto from 'crypto';
 import pool from '../db/pool';
 import logger from './logger';
@@ -80,9 +81,9 @@ export const hashCode = (code: string) => crypto.createHash('sha256').update(cod
 export const confirmLink = (link: string, code: string | null) => (code ? `${link}?confirm=${encodeURIComponent(code)}` : link);
 
 /** The sentence a guest reads in the confirmation email. */
-export const confirmSentence = (code: string | null) => (code
-  ? `<p><strong>Open the link below within ${UNCONFIRMED_HOLD_MINUTES} minutes to confirm your booking.</strong> Until you do, it is held for ${UNCONFIRMED_HOLD_MINUTES} minutes only and the business does not see it.</p>`
-  : '');
+export const confirmSentence = (code: string | null, lang: EmailLanguage = 'en') => (!code ? '' : lang === 'am'
+  ? amharic(`<p><strong>ቦታውን ለማረጋገጥ ከታች ያለውን ሊንክ በ${UNCONFIRMED_HOLD_MINUTES} ደቂቃ ውስጥ ይክፈቱ።</strong> እስኪከፍቱት ድረስ የሚያዝልዎት ለ${UNCONFIRMED_HOLD_MINUTES} ደቂቃ ብቻ ነው፤ ንግዱም አያየውም።</p>`)
+  : `<p><strong>Open the link below within ${UNCONFIRMED_HOLD_MINUTES} minutes to confirm your booking.</strong> Until you do, it is held for ${UNCONFIRMED_HOLD_MINUTES} minutes only and the business does not see it.</p>`);
 
 /**
  * Sends the guest's confirmation email. When it cannot be sent (no provider, the free allowance used up), the

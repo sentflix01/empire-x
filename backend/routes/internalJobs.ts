@@ -29,6 +29,7 @@ import { deleteExpiredStories } from '../db/cleanupStories';
 import { deleteExpiredAuthState } from '../lib/authSecurityStore';
 import { runBusinessDeletions } from '../lib/businessDeletion';
 import { runAlertChecks } from '../lib/alerts';
+import { sendMapLocationNotices } from '../lib/mapLocationNotices';
 import { sendMembershipReminders } from '../lib/memberships';
 import { purgeWaitingList } from '../lib/waitingList';
 import { purgeClosedFollowRequests } from '../lib/follows';
@@ -74,6 +75,8 @@ export const JOBS: Record<string, { leaseSeconds: number; run: () => Promise<unk
   'waiting-list-cleanup':      { leaseSeconds: LEASE_DEFAULT_S, run: async () => ({ waiting_list: await purgeWaitingList(), follow_requests: await purgeClosedFollowRequests(), positions: await purgeOldPositions() }) },
   // One reminder 3 days before a paid membership ends (DECISIONS 2026-12-24)
   'membership-reminders':      { leaseSeconds: LEASE_DEFAULT_S, run: () => sendMembershipReminders() },
+  // One message per business that is not on the map (DECISIONS 2027-01-01)
+  'map-location-notices':      { leaseSeconds: LEASE_DEFAULT_S, run: () => sendMapLocationNotices() },
   // One-time data patches, run by hand
   'feed-ticker-backfill':      { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate83(pool) },
   'demo-spotlight-carousel':   { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate84(pool) },
