@@ -89,6 +89,8 @@ Admin → Deletions → "Data left from deleted accounts" shows totals only (`GE
 
 `GET /api/auth/me/export` returns JSON with the account (no password hash, OTP or tokens), profile, content, orders as buyer or seller, reviews, messages sent, businesses, showrooms, products, coupons, partnerships, return requests, the list of uploaded files, the rest of the shop (rooms, tours, classes, services, staff, opening times, delivery zones, payment accounts, gift cards sold without their code hash; since 2026-12-24), wallet and wallet transactions, served as a download.
 
+Since 2027-01-01 orders leave out the internal codes of the order link, the idempotency key and the receipt's storage path (`backend/lib/clientOrder.ts`): with the key a seller could have opened a guest buyer's private order link for 24 hours.
+
 ## Not done
 
 - No scheduled hard purge after the 7-year order retention; that needs a separate retention job. (Kept moderation evidence is purged by the `moderation-purge` job, `backend/lib/moderationRetention.ts`.)

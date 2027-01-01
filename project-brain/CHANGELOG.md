@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2027-01-01 — "Download my data" leaves out the codes of customers' orders
+
+- A seller's download held the internal codes of their orders. With one of them a seller could have opened a guest buyer's private order
+  link within 24 hours. The download and the orders page now leave out the same columns (`backend/lib/clientOrder.ts`).
+- The buyer's own orders, and everything else in the file, are unchanged, except that the same codes are left out there too.
+
 ## 2027-01-01 — Seller emails in Amharic
 
 - The emails a seller gets about orders, menu orders, bookings, tours, appointments, enrolments, quotes, enquiries, applications and
