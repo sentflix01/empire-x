@@ -20,3 +20,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/auth/SignInRequired.tsx`
+
+**Language (31 December 2026):** the default title, message and buttons come from `auth.privateTitle`, `auth.privateBody` and `shell`.

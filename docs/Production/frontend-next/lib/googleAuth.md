@@ -23,3 +23,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/lib/googleAuth.ts`
+
+**Language (31 December 2026):** the button's label comes from `auth.signInWithGoogle` / `auth.signUpWithGoogle` and changes with the language.

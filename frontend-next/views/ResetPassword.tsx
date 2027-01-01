@@ -1,6 +1,7 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
+import { serverText } from '@/lib/serverText';
 import Link from 'next/link';
 import React, { useState } from "react";
 import client from "@/lib/api/client";
@@ -26,7 +27,7 @@ function ResetPassword() {
     e.preventDefault();
     setError("");
     if (newPassword !== confirmPassword) {
-      setError("Passwords do not match");
+      setError(t('auth.passwordsNoMatch'));
       return;
     }
     setLoading(true);
@@ -34,7 +35,7 @@ function ResetPassword() {
       await client.post('/api/auth/reset-password', { token: resetToken, password: newPassword }, { headers: { 'X-Account-Mode': 'real' } });
       window.location.href = '/login';
     } catch (err) {
-      setError(apiErrorMessage(err, "Failed to reset password"));
+      setError(serverText(t, apiErrorMessage(err, t('auth.resetFailed'))));
     } finally {
       setLoading(false);
     }
@@ -51,7 +52,7 @@ function ResetPassword() {
 
   return (
     <AuthLayout icon={Lock} title={t('auth.resetTitle')} subtitle={t('auth.resetSubtitle')}>
-      {error && <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>}
+      {error && <div role="alert" className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div data-page-guide="reset-password" className="space-y-2">
           <Label htmlFor="password">{t('auth.newPassword')}</Label>
