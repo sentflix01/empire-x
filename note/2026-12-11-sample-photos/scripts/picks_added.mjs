@@ -2,6 +2,8 @@
 // A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 // Applied by add_items.mjs (and merged by gen.mjs when the whole library is regenerated).
 export const A = {
+  // "Patent Agent" / "Patent application" was "Iz0Q3qtqvjU", an official paper with nothing to do with patents: now a close-up of brass gears (batch 142).
+  "Patent Agent": {"Patent application": "id:KORGgJI1odA"},
   // "Exam Prep" / "Practice exams" was "OfY1kmIlMC0", people writing at a table, much like the Adult Literacy photo: now a pocket watch on handwritten maths work (batch 98).
   "Exam Prep": {"Practice exams": "id:evixqxe715k"},
   // "Security Consulting" / "CCTV planning" was "KDdNjUQwzSw", small cameras on a dark wall: now a security camera with sensors and a phone (batch 98).
@@ -673,6 +675,12 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "21tOEaJPM_o", a menu board and a maker's name: now a coffee and a pastry seen from above (batch 142).
+  "Lounge & Café": "id:vhCRujP7kD8",
+  // Was "7JpFEW-8ySk", gift boxes with readable prices: now shelves of colourful mugs and plates (batch 142).
+  "Gift Shop": "id:AFYWbyGLGzo",
+  // Was "shDLBzz35G0", cups with a brand name and a face on a poster: now red and green fruit drinks with fresh fruit (batch 142).
+  "Juice Bar": "id:XJ_5csAf4xM",
   // Was "0Sxaye8EA7M", a pregnancy scan with readable personal details: now hands resting on a pregnant belly (batch 142a).
   "Maternity Clinic": "id:SCteCA0Mf1A",
   // Was "a0hwRzSc4E0", An old hair-washing basin: now A bright salon with a row of chairs (batch 141).
@@ -911,6 +919,12 @@ export const B = {
 // G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
+  // Was "hjwKMkehBco", a page with readable handwriting: now glasses and a pen on a blank notebook (batch 142).
+  "Law Firm": {"hjwKMkehBco": "id:mj8SvAb2pAc"},
+  // Was "YbnJXb076do", cakes with readable food labels: now a dining room with set tables (batch 142).
+  "Hotel Restaurant": {"YbnJXb076do": "id:0uAVsDcyD0M"},
+  // Was "zM8JkJsYuwY", a cat beside products with readable labels: now a cat having its ear gently held (batch 142).
+  "Veterinary Clinic": {"zM8JkJsYuwY": "id:eKj_ZgP-xRM"},
   // Was "uHhNDVG-NjI", A dark souvenir stall: now Wrapped gift boxes with small lights (batch 141).
   "Gift Shop": {"uHhNDVG-NjI": "id:HThOojXy4_4"},
   // Was "YIrLhY5qsQE", Ice cream tubs with readable labels: now An ice cream cone beside a full bowl (batch 141).
@@ -983,7 +997,8 @@ export const G = {
   // Was "6lFb1ojwvDA", a black and white crowd: now an Orthodox church with golden domes (batch 125).
   "Pilgrimage Tour": {"6lFb1ojwvDA": "id:Rn4Heut1hng"},
   // Was "sIUbsedOQaA", a tent at night: now stacked banquet chairs ready for hire (batch 124).
-  "Event Equipment": {"sIUbsedOQaA": "id:BH3C4ClT0PY"},
+  // Was "K4CEZqJqq_I", a dark tent: now a bright tent with tables and chairs (batch 142).
+  "Event Equipment": {"sIUbsedOQaA": "id:BH3C4ClT0PY", "K4CEZqJqq_I": "id:ZtmJ4B2R02A"},
   // Was "c6TKtsi8C1k", milk in the dark: now a bottle of milk on a yellow background (batch 124).
   // Was "ffgmBMfYfK4", A jug of milk on a dark table: now Yellow cheese wheels on bright shelves (batch 128).
   "Dairy Processing": {"c6TKtsi8C1k": "id:KDmkI7e8ma8", "ffgmBMfYfK4": "id:v9deD75EaRw"},
@@ -1019,7 +1034,8 @@ export const G = {
   // Was "a5917t2ea8I", a perfume bottle in deep shadow: now a round glass perfume bottle among flowers (batch 118).
   "Perfume Shop": {"a5917t2ea8I": "id:LgoehzzFAMA"},
   // Was "xBqM6cfgP4U", another set of mailboxes, dark: now a pile of colourful envelopes (batch 117).
-  "Mailing Service": {"xBqM6cfgP4U": "id:7Z4_ITHEUic"},
+  // Was "ia9_WfkGQWA", letterboxes with readable notices and house numbers: now rows of red and brown envelopes (batch 142).
+  "Mailing Service": {"xBqM6cfgP4U": "id:7Z4_ITHEUic", "ia9_WfkGQWA": "id:jx4zpg6rGn0"},
   // Was "cckf4TsHAuw", a dark laptop desk: now a tablet, headphones and a stylus on a bright desk (batch 117).
   "Online Learning": {"cckf4TsHAuw": "id:1lVi7PA5TwU"},
   // Was "rmWtVQN5RzU", a model of the blood vessels of the head: now two people holding hands in support (batch 117).
