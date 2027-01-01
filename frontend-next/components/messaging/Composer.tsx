@@ -94,7 +94,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({
       {replyTo && !editing && (
         <div className="flex items-start gap-2 border-b border-border/20 bg-secondary/30 px-4 py-2">
           <div className="min-w-0 flex-1 border-s-2 border-primary ps-2">
-            <p className="text-xs font-semibold text-primary">Reply to {replyTo.name}</p>
+            <p className="text-xs font-semibold text-primary">{t('messages.replyTo', { name: replyTo.name })}</p>
             <p className="truncate text-xs text-muted-foreground">{replyTo.text}</p>
           </div>
           <button type="button" onClick={onCancelReply} aria-label={t('messages.cancelReply')} className="inline-flex size-9 items-center justify-center rounded-full hover:bg-secondary">
@@ -113,7 +113,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({
       )}
       {uploading && (
         <div className="px-4 pt-2" role="status">
-          <p className="text-xs text-muted-foreground">Sending photos… {uploading.done} of {uploading.total}</p>
+          <p className="text-xs text-muted-foreground">{t('messages.sendingPhotos', { done: uploading.done, total: uploading.total })}</p>
           <div className="mt-1 h-1 overflow-hidden rounded-full bg-secondary">
             <div className="h-full bg-primary transition-[width]" style={{ width: `${(uploading.done / Math.max(uploading.total, 1)) * 100}%` }} />
           </div>

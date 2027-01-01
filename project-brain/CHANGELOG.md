@@ -1,5 +1,17 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Messages in Amharic
+
+- The chat list, the chat room, the message menu, block, report and delete, groups and channels, quick replies, the product and order
+  cards, and the page tour steps of these screens. The older tour text was wrong and is rewritten.
+- Text that was written in the code is now in `en.json` (`messages.*`): last seen, pinned messages, reactions, search results, people
+  picker, and order statuses on chat cards. Apart from the order card's status words, the English on screen is the same.
+- Days and dates follow the language. What people write, names and saved quick replies are never translated.
+- Chat refusals the API sends as English sentences are shown in the person's language (`messages.server`, `lib/serverText.ts`).
+- Accessibility: darker small text on tinted bubbles, unread times and "Add people" (WCAG 1.4.3); the order card's link and the
+  pinned bar are named by what they show (WCAG 2.5.3).
+- A native speaker should read the block, report and delete text before the production launch.
+
 ## 2026-12-31 — Sign in, Create account and the password pages in Amharic
 
 - `/login`, `/register`, the date-of-birth and Terms step, the name screen after signing up, `/forgot-password`, `/reset-password`,

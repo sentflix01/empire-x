@@ -68,7 +68,7 @@ export default function NewMessageDialog({ suggestions, me, onClose }: {
               className="h-11 w-full rounded-xl border border-border bg-secondary ps-10 pe-4 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
           </div>
           <p className="px-1 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            {results === null ? 'Suggested' : searching ? 'Searching…' : `Results · ${people.length}`}
+            {results === null ? t('messages.suggested') : searching ? t('messages.searching') : t('messages.results', { n: people.length })}
           </p>
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-3" aria-busy={searching}>

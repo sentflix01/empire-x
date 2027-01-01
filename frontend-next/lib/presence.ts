@@ -19,6 +19,7 @@
  */
 
 import { HEX } from '@/lib/colorTokens';
+import { tx, txDate } from '@/lib/tx';
 import {
   differenceInSeconds,
   differenceInMinutes,
@@ -128,12 +129,12 @@ export function getPresenceCategory(data: PresenceData | null): PresenceCategory
  */
 export function formatLastSeen(data: PresenceData | null): string {
   if (!data) return '';
-  if (data.hidden) return 'last seen a long time ago';
-  if (data.status === 'online') return 'online';
-  if (data.status === 'away')   return 'away';
+  if (data.hidden) return tx('messages.seen.longAgo', 'last seen a long time ago');
+  if (data.status === 'online') return tx('messages.seen.online', 'online');
+  if (data.status === 'away')   return tx('messages.seen.away', 'away');
 
   const d = safeParseDate(data.last_seen);
-  if (!d) return 'last seen a while ago';
+  if (!d) return tx('messages.seen.whileAgo', 'last seen a while ago');
 
   const now = new Date();
   const diffSec   = differenceInSeconds(now, d);
@@ -149,35 +150,35 @@ export function formatLastSeen(data: PresenceData | null): string {
   const approxYears  = Math.floor(diffDays / 365);
 
   // < 60 seconds
-  if (diffSec < 60)  return 'last seen just now';
+  if (diffSec < 60)  return tx('messages.seen.justNow', 'last seen just now');
 
   // < 60 minutes
-  if (diffMin < 60)  return `last seen ${diffMin} minute${diffMin !== 1 ? 's' : ''} ago`;
+  if (diffMin < 60)  return tx('messages.seen.minutes', `last seen ${diffMin} minute${diffMin !== 1 ? 's' : ''} ago`, { count: diffMin });
 
   // < 3 hours
-  if (diffHours < 3) return `last seen ${diffHours} hour${diffHours !== 1 ? 's' : ''} ago`;
+  if (diffHours < 3) return tx('messages.seen.hours', `last seen ${diffHours} hour${diffHours !== 1 ? 's' : ''} ago`, { count: diffHours });
 
   // Same calendar day
-  if (isToday(d))     return `last seen today at ${format(d, 'HH:mm')}`;
+  if (isToday(d))     return tx('messages.seen.today', 'last seen today at {{time}}', { time: format(d, 'HH:mm') });
 
   // Yesterday
-  if (isYesterday(d)) return `last seen yesterday at ${format(d, 'HH:mm')}`;
+  if (isYesterday(d)) return tx('messages.seen.yesterday', 'last seen yesterday at {{time}}', { time: format(d, 'HH:mm') });
 
   // Within the last 7 days — show weekday name
-  if (diffDays < 7)   return `last seen ${format(d, 'EEEE')} at ${format(d, 'HH:mm')}`;
+  if (diffDays < 7)   return tx('messages.seen.day', 'last seen {{day}} at {{time}}', { day: txDate(d, format(d, 'EEEE'), { weekday: 'long' }), time: format(d, 'HH:mm') });
 
   // 7–29 days — weeks
   if (diffDays < 30) {
-    return approxWeeks === 1 ? 'last seen a week ago' : `last seen ${approxWeeks} weeks ago`;
+    return tx('messages.seen.weeks', approxWeeks === 1 ? 'last seen a week ago' : `last seen ${approxWeeks} weeks ago`, { count: approxWeeks });
   }
 
   // 30–364 days — months
   if (diffDays < 365) {
-    return approxMonths === 1 ? 'last seen a month ago' : `last seen ${approxMonths} months ago`;
+    return tx('messages.seen.months', approxMonths === 1 ? 'last seen a month ago' : `last seen ${approxMonths} months ago`, { count: approxMonths });
   }
 
   // 365+ days — years
-  return approxYears === 1 ? 'last seen a year ago' : `last seen ${approxYears} years ago`;
+  return tx('messages.seen.years', approxYears === 1 ? 'last seen a year ago' : `last seen ${approxYears} years ago`, { count: approxYears });
 }
 
 // ─── Dot colour helper ────────────────────────────────────────────────────────
