@@ -778,6 +778,7 @@
 - Sample photos batch 137: five photos with airline names, repeated ideas or tiny subjects replaced (Air Cargo three times, Notary Public, Courier Franchise). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 138: six photos with readable business names, dark scenes or tiny subjects replaced (Bakery & Pastry twice, Airport Shuttle twice, Accounting & Tax, Bike Tour). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 139: seven photos with a readable plate, screen or company name, dark scenes or tiny subjects replaced (Car Wash twice, Car Rental, Call Center, Cattle Ranch, Event Management, Farm Machinery). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 140: eleven photos with a readable person's, company's or maker's name, number plate or faces, or a dark or fading subject, replaced (Hair Extensions, Fish Market, Fire Safety, Bike Tour, Car Rental twice, Event Management, Car Wash, Car Care Products twice, Flower Export). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
