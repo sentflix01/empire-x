@@ -3,6 +3,8 @@
  * windows (backend/lib/messaging.ts); the app uses them to show only the
  * actions that will work.
  */
+import { tx } from '@/lib/tx';
+
 export const EDIT_WINDOW_MS = 15 * 60 * 1000;
 export const DELETE_FOR_EVERYONE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -60,12 +62,12 @@ export function enterSends(): boolean {
 
 /** One-line preview used in reply quotes, pins and the action sheet. */
 export function messagePreview(m: Pick<ChatMessage, 'type' | 'content'> | null | undefined): string {
-  if (!m) return 'Message';
-  if (m.type === 'image') return 'Photo';
-  if (m.type === 'file') return 'File';
-  if (m.type === 'product') return 'Product';
-  if (m.type === 'order_update') return 'Order update';
-  if (m.type === 'context') return 'Chat topic';
+  if (!m) return tx('messages.room.message', 'Message');
+  if (m.type === 'image') return tx('messages.photo', 'Photo');
+  if (m.type === 'file') return tx('messages.file', 'File');
+  if (m.type === 'product') return tx('messages.ctx.product', 'Product');
+  if (m.type === 'order_update') return tx('messages.orderUpdate', 'Order update');
+  if (m.type === 'context') return tx('messages.topic', 'Chat topic');
   const text = typeof m.content === 'string' ? m.content.trim() : '';
-  return text || 'Message';
+  return text || tx('messages.room.message', 'Message');
 }

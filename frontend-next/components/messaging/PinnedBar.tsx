@@ -6,6 +6,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { Pin } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { tx } from '@/lib/tx';
 
 export interface PinnedPreview { id: string; text: string }
@@ -27,23 +28,25 @@ export default function PinnedBar({ pins, onJump }: {
   /** Scrolls to the message; returns false when it isn't loaded on screen. */
   onJump: (id: string) => boolean;
 }) {
+  const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   useEffect(() => { if (index >= pins.length) setIndex(0); }, [pins.length, index]);
   if (pins.length === 0) return null;
   const current = pins[Math.min(index, pins.length - 1)];
+  const label = pins.length > 1 ? t('messages.pinnedOf', { n: index + 1, total: pins.length }) : t('messages.pinned');
 
   return (
     <button
       type="button"
       onClick={() => { onJump(current.id); setIndex((i) => (i + 1) % pins.length); }}
       className="flex w-full min-h-11 items-center gap-2 border-b border-border/40 bg-card px-4 py-1.5 text-left hover:bg-secondary/40"
-      aria-label={`Pinned message${pins.length > 1 ? ` ${index + 1} of ${pins.length}` : ''}: ${current.text}. Go to message`}
+      aria-label={`${label}: ${current.text}. ${t('messages.pinnedJump')}`}
     >
       <Pin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-semibold text-primary">
-          Pinned message{pins.length > 1 ? ` ${index + 1} of ${pins.length}` : ''}
-        </span>
+          {label}
+        </span>{' '}
         <span className="block truncate text-sm text-foreground">{current.text}</span>
       </span>
     </button>

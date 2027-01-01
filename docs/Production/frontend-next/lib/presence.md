@@ -20,3 +20,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/lib/presence.ts`
+
+**Language:** `formatLastSeen` answers in the app's language (`messages.seen.*`); English is unchanged.

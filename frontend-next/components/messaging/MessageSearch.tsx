@@ -126,7 +126,7 @@ export default function MessageSearch({ conversationId, onClose }: MessageSearch
 
         {!loading && !error && query.trim() && results.length === 0 && (
           <p className="text-sm text-center py-6 text-muted-foreground">
-            No messages found for &ldquo;{query}&rdquo;
+            {t('messages.noMatch', { q: query })}
           </p>
         )}
 

@@ -20,3 +20,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/lib/chatDisplay.ts`
+
+**Language:** chat names, days and dates follow the app's language. `inboxPreview` translates the last lines the API writes itself ("📷 Photo", "📦 Order: …"); what a person wrote is never changed.

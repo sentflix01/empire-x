@@ -20,3 +20,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/messaging/OrderUpdateBubble.tsx`
+
+**Language:** the status is translated by `lib/orderStatusText.ts`.
