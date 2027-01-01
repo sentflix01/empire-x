@@ -20,6 +20,7 @@ import { CircleFadingPlus, Globe, LayoutList, MessageCircle, Package, PenLine, P
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { AuthUser } from '@/lib/AuthContext';
+import { LAUNCHER_RING } from '@/lib/launcherStyle';
 import { fetchBusinessOverview, type BusinessOverview, type BusinessOverviewItem } from '@/lib/api/businessOverview';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { postStory, STORY_ADDED_EVENT } from '@/lib/postStory';
@@ -252,7 +253,7 @@ export default function QuickActions({ user, buttonStyle, anchor, onPointerDown,
         type="button"
         onClick={() => { if (!wasDragged()) changeOpen(true); }}
         onPointerDown={onPointerDown}
-        className="fixed bottom-[calc(env(safe-area-inset-bottom)+10.5rem)] right-5 md:bottom-[5.5rem] md:right-6 z-guide-launcher flex touch-none cursor-grab items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl shadow-primary/25 ring-1 ring-inset ring-white/35 transition-transform duration-200 hover:scale-110 active:cursor-grabbing"
+        className={`fixed bottom-[calc(env(safe-area-inset-bottom)+10.5rem)] right-5 md:bottom-24 md:right-6 z-guide-launcher flex touch-none cursor-grab items-center justify-center rounded-full bg-primary text-primary-foreground ${LAUNCHER_RING} transition-transform duration-200 hover:scale-110 active:cursor-grabbing`}
         style={buttonStyle}
         title={t('quickActions.title')}
         aria-label={t('quickActions.title')}
@@ -307,10 +308,10 @@ export default function QuickActions({ user, buttonStyle, anchor, onPointerDown,
               );
             })}
           </ul>
-          <div className={`flex shrink-0 items-center gap-2 px-2 pb-2 pt-1 ${row}`}>
+          <div className={`flex shrink-0 items-center gap-3 px-2 pb-2 pt-1 ${row}`}>
             <DialogPrimitive.Close
               aria-label={t('quickActions.close')}
-              className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-1 ring-inset ring-white/35"
+              className={`flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground ${LAUNCHER_RING}`}
             >
               <X className="size-7" aria-hidden="true" />
             </DialogPrimitive.Close>

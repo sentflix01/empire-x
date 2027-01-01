@@ -296,6 +296,9 @@ Both lists are sorted by the measured width of their words when the menu opens (
 business is wrapped in `components/business/OwnerPage.tsx`, which shows `StartBusiness` to anyone without one.
 Decisions 2026-12-30, 2026-12-31 and 2027-01-01.
 
+The floating buttons (+, Page guide, AI Assistant) and the menu's ✕ share `LAUNCHER_RING` (`lib/launcherStyle.ts`): a
+4 px white ring outside the blue and a soft blue glow. They stand 72 px apart, so the rings never touch.
+
 ### Studio: Feed Spotlight and colours
 `FeedSpotlightPanel` (settings) and `FeedSpotlightPreview` (live card) open
 together as a dialog from Studio's More menu: side by side from 768 px, preview
