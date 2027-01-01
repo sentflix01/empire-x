@@ -6,17 +6,17 @@
 import { amharic, escapeHtml as e, type Email, type EmailLanguage } from './emailText';
 import { BOOKING_TIME_ZONE } from './roomAvailability';
 
-type Order = Record<string, unknown>;
+export type Order = Record<string, unknown>;
 
 /** One email in both languages; the Amharic one is marked as Amharic. */
-const both = <P>(en: (p: P) => Email, am: (p: P) => Email) => (lang: EmailLanguage, p: P): Email => {
+export const both = <P>(en: (p: P) => Email, am: (p: P) => Email) => (lang: EmailLanguage, p: P): Email => {
   if (lang === 'en') return en(p);
   const { subject, html } = am(p);
   return { subject, html: amharic(html) };
 };
-const link = (href: string, label: string) => `<p><a href="${e(href)}">${label}</a></p>`;
+export const link = (href: string, label: string) => `<p><a href="${e(href)}">${label}</a></p>`;
 const money = (amount: unknown, currency: unknown) => `${Number(amount).toLocaleString('en-US')} ${String(currency)}`;
-const title = (order: Order) => String(order.product_title);
+export const title = (order: Order) => String(order.product_title);
 
 // ── Amharic for the words the server itself puts in an order's title and dates ──
 
@@ -25,9 +25,9 @@ const DATE_WORDS: Record<string, string> = {
   Jan: 'ጃንዋሪ', Feb: 'ፌብሩዋሪ', Mar: 'ማርች', Apr: 'ኤፕሪል', May: 'ሜይ', Jun: 'ጁን', Jul: 'ጁላይ', Aug: 'ኦገስት', Sep: 'ሴፕቴምበር', Sept: 'ሴፕቴምበር', Oct: 'ኦክቶበር', Nov: 'ኖቬምበር', Dec: 'ዲሴምበር',
 };
 /** A short English date the server wrote ("Tue 12 Jan, 14:30") in Amharic words. */
-const amDate = (text: string) => text.replace(/[A-Z][a-z]{2,3}\b/g, (w) => DATE_WORDS[w] ?? w).replace(/,/g, '');
+export const amDate = (text: string) => text.replace(/[A-Z][a-z]{2,3}\b/g, (w) => DATE_WORDS[w] ?? w).replace(/,/g, '');
 /** A moment in Addis Ababa time, day first and on the 24-hour clock like the rest of the app. */
-const amWhen = (at: Date, options: Intl.DateTimeFormatOptions) =>
+export const amWhen = (at: Date, options: Intl.DateTimeFormatOptions) =>
   amDate(at.toLocaleString('en-GB', { timeZone: BOOKING_TIME_ZONE, hour: '2-digit', minute: '2-digit', ...options }));
 
 const DATE = String.raw`(?:[A-Z][a-z]{2},? )?\d{1,2} [A-Z][a-z]{2,3}(?: \d{4})?(?:,? \d{2}:\d{2})?`;
@@ -37,7 +37,7 @@ const PREFIX: Record<string, string> = {
 const PREFIXED: Record<string, string[]> = {
   quote: ['Quote', 'Sample', 'Offer'], enquiry: ['Viewing', 'Site visit', 'Question'], application: ['Application'], admission: ['Application'], membership: ['Membership'],
 };
-const EVENTS: Record<string, string> = {
+export const EVENTS: Record<string, string> = {
   Catering: 'የምግብ ዝግጅት', Wedding: 'ሠርግ', Engagement: 'ቀለበት', Birthday: 'ልደት', 'Meeting or conference': 'ስብሰባ ወይም ጉባኤ', 'Holiday party': 'የበዓል ዝግጅት', Other: 'ሌላ ዝግጅት',
 };
 
