@@ -8,6 +8,15 @@
 - On phones the page scrolls far enough that the floating buttons no longer cover "Apply".
 - `test/referral/referralLanguage.test.tsx` opens the page and fails when English is left. A native speaker should read the texts.
 
+## 2027-01-01 — Deleting a business in Amharic
+
+- 78 lines approved (owner, 1 Jan 2027): the "Delete this business" part of Edit in My business (delete, request to close,
+  request status), its tour step and the receipts of deleted businesses.
+- The app's usual Amharic "Cancel" (ሰርዝ) also means "delete", so these windows have their own Cancel, ተመለስ ("go back"),
+  as in the delete-account window. English is unchanged.
+- Messages under a missing field came from the server in English; they are now in the person's language.
+- A native speaker and a lawyer should read them: deleting is permanent and the text says plan time is not refunded.
+
 ## 2026-12-31 — Sign in, Create account and the password pages in Amharic
 
 - `/login`, `/register`, the date-of-birth and Terms step, the name screen after signing up, `/forgot-password`, `/reset-password`,
