@@ -15,7 +15,8 @@ vi.mock('@/lib/api/client', () => ({
   storeToken: vi.fn(),
 }));
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (original) => ({
+  ...(await original<typeof import('react-i18next')>()),
   useTranslation: () => ({
     // English defaults, as the screens show them (keys fall back to the key).
     t: (key: string, opts?: any) => typeof opts === 'string' ? opts : (opts?.defaultValue ?? key),

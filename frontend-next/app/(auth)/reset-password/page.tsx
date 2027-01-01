@@ -1,12 +1,12 @@
 'use client';
-import { Suspense } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import ResetPassword from '@/views/ResetPassword';
 
 export default function Page() {
   return (
-    <Suspense fallback={null}>
+    <PageSuspense fallback={null}>
       <ResetPassword />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

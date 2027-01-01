@@ -4,7 +4,8 @@
  * Showroom Studio wizard at /showroom/create (step 2).
  * Redirects while preserving query params.
  */
-import { Suspense, useEffect } from 'react';
+import { useEffect } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 function Redirect() {
@@ -22,8 +23,8 @@ function Redirect() {
 
 export default function ShowroomSamplesPage() {
   return (
-    <Suspense fallback={null}>
+    <PageSuspense fallback={null}>
       <Redirect />
-    </Suspense>
+    </PageSuspense>
   );
 }

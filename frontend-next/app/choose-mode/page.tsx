@@ -1,6 +1,7 @@
 'use client';
 
-import { Suspense, useEffect } from 'react';
+import { useEffect } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import { useSearchParams } from 'next/navigation';
 import { safeReturnPath } from '@/lib/safeReturnPath';
 
@@ -19,5 +20,5 @@ function LegacyAccountChooserRedirect() {
 }
 
 export default function ChooseModePage() {
-  return <Suspense fallback={<main id="main-content" className="flex min-h-screen items-center justify-center bg-background text-foreground">Loading…</main>}><LegacyAccountChooserRedirect /></Suspense>;
+  return <PageSuspense fallback={<main id="main-content" className="flex min-h-screen items-center justify-center bg-background text-foreground">Loading…</main>}><LegacyAccountChooserRedirect /></PageSuspense>;
 }

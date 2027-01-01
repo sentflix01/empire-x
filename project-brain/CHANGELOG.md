@@ -1,5 +1,13 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Create account, sign in and Marketplace no longer log an error in Amharic
+
+- On most visits after the first, `/register`, `/login`, `/forgot-password`, `/choose-mode`, `/marketplace` and
+  `/auth/telegram/callback` failed to hydrate for people who use the app in Amharic: the saved language was on before the page's
+  content, which sits inside `<Suspense>`, had hydrated. Nothing looked wrong, but React threw the server's HTML away and built it again.
+- `components/PageSuspense.tsx` replaces `<Suspense>` in `app/` and `views/`: what is inside starts in English, like the server's
+  HTML, then switches. A test stops a plain `<Suspense>` from coming back there. See DECISIONS 2026-11-25.
+
 ## 2027-01-01 — Order, booking and request emails in Amharic
 
 - Every email to a customer about an order is written in the language they ordered in: orders, menu orders, rooms, rentals, tours,

@@ -6,7 +6,8 @@
  * profile; a business and its website are added later.
  */
 import { useRouter, useSearchParams } from 'next/navigation';
-import React, { Suspense, useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import { useTranslation } from 'react-i18next';
 import { entities } from "@/lib/api/entities";
 import client from "@/lib/api/client";
@@ -172,5 +173,5 @@ function Onboarding() {
 }
 
 export default function OnboardingPage() {
-  return <ErrorBoundary><Suspense fallback={null}><Onboarding /></Suspense></ErrorBoundary>;
+  return <ErrorBoundary><PageSuspense fallback={null}><Onboarding /></PageSuspense></ErrorBoundary>;
 }

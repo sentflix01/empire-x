@@ -1,11 +1,11 @@
 'use client';
-import { Suspense } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import BusinessTours from '@/views/BusinessTours';
 
 export default function Page() {
   return (
-    <Suspense fallback={null}>
+    <PageSuspense fallback={null}>
       <BusinessTours />
-    </Suspense>
+    </PageSuspense>
   );
 }

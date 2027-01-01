@@ -1,6 +1,7 @@
 'use client';
 /** /auth/telegram/callback?code=…&state=… — where Telegram sends people back after "Continue with Telegram". */
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import { useRouter, useSearchParams } from 'next/navigation';
 import PhoneSignIn from '@/components/auth/PhoneSignIn';
 import { savedJourney } from '@/lib/phoneSignIn';
@@ -14,5 +15,5 @@ function TelegramCallback() {
 }
 
 export default function TelegramCallbackPage() {
-  return <Suspense><TelegramCallback /></Suspense>;
+  return <PageSuspense><TelegramCallback /></PageSuspense>;
 }

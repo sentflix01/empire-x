@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import type { Metadata } from 'next';
 import Profile from '@/views/Profile';
 import JsonLd from '@/components/seo/JsonLd';
@@ -18,9 +18,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <JsonLd data={structuredData} />
-      <Suspense fallback={null}>
+      <PageSuspense fallback={null}>
         <Profile />
-      </Suspense>
+      </PageSuspense>
     </>
   );
 }

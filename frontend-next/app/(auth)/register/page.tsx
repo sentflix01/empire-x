@@ -1,12 +1,12 @@
 'use client';
-import { Suspense } from 'react';
+import PageSuspense from '@/components/PageSuspense';
 import Register from '@/views/Register';
 
 export default function RegisterPage() {
   return (
-    <Suspense>
+    <PageSuspense>
       <Register />
-    </Suspense>
+    </PageSuspense>
   );
 }
 
