@@ -19,6 +19,7 @@ const SECRET_PATH_PATTERNS: RegExp[] = [
 const SECRET_QUERY_KEYS = new Set([
   'token', 'access_token', 'refresh_token', 'id_token', 'signature', 'sig',
   'demo_asset', 'code', 'otp', 'password', 'secret', 'key', 'apikey', 'api_key',
+  'hub.verify_token', // WhatsApp webhook address check
 ]);
 
 /** Returns the URL (absolute or relative) with secret path segments and query values replaced. */

@@ -60,7 +60,7 @@ describe('Page guide markers', () => {
 
   it('has a guide of its own for every page of the app', () => {
     // Pages that only send people on to another page.
-    const passing = ['/auth/google/callback', '/choose-mode'];
+    const passing = ['/auth/google/callback', '/auth/telegram/callback', '/choose-mode'];
     const urls = (dir: string, url = ''): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
       if (!entry.isDirectory()) return entry.name === 'page.tsx' ? [url || '/'] : [];
       return urls(path.join(dir, entry.name), entry.name.startsWith('(') ? url : `${url}/${entry.name.replace(/^\[.*\]$/, 'x')}`);

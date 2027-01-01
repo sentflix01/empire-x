@@ -154,6 +154,7 @@ async function notifyInApp(db: Queryable, userId: string, title: string, body: s
 
 /** Best-effort email; a failed send never fails the appeal. */
 function sendAppealEmail(to: string, subject: string, paragraphs: string[]): void {
+  if (!to) return; // an account made with a phone may have no email
   const html = `
     <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px;background:#fff;">
       <h1 style="color:#d97706;font-size:24px;margin:0 0 16px;">Nodbusiness</h1>
@@ -313,12 +314,17 @@ export async function verifyCode(email: string, code: string): Promise<{ token: 
   }
   await pool.query('DELETE FROM appeal_codes WHERE user_id = $1', [user.id]);
   await clearValue(failureKey).catch(() => undefined);
-  const token = jwt.sign(
-    { sub: user.id, type: 'appeal', scope: 'appeals' },
+  const { appeal_token: token } = issueAppealToken(String(user.id));
+  return { token, expires_in: APPEAL_TOKEN_TTL_SECONDS };
+}
+
+/** An appeal-only token. Call it only once the person has proved the account is theirs. */
+export function issueAppealToken(userId: string): { appeal_token: string } {
+  return { appeal_token: jwt.sign(
+    { sub: userId, type: 'appeal', scope: 'appeals' },
     process.env.JWT_SECRET as string,
     { expiresIn: APPEAL_TOKEN_TTL_SECONDS, audience: APPEAL_TOKEN_AUDIENCE, jwtid: uuidv4() },
-  );
-  return { token, expires_in: APPEAL_TOKEN_TTL_SECONDS };
+  ) };
 }
 
 /** The account id of a valid appeal token, or null for anything else (an access token included). */
@@ -336,7 +342,7 @@ export async function loadAppellant(userId: string): Promise<Appellant | null> {
   const { rows: [user] } = await pool.query(
     'SELECT id, email, is_banned FROM users WHERE id = $1 AND deleted_at IS NULL AND NOT is_demo', [userId],
   );
-  return user ? { id: String(user.id), email: String(user.email), is_banned: Boolean(user.is_banned), via: 'code' } : null;
+  return user ? { id: String(user.id), email: String(user.email ?? ''), is_banned: Boolean(user.is_banned), via: 'code' } : null;
 }
 
 // ── Admin queue ──────────────────────────────────────────────────────────────

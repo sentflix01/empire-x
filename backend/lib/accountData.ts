@@ -23,6 +23,7 @@ type Queryable = Pick<PoolClient, 'query'>;
 /** Tables whose rows are the user's own content: [table, owner column]. */
 const EXPORT_TABLES: Array<[string, string]> = [
   ['user_profiles', 'user_id'],
+  ['user_phones', 'user_id'],
   ['posts', 'author_id'],
   ['comments', 'author_id'],
   ['likes', 'user_id'],
@@ -101,6 +102,7 @@ const DELETE_TABLES: Array<[string, string]> = [
   ['waiting_list_entries', 'user_id'],
   ['loyalty_cards', 'user_id'],
   ['memberships', 'user_id'],
+  ['user_phones', 'user_id'],
   ['user_profiles', 'user_id'],
 ];
 

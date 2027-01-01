@@ -58,7 +58,7 @@ export default function QuickReplies({ businessId, onPick }: { businessId: strin
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />{t('messages.group.add')}
             </button>
           )}
-          <button type="button" onClick={() => setEditing(false)} className="min-h-9 rounded-full px-3 text-xs font-medium text-muted-foreground">{t('common.cancel')}</button>
+          <button type="button" onClick={() => setEditing(false)} className="min-h-9 rounded-full px-3 text-xs font-medium text-muted-foreground">{t('messages.cancelChoice')}</button>
           <button type="button" onClick={() => void save()} disabled={saving} className="min-h-9 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground disabled:opacity-50">{t('common.save')}</button>
         </div>
       </div>

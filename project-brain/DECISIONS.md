@@ -5876,3 +5876,51 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   (many people use the app in Amharic on an English phone); a language setting on the account (guests have no account).
 - **How to reverse:** pass `'en'` in `emailGiftBuyer` (`backend/routes/directOrders.ts`); the column can stay or be dropped.
 - **Tests:** `backend/__tests__/giftEmails.test.ts`, `backend/test/db/giftCards.db.test.js`, `frontend-next/test/gifts/giftLanguage.test.tsx`.
+
+### 2027-01-01 — All customer order emails in the customer's language
+
+- **Status:** Accepted (owner, 1 Jan 2027: "translate the other order emails to Amharic"). How the language reaches the server is
+  Proposed (owner to confirm). Extends "Gift card emails in the buyer's language" above.
+- **Decision owner:** Project owner
+- **Problem:** The other 30 or so customer emails were English only, and only gift orders kept a language.
+- **Decision:** the app sends `X-App-Language` with every order, booking and request, from the language on screen; all of them keep it in
+  `orders.buyer_language`. Dates stay in the Gregorian calendar on the 24-hour clock in Addis Ababa time, as on the website.
+- **Not included:** emails to sellers. A seller has no order language, so their account would have to remember one.
+- **Options rejected:** a language field in each of the 18 order forms (easy to forget in the next one); the browser's `Accept-Language`
+  (many people use the app in Amharic on an English phone).
+- **How to reverse:** return `'en'` in `inBuyerLanguage` (`backend/routes/directOrders.ts`) and in the reminder; nothing stored needs to change.
+- **Tests:** `backend/__tests__/orderEmails.test.ts`, `backend/test/db/orderEmailLanguage.db.test.js`, `frontend-next/test/orderLanguageHeader.test.ts`.
+
+### 2027-01-01 — Phone sign-up with Telegram and WhatsApp
+
+- **Status:** Accepted (owner, 1 Jan 2027: "Build both channels"): both channels, email optional, off until the owner has
+  tested them. **Proposed (owner to confirm):** everything under "How it works".
+- **Decision owner:** Project owner
+- **Problem:** many people in Ethiopia have a phone number, Telegram or WhatsApp but no email they use.
+- **How it works:**
+  - **Telegram:** "Log in with Telegram" shares the verified number. Free, no message sent.
+  - **WhatsApp:** the person sends us a ready-made message, we answer with three numbers, and they tap the one on their screen.
+    The owner was first told a code would be sent. Meta allows codes only in its paid authentication template, so no code is sent.
+  - A number opens an account only through the app that made it. Date of birth, Terms, bans and two-factor sign-in apply as usual.
+  - The sign-in number is private and separate from the public contact phone. An email can be added later as a way back in.
+  - WhatsApp stops at 950 replies a month, below Meta's free 1,000; one phone is asked at most 3 times an hour, 6 a day
+    and 12 a month; the last 30% is kept for numbers that have an account. When all are used, nobody can sign in with WhatsApp
+    until the next month.
+- **Known limits:** turning a flag off also stops sign-in for accounts made that way without an email. A person who hides their
+  number behind a WhatsApp username cannot use WhatsApp. Buying a membership needs an email. A recycled number could open the
+  earlier owner's WhatsApp account: asking again after 180 days without use is **not built** (`user_phones.last_used_at` is kept
+  for it). On WhatsApp, a scammer who talks someone into sending
+  the message and tells them which number to tap gets into that account (as with any code read out over the phone); someone who
+  taps blindly lets them in 1 time in 3. Typing the number would stop only the second. Telegram does not have this weakness, so
+  turn it on first.
+- **Options rejected:** SMS codes (Firebase charges about $0.33 each for Ethiopia; local SMS about $0.03); WhatsApp codes (paid
+  template); sending a code in a free WhatsApp reply (against Meta's rules); signing in on the message alone (a scammer's message
+  sent by a victim would let the scammer in).
+- **Paid option later:** WhatsApp replies beyond 1,000 a month (a payment card at Meta), or local SMS for people with neither app.
+- **Before launch:** a lawyer reads the privacy text (new data, and Meta and Telegram as providers outside Ethiopia).
+- **How to reverse:** turn both flags off. The header of `backend/db/migrate150.js` has the database steps.
+- **Sources (read 1 Jan 2027):** https://core.telegram.org/bots/telegram-login, https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing.md,
+  https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/authentication-templates/authentication-templates.md,
+  https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids.md, https://cloud.google.com/identity-platform/pricing
+- **Set-up:** `docs/operations/PHONE_SIGN_IN.md`. **Tests:** `backend/test/db/phoneAuth.db.test.js`,
+  `backend/__tests__/phoneNumber.test.ts`, `frontend-next/test/phoneSignIn.test.tsx`.

@@ -19,6 +19,9 @@ import AuthLayout from "@/components/AuthLayout";
 import { describeGoogleOAuthError, renderGoogleSignInButton } from "@/lib/googleAuth";
 import MfaChallenge from "@/components/auth/MfaChallenge";
 import GoogleSignupCompletion from "@/components/auth/GoogleSignupCompletion";
+import PhoneSignIn from "@/components/auth/PhoneSignIn";
+import PhoneSignInButtons from "@/components/auth/PhoneSignInButtons";
+import { NO_PHONE_OPTIONS, phoneOptions, savedWhatsAppAttempt } from "@/lib/phoneSignIn";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useAuth } from '@/lib/AuthContext';
 import { safeReturnPath } from '@/lib/safeReturnPath';
@@ -55,6 +58,14 @@ function Login() {
   const [mfaToken, setMfaToken] = useState<string | null>(null);
   // A Google account with no Nodbusiness account: date of birth and Terms first (decision 2026-12-09).
   const [googleSignup, setGoogleSignup] = useState<{ token: string; email?: string } | null>(null);
+
+  // Telegram and WhatsApp (DECISIONS 2027-01-01): offered only when the API says they are on.
+  const [phone, setPhone] = useState(NO_PHONE_OPTIONS);
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
+  useEffect(() => {
+    void phoneOptions().then(setPhone);
+    if (savedWhatsAppAttempt()) setWhatsappOpen(true); // back from WhatsApp, and the page was reloaded
+  }, []);
 
   const continueAfterLogin = useCallback(async (result: {
     onboarding_mode?: 'demo' | 'real' | null;
@@ -198,6 +209,10 @@ function Login() {
     });
   };
 
+  if (whatsappOpen) {
+    return <PhoneSignIn journey={{ returnTo: dest }} onLeave={(message) => { setWhatsappOpen(false); setGoogleReady(false); setError(message); }} />;
+  }
+
   if (googleSignup) {
     return (
       <AuthLayout title={t('auth.registerTitle', 'Create account')} subtitle={t('age.googleSubtitle', 'You signed in with Google. Nodbusiness has no account for it yet.')}>
@@ -293,7 +308,8 @@ function Login() {
         </div>
       )}
       {googleUnavailable && <div ref={googleRef} className="hidden" aria-hidden="true" />}
-      {!googleUnavailable && (
+      <PhoneSignInButtons options={phone} journey={{ returnTo: dest }} onWhatsApp={() => setWhatsappOpen(true)} onError={setError} />
+      {(!googleUnavailable || phone.telegram || phone.whatsapp) && (
         <div className="relative mb-4">
           <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div>
           <div className="relative flex justify-center text-xs">
