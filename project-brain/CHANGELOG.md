@@ -1,5 +1,15 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Amharic drafts for the new sections, the design options and the plan page
+
+- 581 first drafts in `language/amharic.xlsx`: the 12 new website sections, backgrounds, layouts, pages, editing on the page,
+  website history, the plan and billing page, and the words visitors see. Nothing is live until the owner approves it.
+- 54 older drafts corrected: some gave the wrong plan level or an old price because the English had changed since, and some
+  called the feed "food" (ምግብ).
+- `language:export` now also marks a draft "English changed - please check" when its English changes. Before, only approved rows.
+- Five more rows are marked "legal text, needs legal review": the payment plan note, how memberships are paid, and who sees a
+  visitor's details.
+
 ## 2027-01-01 — Deleting a business: the refund text matches the Refund Policy
 
 - The delete window said time left on a plan is never refunded. The Refund Policy gives a full refund within 14 days of paying or renewing.

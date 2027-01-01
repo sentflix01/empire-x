@@ -140,6 +140,10 @@ export function keyUsage() {
   return usage;
 }
 
+// Legal text besides the publish checklist: a parent's consent, confidentiality, the payment plan note,
+// how memberships are paid, and who sees a visitor's details.
+const LEGAL_KEYS = new Set(['site.enrol.consent', 'site.quoteForm.confidential', 'site.extra.planNote', 'site.members.how', 'site.members.privacy', 'site.waiting.privacy', 'site.loyalty.privacy']);
+
 export function whereItAppears(key, usage) {
   const group = key.split('.')[0];
   const step = /^tours\.steps\.([a-z]+)/.exec(key)?.[1];
@@ -148,8 +152,7 @@ export function whereItAppears(key, usage) {
   const base = key.replace(/_(one|other|zero|two|few|many)$/, '');
   const screens = [...(usage.get(key) ?? usage.get(base) ?? [])].slice(0, 3);
   const where = screens.length ? `${area} · ${screens.join(', ')}` : area;
-  // The publish checklist, a parent's consent and the confidentiality note are legal text: flag them for the reviewer.
-  const legal = key.startsWith('studio.checklist.') || key === 'site.enrol.consent' || key === 'site.quoteForm.confidential';
+  const legal = key.startsWith('studio.checklist.') || LEGAL_KEYS.has(key);
   return legal ? `${where} · legal text, needs legal review` : where;
 }
 
