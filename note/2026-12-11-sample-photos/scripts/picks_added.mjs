@@ -524,6 +524,10 @@ export const A = {
 // H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.mjs, which is kept as the record of
 // the first pick. The photo record is in ../added_photos.json. Applied by add_items.mjs, merged by gen.mjs.
 export const H = {
+  // Was "Ep7llSmzHmQ", A tiny rider on a forest track: now Cyclists on a mountain road (batch 138).
+  "Bike Tour": "id:LoFl-23C3F4",
+  // Was "WMx5hyMfCpg", A dark bakery window with a readable bakery name: now Many kinds of fresh bread on a table (batch 138).
+  "Bakery & Pastry": "id:iWy3CLrAp6E",
   // Was "q8kR_ie6WnI", Parcels with readable shop names: now A plain cardboard box on a white background (batch 134).
   "Courier Franchise": "id:bYhDEWgqYLM",
   // Was "SFRw5GChoLA", A wall map with readable place names: now Viewing binoculars at a lookout above green hills (batch 134).
@@ -649,6 +653,10 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "06Y5s9FPbXc", A dark waiting area with a readable airline name outside: now A bright, clean airport hall (batch 138).
+  "Airport Shuttle": "id:_AdACURSeBk",
+  // Was "RndRFJ1v1kk", A dark bakery with a readable bakery name: now A baker shaping dough into rolls (batch 138).
+  "Bakery & Pastry": "id:zTG8dSz10tQ",
   // Was "MCQIYzTqx8M", A grey airport with a readable airline name: now An aeroplane climbing through a blue sky above clouds (batch 136).
   // Was "vA2cHLhiQYg", A small, dark aeroplane in a blue sky: now A large cargo aeroplane against a golden sky (batch 137).
   "Air Cargo": "id:UIkeO-uJ8uc",
@@ -863,6 +871,10 @@ export const B = {
 // G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
+  // Was "9MSh_1-_slY", Dark seats in an airport hall: now Rows of clean seats inside a shuttle bus (batch 138).
+  "Airport Shuttle": {"9MSh_1-_slY": "id:xhGoslHNDP8"},
+  // Was "54bvLAWhWAM", A calculator with a readable maker's name beside scissors: now A calculator and pen on a red notebook (batch 138).
+  "Accounting & Tax": {"54bvLAWhWAM": "id:h2aDKwigQeA"},
   // Was "mTkXSSScrzw", A few tiny gift parcels on white boards: now A row of loading doors at a delivery depot (batch 137).
   "Courier Franchise": {"mTkXSSScrzw": "id:nT4k2JDtwTQ"},
   // Was "oCsQLKENz34", A jumbo jet in airline colours with a marked container: now Conveyor belts and boxes in a bright sorting warehouse (batch 137).

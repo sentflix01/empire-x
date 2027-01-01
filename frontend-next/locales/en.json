@@ -9006,7 +9006,9 @@
       "APPEAL_EXISTS": "This decision has already been appealed. Each decision can be appealed once.",
       "NOT_APPEALABLE": "This decision cannot be appealed.",
       "TOO_MANY_ATTEMPTS": "Too many wrong codes. Try again in an hour.",
-      "INVALID_CODE": "That code is wrong or has expired. Request a new one."
+      "INVALID_CODE": "That code is wrong or has expired. Request a new one.",
+      "APPEAL_WINDOW_CLOSED": "The time to appeal this decision has ended.",
+      "APPEAL_SESSION_INVALID": "Your appeal session has ended. Request a new code."
     }
   }
 }

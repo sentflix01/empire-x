@@ -10,6 +10,13 @@
 - The logo on the name screen has `role="img"`, so its label is allowed and read out (WCAG 4.1.2).
 - A native speaker and a lawyer should read the consent and age text before the production launch.
 
+## 2026-12-31 — Four small Amharic corrections
+
+- Two appeal refusals from the server (the 180 days are over; the appeal session ended) are now in Amharic.
+- The Demo is called ማሳያ everywhere. The landing page tour's Demo step now says what the English says: activity stays separate
+  from real accounts.
+- The invite-friends page uses the word for friends the rest of the app uses (ጓደኞች) and the polite form.
+
 ## 2026-12-31 — Account standing, appeals and the sign-in code step in Amharic
 
 - The text of `/account/standing`, `/appeal` and the two-factor step of `/login` was written in the code. It is now in `appeals`
@@ -752,6 +759,7 @@
 - Sample photos batch 135: six photos with readable names or a single religion's symbol replaced (Tourist Info three times, Courier Franchise, Spice Shop, Religious School). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 136: five unclear, repeated or named photos replaced (Insulation twice, Religious School, Tourist Info, Air Cargo). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 137: five photos with airline names, repeated ideas or tiny subjects replaced (Air Cargo three times, Notary Public, Courier Franchise). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 138: six photos with readable business names, dark scenes or tiny subjects replaced (Bakery & Pastry twice, Airport Shuttle twice, Accounting & Tax, Bike Tour). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
