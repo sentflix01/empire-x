@@ -28,3 +28,5 @@ sonner toasts, and auth failures are handled globally by interceptors.
 **Integrations:** AuthContext (useAuth), Socket.IO
 
 **Source file:** `frontend-next/views/Notifications`
+
+**Language:** days and "how long ago" follow the app's language. The notification's own title and text come from the server, in English. The heading wraps on narrow phones, so "Mark all read" never runs off the screen.

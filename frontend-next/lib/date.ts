@@ -18,6 +18,8 @@ import {
   addDays,
   isValid,
 } from 'date-fns';
+import i18n from 'i18next';
+import { tx } from '@/lib/tx';
 
 /**
  * Parse a date value (string | Date | null | undefined) into a Date.
@@ -83,11 +85,18 @@ export function fmtMonthYear(value: string | Date | null | undefined): string {
   return format(d, 'MMMM yyyy');
 }
 
-/** Relative time: "2 hours ago", "3 days ago" — replaces moment().fromNow() */
+const STEPS: Array<[Intl.RelativeTimeFormatUnit, number]> = [['year', 31_536_000], ['month', 2_592_000], ['day', 86_400], ['hour', 3_600], ['minute', 60]];
+
+/** Relative time in the app's language: "2 hours ago", "ከ2 ሰዓቶች በፊት" */
 export function fromNow(value: string | Date | null | undefined): string {
   const d = toDate(value);
   if (!d) return '';
-  return formatDistanceToNow(d, { addSuffix: true });
+  const language = i18n.isInitialized ? i18n.language || 'en' : 'en';
+  if (language.startsWith('en')) return formatDistanceToNow(d, { addSuffix: true });
+  const seconds = (d.getTime() - Date.now()) / 1000;
+  const [unit, size] = STEPS.find(([, length]) => Math.abs(seconds) >= length) ?? ['minute', 60];
+  const count = Math.round(seconds / size);
+  return count === 0 ? tx('common.justNow', 'just now') : new Intl.RelativeTimeFormat(language).format(count, unit);
 }
 
 /** Smart label: "Today", "Yesterday", or fmtLongDate */

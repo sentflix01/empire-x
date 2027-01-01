@@ -8,7 +8,7 @@
  * - Keeps everything already typed into an existing workbook.
  * - Adds rows for new English text, drops rows whose key was removed.
  * - Marks an approved row "English changed - please check" when its English
- *   was edited after approval.
+ *   was edited after approval, and a draft whose English was edited after it was written.
  * - New rows take the text already in locales/<code>.json (Approved, what
  *   the app shows today). First run only: drafts from the old review sheets
  *   in locales/review/*.csv, if present (Draft - please check).
@@ -55,8 +55,8 @@ function parseCsv(textIn) {
   return rows.filter((r) => r.some((v) => v !== ''));
 }
 
-export async function exportLanguage(lang, { english, usage, drafts }) {
-  const file = path.join(LANGUAGE_DIR, lang.file);
+export async function exportLanguage(lang, { english, usage, drafts, dir = LANGUAGE_DIR }) {
+  const file = path.join(dir, lang.file);
   const existing = await readWorkbook(file);
   const seeded = existing.size === 0;
   const localeFile = path.join(LOCALES, `${lang.code}.json`);
@@ -73,6 +73,8 @@ export async function exportLanguage(lang, { english, usage, drafts }) {
       status = old.status;
       englishWhenDone = old.englishWhenDone;
       if (status === STATUS.APPROVED && englishWhenDone && englishWhenDone !== en) status = STATUS.CHANGED;
+      // A draft of an older English text can be wrong too (a changed price or plan level).
+      if (status === STATUS.DRAFT && old.english !== en) status = STATUS.CHANGED;
       if (!translation) status = STATUS.EMPTY;
       // A draft supplied with --drafts fills a row nobody has translated yet.
       if (!translation && langDrafts.has(id)) { translation = langDrafts.get(id); status = STATUS.DRAFT; }
@@ -91,7 +93,7 @@ export async function exportLanguage(lang, { english, usage, drafts }) {
   // Glossary: what the language team typed (left empty for them to decide).
   const glossary = await readGlossary(file);
 
-  fs.mkdirSync(LANGUAGE_DIR, { recursive: true });
+  fs.mkdirSync(dir, { recursive: true });
   const counts = await writeWorkbook(file, lang, rows, glossary);
   return { file, counts, seeded };
 }

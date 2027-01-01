@@ -27,6 +27,8 @@ export interface AuthUser {
   has_wallet_balance?: boolean;
   /** Owns a business: the menu says My business, otherwise Start a business. */
   has_business?: boolean;
+  /** The language emails to this person are written in; null until they choose one (lib/languages/accountLanguage.ts). */
+  language?: 'en' | 'am' | null;
   /** Profile photo — included in /api/auth/me to avoid a separate API round-trip. */
   avatar_url?: string | null;
   /** Cover photo — included in /api/auth/me to avoid a separate API round-trip. */

@@ -14,6 +14,7 @@
  */
 import type { PoolClient } from 'pg';
 import pool from '../db/pool';
+import { clientOrder } from './clientOrder';
 import { retainedSql, type RetainedTarget } from './moderationRetention';
 import { isEnabled } from './featureFlags';
 import { ERASE_SHOP_FLAG, eraseShop } from './shopErasure';
@@ -164,7 +165,7 @@ function assertIdentifier(name: string): void {
 export async function exportAccountData(userId: string): Promise<Record<string, unknown>> {
   const { rows: users } = await pool.query(
     `SELECT id, email, full_name, role, provider, is_verified, created_at, updated_at,
-            referral_code, referred_by, telegram_notifications, last_seen, onboarding_mode
+            referral_code, referred_by, telegram_notifications, last_seen, onboarding_mode, language
        FROM users WHERE id = $1`,
     [userId],
   );
@@ -183,11 +184,12 @@ export async function exportAccountData(userId: string): Promise<Record<string, 
         WHERE t.business_id IN (SELECT id FROM businesses WHERE owner_id = $1) LIMIT 10000`, [userId, secret]);
     data[table] = rows.map((r) => r.row);
   }
-  const { rows: orders } = await pool.query(
+  // A guest's order codes would let the seller open the buyer's private order link. The language is the buyer's own data.
+  const { rows: orders } = await pool.query<Record<string, unknown>>(
     'SELECT * FROM orders WHERE buyer_id = $1 OR seller_id = $1 ORDER BY created_at DESC LIMIT 10000',
     [userId],
   );
-  data.orders = orders;
+  data.orders = orders.map((order) => (order.buyer_id === userId ? { ...clientOrder(order), buyer_language: order.buyer_language } : clientOrder(order)));
   const { rows: wallet } = await pool.query('SELECT * FROM wallets WHERE user_id = $1', [userId]);
   data.wallet = wallet[0] ?? null;
   data.wallet_transactions = wallet[0]
@@ -344,7 +346,7 @@ export async function anonymizeAccount(db: Queryable, userId: string): Promise<v
         email = 'deleted-' || id || '@deleted.invalid',
         password_hash = NULL, full_name = NULL, provider_id = NULL,
         otp_code = NULL, otp_expires = NULL, reset_token = NULL, reset_expires = NULL,
-        referral_code = NULL, telegram_chat_id = NULL, telegram_notifications = FALSE,
+        referral_code = NULL, telegram_chat_id = NULL, telegram_notifications = FALSE, language = NULL,
         is_banned = TRUE, ban_reason = 'account_deleted', banned_at = NOW(),
         deleted_at = NOW(), updated_at = NOW()
       WHERE id = $1`,

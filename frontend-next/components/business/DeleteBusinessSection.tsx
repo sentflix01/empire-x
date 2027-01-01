@@ -244,6 +244,15 @@ export default function DeleteBusinessSection({ businessId, businessName }: Prop
     );
   }
 
+  // What docs/legal/REFUND_POLICY.md 2.1 says. A new tab, so what is typed in the form is not lost. Part of the
+  // description, so screen readers read it when the window opens.
+  const refundNote = (
+    <p className="mt-2">
+      {t('businessForm.deleteRefund')}{' '}
+      <a href="/service-agreement?tab=refunds" target="_blank" rel="noopener" className="font-medium text-primary underline">{t('accountDeletion.refundPolicy')}</a>
+    </p>
+  );
+
   return (
     <section aria-labelledby={`${id}-title`} className="rounded-xl border border-destructive/40 p-4 mt-6">
       <h2 data-page-guide="biz-edit-delete" id={`${id}-title`} className="text-sm font-semibold text-destructive">{t('businessForm.deleteTitle')}</h2>
@@ -260,7 +269,7 @@ export default function DeleteBusinessSection({ businessId, businessName }: Prop
           <form onSubmit={(e) => { e.preventDefault(); void remove(); }}>
             <AlertDialogHeader className="">
               <AlertDialogTitle>{t('businessForm.deleteConfirmTitle', { name: businessName })}</AlertDialogTitle>
-              <AlertDialogDescription>{t('businessForm.deleteConfirmDescription')}</AlertDialogDescription>
+              <AlertDialogDescription asChild><div><p>{t('businessForm.deleteConfirmDescription')}</p>{refundNote}</div></AlertDialogDescription>
             </AlertDialogHeader>
             <div className="my-4">
               <Label htmlFor={`${id}-confirm`}>{t('businessForm.deleteConfirmLabel')}</Label>
@@ -288,7 +297,7 @@ export default function DeleteBusinessSection({ businessId, businessName }: Prop
           <form onSubmit={(e) => { e.preventDefault(); void submitRequest(); }} noValidate>
             <DialogHeader>
               <DialogTitle>{t('businessForm.deletion.formTitle', { name: businessName })}</DialogTitle>
-              <DialogDescription>{t('businessForm.deletion.formDescription')}</DialogDescription>
+              <DialogDescription asChild><div><p>{t('businessForm.deletion.formDescription')}</p>{refundNote}</div></DialogDescription>
             </DialogHeader>
 
             <div className="mt-4 space-y-4">

@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public when published)
 > **Version:** 1.0
 > **Effective Date:** October 2026
-> **Last Updated:** 2026-12-09 (published in the app as the Service Agreement's "Refund Policy" tab, audit NB-127; the 14-day plan refund rule is **Proposed, owner to confirm**). A lawyer should review it before the production clone launches.
+> **Last Updated:** 2027-01-01 (how to ask for a plan refund added; 2026-12-09: published in the app as the Service Agreement's "Refund Policy" tab, audit NB-127; the 14-day plan refund rule is **Proposed, owner to confirm**). A lawyer should review it before the production clone launches.
 
 ---
 
@@ -49,6 +49,8 @@ This Refund Policy explains when and how refunds are issued for purchases made t
 Enterprise plans follow their individual contract.
 
 ### 2.2 Refund Method
+- **How to ask:** email nodbusinesses@gmail.com with the name of the business. Nothing is refunded automatically, also not
+  when the business or the account is deleted
 - **Original payment method only**: Chapa for ETB plans, Stripe for USD plans
   (provider timelines, usually 5–10 business days)
 - No wallet credit: the wallet is retired and does not accept new funds
