@@ -1608,6 +1608,102 @@
       "other": "ሌላ ንግድ"
     }
   },
+  "appointments": {
+    "close": "ዝጋ",
+    "name": "ስም",
+    "phone": "ስልክ",
+    "email": "ኢሜይል"
+  },
+  "gifts": {
+    "title": "የስጦታ ካርዶች",
+    "ownerEmpty": "የስጦታ ካርዶች እና ጥቅሎች እዚህ እንዲታዩ \"ንግዱን ያርትዑ\" በሚለው ገጽ ላይ ያክሏቸው።",
+    "valueLine": "{{value}} {{currency}} የሚያወጣ",
+    "visitsLine": "{{count}} ጉብኝቶች",
+    "validFor": "ለ{{days}} ቀናት የሚያገለግል",
+    "buy": "ይግዙ",
+    "ordered": "ታዝዟል",
+    "next": "በትዕዛዝ ገጽዎ ላይ ባለው መረጃ ለንግዱ ይክፈሉ። ንግዱ ክፍያዎን ሲያረጋግጥ ኮዱን በኢሜይል እንልክልዎታለን።",
+    "openOrder": "ትዕዛዜን ክፈት",
+    "how": "መለያ አያስፈልግም። ለንግዱ በቀጥታ ይከፍላሉ፤ ንግዱ ክፍያውን ሲያረጋግጥ ኮዱ በኢሜይል ይላክልዎታል።",
+    "for": "ለማን (አማራጭ)",
+    "order": "ይዘዙ እና ለንግዱ ይክፈሉ",
+    "error": "ትዕዛዙን ማስገባት አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "howSignedIn": "ለንግዱ በቀጥታ ይከፍላሉ፤ ንግዱ ክፍያውን ሲያረጋግጥ ኮዱ በኢሜይል ይላክልዎታል። ትዕዛዙ በ\"ትዕዛዞች\" ገጽዎ ላይም ይታያል።",
+    "amountLeft": "{{amount}} ይቀራል",
+    "visitsLeft_one": "{{count}} ጉብኝት ይቀራል",
+    "visitsLeft_other": "{{count}} ጉብኝቶች ይቀራሉ",
+    "expired": "ጊዜው አልፏል",
+    "validUntil": "እስከ {{date}} ያገለግላል",
+    "onlyAmountLeft": "በዚህ ካርድ ላይ የቀረው {{amount}} ብቻ ነው",
+    "onlyVisitsLeft_one": "በዚህ ጥቅል ውስጥ የቀረው {{count}} ጉብኝት ብቻ ነው",
+    "onlyVisitsLeft_other": "በዚህ ጥቅል ውስጥ የቀሩት {{count}} ጉብኝቶች ብቻ ናቸው",
+    "listLimit": "አንድ ንግድ እስከ {{max}} የስጦታ ካርዶች እና ጥቅሎች ብቻ መዘርዘር ይችላል",
+    "manage": {
+      "title": "የስጦታ ካርዶች እና ጥቅሎች",
+      "intro": "የስጦታ ካርዶችን (የሚገዙበት የገንዘብ መጠን) ወይም ጥቅሎችን (የተወሰነ የጉብኝት ብዛት) ይሽጡ። ገዢዎች በቀጥታ ለእርስዎ ይከፍላሉ፤ ክፍያውን በ\"ትዕዛዞች\" ውስጥ ሲያረጋግጡ ኮዱ በኢሜይል ይላክላቸዋል። በድረ-ገጽዎ ላይ እንዲታዩ \"የስጦታ ካርዶች እና ጥቅሎች\" የሚለውን ክፍል ያክሉ።",
+      "toSpend": "{{value}} የሚያወጣ",
+      "visits_one": "{{count}} ጉብኝት",
+      "visits_other": "{{count}} ጉብኝቶች",
+      "visitsOf_one": "{{count}} ጉብኝት ለ{{service}}",
+      "visitsOf_other": "{{count}} ጉብኝቶች ለ{{service}}",
+      "remove": "{{name}} - አስወግድ",
+      "notOnSale": "ለሽያጭ ያልቀረቡ፦",
+      "offerAgain": "እንደገና ለሽያጭ ያቅርቡ",
+      "kind": "ዓይነት",
+      "kindCard": "የስጦታ ካርድ",
+      "kindPackage": "የጉብኝት ጥቅል",
+      "name": "ስም",
+      "namePlaceholderCard": "የ1,000 ብር የስጦታ ካርድ",
+      "namePlaceholderPackage": "5 ማሳጅ",
+      "price": "ዋጋ (ETB)",
+      "visitCount": "የጉብኝት ብዛት",
+      "service": "ለየትኛው አገልግሎት (አማራጭ)",
+      "anyService": "ለማንኛውም አገልግሎት",
+      "add": "ያክሉ",
+      "ready": "{{name}} ለሽያጭ ዝግጁ ነው",
+      "useTitle": "ኮድ ይጠቀሙ",
+      "code": "ኮድ",
+      "check": "ያረጋግጡ",
+      "amountToUse": "ከካርዱ የሚቀነሰው መጠን (ETB)",
+      "visitsToUse": "ጥቅም ላይ የሚውሉ ጉብኝቶች",
+      "use": "ይጠቀሙ",
+      "used": "ኮዱ ጥቅም ላይ ውሏል። {{left}}።",
+      "sold": "የተሸጡ ኮዶች",
+      "forName": "ለ{{name}}",
+      "until": "እስከ {{date}}",
+      "saveFailed": "ማስቀመጥ አልተቻለም።",
+      "removeFailed": "ማስወገድ አልተቻለም።",
+      "offerAgainFailed": "እንደገና ለሽያጭ ማቅረብ አልተቻለም።",
+      "checkFailed": "ኮዱን ማረጋገጥ አልተቻለም።",
+      "useFailed": "ኮዱን መጠቀም አልተቻለም።"
+    },
+    "orderLine": {
+      "title": "የስጦታ ካርድዎ",
+      "for": "ለ{{name}}።",
+      "code": "በ<b>{{code}}</b> የሚያልቅ ኮድ (በኢሜይል ተልኮልዎታል)",
+      "pending": "ንግዱ ክፍያዎን ሲያረጋግጥ ኮዱ በኢሜይል ይላክልዎታል።",
+      "emailed": "ኮዱ በኢሜይል ተልኳል",
+      "emailedLater": "ክፍያው ሲረጋገጥ ኮዱ በኢሜይል ይላካል",
+      "resend": "ኮዱን እንደገና ይላኩ",
+      "resent": "በ{{code}} የሚያልቅ አዲስ ኮድ በኢሜይል ተልኳል",
+      "resendFailed": "ኮዱን እንደገና መላክ አልተቻለም"
+    },
+    "server": {
+      "tooManyTries": "ብዙ ጊዜ ሞክረዋል። አንድ ደቂቃ ጠብቀው እንደገና ይሞክሩ።",
+      "off": "የስጦታ ካርዶች በአሁኑ ጊዜ አይገኙም",
+      "name": "እስከ 120 ፊደላት ያለው ስም ይስጡ",
+      "price": "ዋጋው ከ0 በላይ መሆን አለበት",
+      "visits": "አንድ ጥቅል ከ1 እስከ 100 ጉብኝቶች ሊኖረው ይችላል",
+      "service": "ከአገልግሎቶችዎ አንዱን ይምረጡ",
+      "notFound": "በዚህ ንግድ ውስጥ ይህ ኮድ ያለው የስጦታ ካርድ ወይም ጥቅል የለም",
+      "expired": "የዚህ ኮድ ጊዜ አልፏል",
+      "amount": "ከካርዱ የሚቀነሰውን መጠን ያስገቡ",
+      "useVisits": "ስንት ጉብኝት ጥቅም ላይ እንደሚውል ያስገቡ",
+      "ownBusiness": "ከራስዎ ንግድ መግዛት አይችሉም",
+      "order": "ትዕዛዙን ማስገባት አልተቻለም",
+      "check": "ኮዱን ማረጋገጥ አልተቻለም"
+    }
+  },
   "languagePicker": {
     "title": "ቋንቋ",
     "quick": "በፍጥነት ይቀይሩ",
@@ -1699,6 +1795,11 @@
     "loadMoreComments": "ተጨማሪ አስተያየቶችን አሳይ",
     "showMoreReplies": "ተጨማሪ ምላሾችን አሳይ",
     "loadMoreFailed": "ተጨማሪ መጫን አልተቻለም። እንደገና ይሞክሩ።"
+  },
+  "spotlight": {
+    "labels": {
+      "gift_cards": "የስጦታ ካርዶች"
+    }
   },
   "businessFeed": {
     "message": "መልዕክት"
@@ -2657,6 +2758,14 @@
         "title": "ሲጨርሱ",
         "description": "ለማስቀመጥ ወይም ለመላክ እዚህ ይንኩ።"
       },
+      "bizEditGifts": {
+        "title": "የስጦታ ካርዶች እና ጥቅሎች",
+        "description": "የሚገዙበት የገንዘብ መጠን ወይም የተወሰነ የጉብኝት ብዛት ይሽጡ።"
+      },
+      "bizEditUseCode": {
+        "title": "ደንበኛ ኮድ ይዞ ሲመጣ",
+        "description": "ለመጠቀም በስጦታ ካርዳቸው ላይ ያለውን ኮድ እዚህ ይጻፉ።"
+      },
       "bizEditDelete": {
         "title": "ይህን ንግድ ይሰርዙ",
         "description": "ንግዱን መሰረዝ ከፈለጉ ብቻ። መጀመሪያ እዚህ ያለውን ጽሑፍ ያንብቡ።"
@@ -2667,11 +2776,42 @@
       }
     }
   },
+  "builder": {
+    "sections": {
+      "gift_cards": {
+        "label": "የስጦታ ካርዶች እና ጥቅሎች",
+        "purpose": "የስጦታ ካርዶችን እና የጉብኝት ጥቅሎችን ይሽጡ። ገዢዎች በቀጥታ ለእርስዎ ይከፍላሉ፤ ደንበኛው ሲመጣ ኮዱን ይቀበላሉ።",
+        "tierLabel": "የፕሪሚየም ባህሪ",
+        "tierFeatures": {
+          "0": "የስጦታ ካርዶች",
+          "1": "የጉብኝት ጥቅሎች",
+          "2": "በንግድዎ ውስጥ ጥቅም ላይ የሚውሉ ኮዶች"
+        },
+        "fields": {
+          "giftTitle": {
+            "label": "የክፍሉ ርዕስ",
+            "placeholder": "የስጦታ ካርዶች"
+          },
+          "giftDesc": {
+            "label": "ጥቂት ቃላት",
+            "placeholder": "የሚደሰቱበት ስጦታ። ለአንድ ዓመት ያገለግላል።"
+          }
+        }
+      }
+    }
+  },
   "site": {
     "hours": {
       "openNow": "አሁን ክፍት ነው",
       "closedNow": "አሁን ዝግ ነው",
       "closed": "ዝግ"
+    },
+    "missing": {
+      "name": "ስምዎን",
+      "phone": "ስልክ ቁጥርዎን",
+      "email": "የኢሜይል አድራሻዎን",
+      "prefix": "ለመላክ {{items}} ያክሉ።",
+      "separator": "፣ "
     }
   },
   "quickActions": {

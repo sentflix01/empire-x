@@ -1,5 +1,16 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Gift cards and packages in Amharic
+
+- 106 lines approved (owner, 1 Jan 2027): the gift card part of Edit in My business (selling, using a code, sold codes), the
+  website section and buying sheet, the gift lines in Orders and on the order page, the Studio section and the tour steps.
+- The owner's screen and the order lines were written in the code; they are now in `gifts` (`manage`, `orderLine`), English
+  unchanged except "1 visit" (was "1 visits").
+- The API's refusals (code not found, expired, "only 600 ETB is left") are shown in the person's language by
+  `lib/giftText.ts`; a test checks that the API still sends those exact words. Any other message stays as sent.
+- Still English: the emails and notifications the server sends, the one with the gift code included.
+- A native speaker should read them.
+
 ## 2027-01-01 — Deleting a business in Amharic
 
 - 78 lines approved (owner, 1 Jan 2027): the "Delete this business" part of Edit in My business (delete, request to close,

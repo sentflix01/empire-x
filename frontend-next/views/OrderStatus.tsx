@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { CheckCircle2, Clock, Loader2, MapPin, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Trans, useTranslation } from 'react-i18next';
+import { giftDay, giftLeft } from '@/lib/giftText';
 import client, { apiFetch } from '@/lib/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -76,7 +77,7 @@ const STATUS_TEXT: Record<string, { label: string; tone: 'wait' | 'ok' | 'bad' }
 };
 
 export default function OrderStatus() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const params = useParams();
   const token = String(Array.isArray(params?.token) ? params.token[0] : params?.token ?? '');
   const [view, setView] = useState<OrderView | null>(null);
@@ -226,7 +227,7 @@ export default function OrderStatus() {
 
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-md space-y-4 p-4 outline-none">
-      <h1 className="text-xl font-bold">{isStay || isAppointment || isTour ? 'Your booking' : isGift ? 'Your gift card' : isCatering ? 'Your catering request' : isEvent ? 'Your date request' : isQuote ? 'Your quote request' : isApplication ? 'Your job application' : isEnrolment ? 'Your enrolment' : isAdmission ? 'Your application' : isRequest ? 'Your request' : 'Your order'}</h1>
+      <h1 className="text-xl font-bold">{isStay || isAppointment || isTour ? 'Your booking' : isGift ? t('gifts.orderLine.title') : isCatering ? 'Your catering request' : isEvent ? 'Your date request' : isQuote ? 'Your quote request' : isApplication ? 'Your job application' : isEnrolment ? 'Your enrolment' : isAdmission ? 'Your application' : isRequest ? 'Your request' : 'Your order'}</h1>
       <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-1">
         <p className="font-medium">{order.check_in || isAppointment || isTour || isEvent || isQuote || isApplication || isEnrolment || isAdmission || (order.item_count ?? 1) > 1 ? order.product_title : orderAmount(order) ? `${orderAmount(order)} · ${order.product_title}` : `${order.quantity}× ${order.product_title}`}</p>
         {isAppointment && order.starts_at && (
@@ -273,10 +274,10 @@ export default function OrderStatus() {
         )}
         {isGift && (
           <p className="text-sm" data-testid="order-gift">
-            {order.gift_recipient_name ? `For ${order.gift_recipient_name}. ` : ''}
+            {order.gift_recipient_name ? `${t('gifts.orderLine.for', { name: order.gift_recipient_name })} ` : ''}
             {view.gift
-              ? <>Code ending <strong>{view.gift.code_last4}</strong> (emailed to you) · {view.gift.kind === 'gift_card' ? `${Number(view.gift.balance ?? 0).toLocaleString()} ${view.gift.currency} left` : `${view.gift.visits_left ?? 0} visit${view.gift.visits_left === 1 ? '' : 's'} left`} · {view.gift.expired ? 'expired' : `valid until ${dayText(view.gift.expires_at)}`}</>
-              : 'The code is emailed to you when the business confirms your payment.'}
+              ? <><Trans i18nKey="gifts.orderLine.code" values={{ code: view.gift.code_last4 }} components={{ b: <strong /> }} /> · {giftLeft(t, view.gift)} · {view.gift.expired ? t('gifts.expired') : t('gifts.validUntil', { date: giftDay(view.gift.expires_at, i18n.language) })}</>
+              : t('gifts.orderLine.pending')}
           </p>
         )}
         {isMembership && <p className="text-sm" data-testid="order-membership">{view.membership ? t('orderStatus.membershipPeriod', { from: dayText(view.membership.starts_at), to: dayText(view.membership.ends_at) })
