@@ -6,6 +6,7 @@
  */
 import React, { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useTranslation } from 'react-i18next';
 import { Smile } from 'lucide-react';
 
 const EmojiPicker = dynamic(() => import('@/components/ui/EmojiPicker'), { ssr: false });
@@ -25,6 +26,7 @@ export default function EmojiInsertButton({ value, onChange, inputRef, placement
   placement?: 'above' | 'below';
   className?: string;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement | null>(null);
 
@@ -38,13 +40,13 @@ export default function EmojiInsertButton({ value, onChange, inputRef, placement
 
   return (
     <div ref={wrap} className={`relative shrink-0 ${className}`}>
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-label="Insert emoji" aria-expanded={open} title="Emoji"
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-label={t('reactions.insertEmoji')} aria-expanded={open} title={t('reactions.emoji')}
         className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground">
         <Smile className="h-5 w-5" aria-hidden="true" />
       </button>
       {open && (
         <div className={`absolute right-0 z-50 ${placement === 'above' ? 'bottom-full mb-2' : 'top-full mt-2'}`}>
-          <EmojiPicker label="Insert emoji" onPick={insert} onClose={() => setOpen(false)} />
+          <EmojiPicker label={t('reactions.insertEmoji')} onPick={insert} onClose={() => setOpen(false)} />
         </div>
       )}
     </div>

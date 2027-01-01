@@ -5,6 +5,7 @@
  */
 import { parseISO, isToday, isYesterday, isAfter, subDays, format } from 'date-fns';
 import { fmtTime } from '@/lib/date';
+import { tx, txDate } from '@/lib/tx';
 
 export interface ChatSummary {
   id: string;
@@ -34,15 +35,15 @@ export const isGroupLike = (c: Pick<ChatSummary, 'type'>) => c.type === 'group' 
 export const isCustomerSide = (c: ChatSummary) => Boolean(c.business_id) && !c.is_business_side;
 
 export function chatTitle(c: ChatSummary | null | undefined, me?: string | null): string {
-  if (!c) return 'Chat';
-  if (isGroupLike(c)) return c.name || (c.type === 'channel' ? 'Channel' : 'Group');
+  if (!c) return tx('messages.chat', 'Chat');
+  if (isGroupLike(c)) return c.name || (c.type === 'channel' ? tx('messages.group.channel', 'Channel') : tx('messages.group.group', 'Group'));
   if (isCustomerSide(c) && c.business_name) return c.business_name;
   if (c.other_name) return c.other_name;
   const ids = list(c.participant_ids);
   const names = list(c.participant_names);
   const mine = ids.findIndex((id) => id === String(me));
-  if (mine === -1) return names.find(Boolean) || 'Chat';
-  return names.find((_, i) => i !== mine) || names[0] || 'Chat';
+  if (mine === -1) return names.find(Boolean) || tx('messages.chat', 'Chat');
+  return names.find((_, i) => i !== mine) || names[0] || tx('messages.chat', 'Chat');
 }
 
 export function chatAvatar(c: ChatSummary | null | undefined): string | null {
@@ -66,9 +67,28 @@ export function inboxTime(ts?: string | null): string {
   const d = parseISO(ts);
   if (Number.isNaN(d.getTime())) return '';
   if (isToday(d)) return fmtTime(d);
-  if (isYesterday(d)) return 'Yesterday';
-  if (isAfter(d, subDays(new Date(), 7))) return format(d, 'EEE');
+  if (isYesterday(d)) return tx('messages.yesterday', 'Yesterday');
+  if (isAfter(d, subDays(new Date(), 7))) return txDate(d, format(d, 'EEE'), { weekday: 'short' });
   return format(d, 'dd/MM/yy');
+}
+
+// The API writes a chat's last line (backend/lib/messaging.ts, messagePreview); these are its own words, not the person's.
+const SERVER_PREVIEW: Record<string, [string, string]> = {
+  '📷 Photo': ['messages.photo', 'Photo'],
+  '📎 File': ['messages.file', 'File'],
+  '🛍️ Product': ['messages.ctx.product', 'Product'],
+  '📦 Order update': ['messages.orderUpdate', 'Order update'],
+  '📌 Shared item': ['messages.sharedItem', 'Shared item'],
+};
+
+/** The inbox's last line, with the API's own words in the person's language. What people wrote is never changed. */
+export function inboxPreview(text?: string | null): string {
+  if (!text) return '';
+  const known = SERVER_PREVIEW[text];
+  if (known) return `${text.slice(0, text.indexOf(' '))} ${tx(...known)}`;
+  const card = /^(\S+) (Order|Quote request): ([\s\S]*)$/u.exec(text);
+  if (!card || !/^\p{Extended_Pictographic}/u.test(card[1])) return text;
+  return `${card[1]} ${card[2] === 'Order' ? tx('messages.ctx.order', 'Order') : tx('messages.ctx.quote', 'Quote request')}: ${card[3]}`;
 }
 
 /**

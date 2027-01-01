@@ -20,3 +20,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/messaging/PinnedBar.tsx`
+
+**Language and screen readers:** text comes from `messages.*`; the button's name contains its visible text (WCAG 2.5.3).

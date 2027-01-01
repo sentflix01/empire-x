@@ -31,3 +31,5 @@ Extracted facts (auto):
 **Integrations:** AuthContext, Socket.IO
 
 **Source:** `frontend-next/components/messaging/Inbox.tsx`
+
+**Language:** the last line goes through `inboxPreview` (`lib/chatDisplay.ts`), so the API's own words follow the app's language.
