@@ -4,7 +4,7 @@
  * Every value from a person is escaped here; the mailer cleans the subject. The customer's emails: lib/orderEmails.ts.
  */
 import { escapeHtml as e } from './emailText';
-import { EVENTS, amDate, amWhen, amharicTitle, both, link, title, type Order } from './orderEmails';
+import { EVENTS, eventEn, amDate, amWhen, amharicTitle, both, link, title, type Order } from './orderEmails';
 import { amharicBudget, amharicWord, orderDetails, type Filled } from './orderDetails';
 import { BOOKING_TIME_ZONE } from './roomAvailability';
 
@@ -111,7 +111,7 @@ export const newMenuOrderEmail = both<{ order: Order; buyer: string; summary: st
 export const newDateRequestEmail = both<{ kind: 'catering' | 'event'; what: string; day: string; guests: number; buyer: string; notes: string | null }>(
   (p) => ({
     subject: p.kind === 'catering' ? `Catering request: ${p.day}` : `Date request: ${p.what}, ${p.day}`,
-    html: `<p>${e(p.buyer)} ${p.kind === 'catering' ? 'asks for catering' : `asks about a <strong>${e(p.what.toLowerCase())}</strong>`} on <strong>${e(p.day)}</strong> for <strong>${p.guests}</strong> guest${s(p.guests)}${p.notes ? ':' : '.'}</p>${note(p.notes)}<p>Set the price in your Orders to reply.</p>`,
+    html: `<p>${e(p.buyer)} ${p.kind === 'catering' ? 'asks for catering' : `asks about <strong>${e(eventEn(p.what))}</strong>`} on <strong>${e(p.day)}</strong> for <strong>${p.guests}</strong> guest${s(p.guests)}${p.notes ? ':' : '.'}</p>${note(p.notes)}<p>Set the price in your Orders to reply.</p>`,
   }),
   (p) => {
     const what = EVENTS[p.what] ?? p.what;

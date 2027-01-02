@@ -21,6 +21,9 @@ export async function saveNotice(db: Queryable, userId: unknown, type: string, n
   return rows[0] as Record<string, unknown>;
 }
 
+/** A day in Addis Ababa ("3 March 2027"), whatever time zone the server runs in. */
+export const enDay = (at: Date | string): string =>
+  new Date(at).toLocaleDateString('en-GB', { timeZone: 'Africa/Addis_Ababa', day: 'numeric', month: 'long', year: 'numeric' });
 /** A day in Addis Ababa in Amharic words ("3 ማርች 2027"). */
 export const amDay = (at: Date | string): string =>
   amDate(new Date(at).toLocaleDateString('en-GB', { timeZone: 'Africa/Addis_Ababa', day: 'numeric', month: 'short', year: 'numeric' }));
@@ -76,7 +79,7 @@ export const deletionApprovedNotice = (name: string, closes: string, customers: 
 export const deletionRejectedNotice = (name: string, note: string) =>
   notice('Deletion request not approved', `${name} stays open. Nodbusiness: ${note}`, 'የመሰረዝ ጥያቄዎ አልጸደቀም', `«${name}» ክፍት ሆኖ ይቆያል። Nodbusiness፦ ${note}`);
 export const planPaidNotice = (plan: string, until: Date) =>
-  notice('Payment received', `Your ${plan} plan is active until ${until.toDateString()}. Your receipt is in Billing history.`, 'ክፍያው ደርሷል', `የ${plan} ዕቅድዎ እስከ ${amDay(until)} ያገለግላል። ደረሰኝዎ በክፍያ ታሪክ (Billing history) ውስጥ ይገኛል።`);
+  notice('Payment received', `Your ${plan} plan is active until ${enDay(until)}. Your receipt is in Billing history.`, 'ክፍያው ደርሷል', `የ${plan} ዕቅድዎ እስከ ${amDay(until)} ያገለግላል። ደረሰኝዎ በክፍያ ታሪክ (Billing history) ውስጥ ይገኛል።`);
 export const planPaymentFailedNotice = () =>
   notice('Payment failed', 'Your Nodbusiness subscription payment failed. Update your payment method to keep your features.', 'ክፍያው አልተሳካም', 'የNodbusiness ዕቅድ ክፍያዎ አልተሳካም። አገልግሎቶቹን ማግኘት ለመቀጠል የክፍያ መንገድዎን ያስተካክሉ።');
 
@@ -88,7 +91,7 @@ export function planEndedNotice(business: string | null, day: number, removal: D
   const name = business || 'your business';
   const am = business ? `«${business}»` : 'ንግድዎ';
   if (day === 0) return notice('Your plan has ended', `${name} stays visible for 24 hours. Renew to keep it online. ${FREE_HINT}`, 'ዕቅድዎ አብቅቷል', `${am} ለ24 ሰዓታት መታየቱን ይቀጥላል። ክፍት ሆኖ እንዲቆይ ዕቅዱን ያድሱ። ${FREE_HINT_AM}`);
-  if (day === 3 || day === 7) return notice('Your website is hidden', `Renew ${name} to make it visible again. It will be removed on ${removal.toDateString()} if it stays unpaid. ${FREE_HINT}`, 'ድረ-ገጽዎ ተደብቋል', `${am} እንደገና እንዲታይ ዕቅዱን ያድሱ። ካልተከፈለ ${amDay(removal)} ይወገዳል። ${FREE_HINT_AM}`);
+  if (day === 3 || day === 7) return notice('Your website is hidden', `Renew ${name} to make it visible again. It will be removed on ${enDay(removal)} if it stays unpaid. ${FREE_HINT}`, 'ድረ-ገጽዎ ተደብቋል', `${am} እንደገና እንዲታይ ዕቅዱን ያድሱ። ካልተከፈለ ${amDay(removal)} ይወገዳል። ${FREE_HINT_AM}`);
   if (day === 9) return notice('Last day to renew', `${name} and its website will be removed tomorrow unless you renew today.`, 'ለማደስ የመጨረሻው ቀን', `ዛሬ ካላደሱ ${am} እና ድረ-ገጹ ነገ ይወገዳሉ።`);
   return notice('Business profile removed', `${name} was removed because its plan stayed unpaid. Your Nodbusiness account is still available.`, 'የንግድ መገለጫው ተወግዷል', `የዕቅዱ ክፍያ ስላልተፈጸመ ${am} ተወግዷል። የNodbusiness መለያዎ አሁንም አለ።`);
 }
@@ -103,7 +106,7 @@ export const movedToFreeNotice = (business: string | null, offline: boolean) => 
 };
 export const planEndsSoonNotice = (business: string | null, trial: boolean, ends: Date | string, movesToFree: boolean) =>
   notice(trial ? 'Your free period ends soon' : 'Your plan ends soon',
-    `${business || 'your business'}: ${trial ? 'the free period' : 'the plan'} ends on ${new Date(ends).toDateString()}. ${movesToFree ? 'Your website then moves to Free and stays online.' : 'Renew to keep your website published.'}`,
+    `${business || 'your business'}: ${trial ? 'the free period' : 'the plan'} ends on ${enDay(ends)}. ${movesToFree ? 'Your website then moves to Free and stays online.' : 'Renew to keep your website published.'}`,
     trial ? 'ነጻ ጊዜዎ በቅርቡ ያበቃል' : 'ዕቅድዎ በቅርቡ ያበቃል',
     `${business ? `«${business}»` : 'ንግድዎ'}፦ ${trial ? 'ነጻ ጊዜው' : 'ዕቅዱ'} ${amDay(ends)} ያበቃል። ${movesToFree ? 'ከዚያ በኋላ ድረ-ገጽዎ ወደ ነጻው ዕቅድ ይዛወራል፤ ክፍት ሆኖም ይቆያል።' : 'ድረ-ገጽዎ እንደታተመ እንዲቆይ ዕቅዱን ያድሱ።'}`);
 
@@ -112,12 +115,12 @@ export const planEndsSoonNotice = (business: string | null, trial: boolean, ends
 export const loyaltyFullNotice = (reward: string, business: string | null) =>
   notice(`Your loyalty card is full: ${reward}`, `Ask ${business ?? 'the business'} for your reward.`, `የታማኝነት ካርድዎ ሞልቷል፦ ${reward}`, `ሽልማትዎን ከ${business ? `«${business}»` : 'ንግዱ'} ይጠይቁ።`);
 export const membershipEndedNotice = (business: string, plan: string, leftUntil: Date | null) => {
-  const day = leftUntil && new Date(leftUntil).toLocaleDateString('en-GB', { timeZone: 'Africa/Addis_Ababa', day: 'numeric', month: 'long', year: 'numeric' });
+  const day = leftUntil && enDay(leftUntil);
   return notice(day ? `${business} cancelled one period of your membership` : `${business} ended your membership`, `${plan}. ${day ? `You are still a member until ${day}. ` : ''}Ask the business about your payment.`,
     day ? `«${business}» ከአባልነትዎ አንዱን ጊዜ ሰርዟል` : `«${business}» አባልነትዎን አቋርጧል`, `${plan}። ${leftUntil ? `እስከ ${amDay(leftUntil)} አባል ሆነው ይቆያሉ። ` : ''}ስለ ክፍያዎ ንግዱን ይጠይቁ።`);
 };
 export const membershipEndsNotice = (business: string, plan: string, ends: Date) =>
-  notice(`Your membership ends on ${new Date(ends).toLocaleDateString('en-GB', { timeZone: 'Africa/Addis_Ababa', day: 'numeric', month: 'long', year: 'numeric' })}`,
+  notice(`Your membership ends on ${enDay(ends)}`,
     `${plan} at ${business}. It does not renew by itself. To go on, pay for the next period before that day.`, `አባልነትዎ ${amDay(ends)} ያበቃል`, `${plan}፣ በ«${business}»። በራሱ አይታደስም። ለመቀጠል ከዚያ ቀን በፊት ለቀጣዩ ጊዜ ይክፈሉ።`);
 export const availableNowNotice = (business: string, choice: string | null) =>
   notice(choice ? `${choice} is available now` : `Good news from ${business}`, choice ? `${business}: you asked us to tell you.` : 'You asked to be told. Open the website to see.',

@@ -140,8 +140,9 @@ function subscriptionUrl(businessId) {
   return `${getPrimaryFrontendUrl()}/business/subscription?businessId=${encodeURIComponent(businessId)}`;
 }
 
+/** The day in Addis Ababa, the same as in the notifications. */
 function formatDay(date) {
-  return new Date(date).toDateString();
+  return noticeTexts().enDay(date);
 }
 
 /** The notification texts (TypeScript, loaded lazily). */
@@ -304,7 +305,7 @@ async function permanentlyRemoveBusiness(row) {
 
 function buildLegacyGrantHtml(businessName, periodEnd, subscriptionUrl) {
   const title = escapeHtml(businessName || 'your business');
-  const until = escapeHtml(new Date(periodEnd).toDateString());
+  const until = escapeHtml(formatDay(periodEnd));
   return `<p>Hello,</p>
     <p>Every NodBusiness website now belongs to a Business profile. So that your website stays online, we created the Business profile <strong>${title}</strong> for it.</p>
     <p>It is free until <strong>${until}</strong>. Choose a plan before then to keep your website published.</p>
