@@ -1,6 +1,6 @@
 /**
  * The texts of notifications, in English and Amharic side by side, and how one is saved. Both are kept with the
- * notification (title_am, body_am; migrate152), so the app shows the language its screen is in. What a person typed (a
+ * notification (title_am, body_am; migrate153), so the app shows the language its screen is in. What a person typed (a
  * name, a comment, a reason) stays as typed. About orders: lib/orderNotices.ts.
  */
 import { amDate } from './orderEmails';

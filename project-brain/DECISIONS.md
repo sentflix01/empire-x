@@ -5919,7 +5919,7 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   phone messages, are Proposed (owner to confirm).
 - **Decision owner:** Project owner
 - **Problem:** the server saved each notification as finished English text, so the app could not translate it.
-- **Decision:** a notification is saved in both languages: `title`, `body` (English) and `title_am`, `body_am` (migrate152). The app
+- **Decision:** a notification is saved in both languages: `title`, `body` (English) and `title_am`, `body_am` (migrate153). The app
   shows the one its screen is in. The phone message that goes with one is in Amharic when `users.language` is `am`, because a phone
   message is written before anyone opens a screen. What people typed is not translated.
 - **Limits:** notifications saved before this have English only. An announcement the owner of a closing business wrote has only their text.

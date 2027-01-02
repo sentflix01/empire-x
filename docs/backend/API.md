@@ -1887,7 +1887,7 @@ Your notifications, newest first: `{ notifications: [...], next_cursor }`.
 - **`cursor=<created_at>`:** older than that; `next_cursor` is null when there's nothing more.
 - **Also:** `limit` (default 20, max 200), `is_read`, `sort=unread_first`.
 - **Language:** `title` and `body` are in English, `title_am` and `body_am` in Amharic. The app shows the one its screen is in. The
-  Amharic is null when there is only one text: saved before migrate152, or typed by a person. `new_notification` carries all four.
+  Amharic is null when there is only one text: saved before migrate153, or typed by a person. `new_notification` carries all four.
 
 Notifications are kept; nothing deletes them except you (`DELETE /api/notifications/:id`) or deleting your account.
 

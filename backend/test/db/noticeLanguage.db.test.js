@@ -20,7 +20,7 @@ beforeAll(async () => {
 afterAll(async () => { await deleteUser(user.id); });
 beforeEach(async () => { mockSend.mockClear(); await pool.query('DELETE FROM notifications WHERE user_id=$1', [user.id]); });
 
-it('lists both languages; one saved before migrate152 has English only', async () => {
+it('lists both languages; one saved before migrate153 has English only', async () => {
   await saveNotice(pool, user.id, 'like', likedNotice('Selam'), '/feed?post=1');
   await pool.query("INSERT INTO notifications (user_id, type, title) VALUES ($1, 'order', 'Old')", [user.id]);
   const { body } = await list();
