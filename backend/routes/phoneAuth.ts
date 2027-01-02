@@ -31,6 +31,7 @@ import { ATTEMPT_TTL_SECONDS, checkAttempt, isWhatsAppLoginConfigured, startAtte
 import { sendOtpEmail } from '../utils/mailer';
 import * as apiError from '../lib/apiError';
 import logger from '../lib/logger';
+import { saveNotice, emailAddedNotice } from '../lib/notices';
 
 const router = Router();
 
@@ -297,10 +298,7 @@ router.post('/add-email/verify', requireAuth, async (req: Request, res: Response
     const { rowCount } = await pool.query('UPDATE users SET email = $2, updated_at = NOW() WHERE id = $1 AND email IS NULL', [userId, email]);
     if (!rowCount) { res.status(409).json({ error: 'This account already has an email.', code: 'EMAIL_ALREADY_SET' }); return; }
     await invalidateUserCache(userId);
-    await pool.query(
-      `INSERT INTO notifications (user_id, type, title, body, link) VALUES ($1, 'system', 'Email added to your account', $2, '/account')`,
-      [userId, `${email} can now be used to sign in. If you did not add it, contact support now.`],
-    ).catch((err: Error) => logger.warn({ err: err.message }, 'Add email: notification not stored'));
+    await saveNotice(pool, userId, 'system', emailAddedNotice(email), '/account').catch((err: Error) => logger.warn({ err: err.message }, 'Add email: notification not stored'));
     res.json({ email });
   } catch (err) {
     if ((err as { code?: string }).code === '23505') { emailTaken(res); return; }

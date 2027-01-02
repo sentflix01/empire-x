@@ -7,6 +7,8 @@ import { sendPushToUser } from './push';
 import { personProfileJoin } from '../lib/personProfile';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
+import { saveNotice } from '../lib/notices';
+import { returnRequestedNotice, returnDecidedNotice } from '../lib/orderNotices';
 
 const router = Router();
 
@@ -100,13 +102,9 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
   }
 
   try {
-    const { rows: [notif] } = await pool.query(
-      `INSERT INTO notifications (user_id,type,title,body,link,is_read)
-       VALUES ($1,'order','↩️ Return request',$2,'/orders',false) RETURNING *`,
-      [sellerId, `Buyer requested a return for order: ${productTitle}`],
-    );
-    emitNotification(sellerId, notif as Record<string, unknown>);
-    sendPushToUser(sellerId, '↩️ Return request', `Buyer requested a return for: ${productTitle}`, '/orders').catch(() => undefined);
+    const n = returnRequestedNotice(productTitle);
+    emitNotification(sellerId, await saveNotice(pool, sellerId, 'order', n, '/orders'));
+    sendPushToUser(sellerId, n.title, n.body, '/orders', n.am).catch(() => undefined);
   } catch { /* Notification delivery is best effort after the request is committed. */ }
   res.status(201).json(returnRequest);
 });
@@ -173,16 +171,9 @@ async function resolveReturn(req: Request, res: Response, status: 'approved' | '
   }
 
   try {
-    const message = status === 'approved'
-      ? `Your return for ${productTitle} was approved. Agreed refund: ${refundAmount} ${currency}. The seller will arrange payment separately; no refund was processed by Nodbusiness.`
-      : `Your return for ${productTitle} was rejected.`;
-    const { rows: [notif] } = await pool.query(
-      `INSERT INTO notifications (user_id,type,title,body,link,is_read)
-       VALUES ($1,'order',$2,$3,'/orders',false) RETURNING *`,
-      [buyerId, status === 'approved' ? '✅ Return approved' : 'Return request rejected', message],
-    );
-    emitNotification(buyerId, notif as Record<string, unknown>);
-    if (status === 'approved') sendPushToUser(buyerId, '✅ Return approved', message, '/orders').catch(() => undefined);
+    const n = returnDecidedNotice(productTitle, status === 'approved' ? `${refundAmount} ${currency}` : null);
+    emitNotification(buyerId, await saveNotice(pool, buyerId, 'order', n, '/orders'));
+    if (status === 'approved') sendPushToUser(buyerId, n.title, n.body, '/orders', n.am).catch(() => undefined);
   } catch { /* Notification delivery is best effort after the decision is committed. */ }
   res.json({ success: true, status, refund_amount: status === 'approved' ? refundAmount : undefined, refund_processed: false });
 }

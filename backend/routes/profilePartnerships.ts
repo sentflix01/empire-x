@@ -7,6 +7,7 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { requireSignInForPersonal } from '../lib/siteVisibility';
 import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
+import { saveNotice, partnerInviteNotice } from '../lib/notices';
 
 const router = Router();
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
@@ -160,11 +161,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       `INSERT INTO profile_partnership_products (partnership_id,product_id) SELECT $1,unnest($2::uuid[])`,
       [partnership.id, productIds],
     );
-    await client.query(
-      `INSERT INTO notifications (user_id,type,title,body,link,is_read)
-       VALUES ($1,'partnership','A business invited you to partner',$2,$3,FALSE)`,
-      [profile_owner_id, `${String(businesses[0].business_name ?? 'A business')} offered you a commission storefront.`, `/profile/${profile_owner_id}`],
-    );
+    await saveNotice(client, profile_owner_id, 'partnership', partnerInviteNotice((businesses[0].business_name as string | null) ?? null), `/profile/${profile_owner_id}`);
     await client.query('COMMIT');
     res.status(201).json({ partnership });
   } catch (error) {

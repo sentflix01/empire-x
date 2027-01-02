@@ -69,6 +69,7 @@ import { isChapaConfigured, isChapaTestMode } from '../lib/chapaClient';
 import { PREPAY_MONTHS } from '../lib/subscriptionBilling';
 import { isEnabled } from '../lib/featureFlags';
 import { invoicePeriod, invoiceSubscriptionId, subscriptionPeriod } from '../lib/stripeSubscriptionPeriod';
+import { planPaymentFailedNotice } from '../lib/notices';
 
 const router = Router();
 
@@ -548,12 +549,8 @@ async function handleSubscriptionEvent(
 
       // Notify owner
       if (userId) {
-        sendPushToUser(
-          userId,
-          'Payment failed',
-          'Your Nodbusiness subscription payment failed. Update your payment method to keep your features.',
-          '/business/subscription',
-        ).catch(() => undefined);
+        const n = planPaymentFailedNotice();
+        sendPushToUser(userId, n.title, n.body, '/business/subscription', n.am).catch(() => undefined);
       }
 
       logger.warn({ businessId }, 'Subscription payment failed — status set to past_due');

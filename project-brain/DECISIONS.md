@@ -5781,7 +5781,8 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   not after it is deleted. Tapping it opens the map in the business's details.
 - **Changes the earlier choice** "no notification, too much for a one-time task" (31 Dec 2026) for the message inside the app
   only. Still no phone push, email or Telegram.
-- **Limits:** the text is in English, like the other notifications saved by the server. "I sell online only" is kept on the
+- **Limits:** the text is in English, like the other notifications saved by the server (since 2027-01-01 in Amharic too, see
+  "Notifications in English and Amharic"). "I sell online only" is kept on the
   owner's device, so someone who chose it still gets the message once; the text says it can be ignored.
 - **Options rejected:** repeating it (nagging); a switch per owner (one message does not need one).
 - **How to reverse:** set `FF_MAP_LOCATION_NOTICES=false`, or revert; `business_notices` can stay or be dropped. Messages
@@ -5903,13 +5904,33 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   signed-in person has chosen a language on that device, or when the screen is already in Amharic and the account has none. English by
   default on another computer does not replace Amharic. With a choice on two devices, the one used last counts. It is shown only to the
   person, is in their data download and is cleared when the account is deleted. NULL means English.
-- **Not included:** notifications in the app and push messages (still English), sign-in codes and other account emails.
+- **Not included:** notifications in the app and push messages (done the same day, see the next entry), sign-in codes and other
+  account emails.
 - **Options rejected:** the language of the buyer's order (the seller may not read it); both languages in every email (long); the
   language with the business (an owner with two businesses would set it twice); the browser's `Accept-Language` (many people use the
   app in Amharic on an English phone).
 - **How to reverse:** return `'en'` in `memberEmail` (`backend/lib/memberEmail.ts`); the column can stay or be dropped.
 - **Tests:** `backend/__tests__/sellerEmails.test.ts`, `backend/test/db/sellerEmailLanguage.db.test.js`,
   `frontend-next/test/languages/accountLanguage.test.tsx`.
+
+### 2027-01-01 — Notifications in English and Amharic
+
+- **Status:** Accepted (owner, 1 Jan 2027: "translate the in-app notifications to Amharic"). Saving both texts, and the language of
+  phone messages, are Proposed (owner to confirm).
+- **Decision owner:** Project owner
+- **Problem:** the server saved each notification as finished English text, so the app could not translate it.
+- **Decision:** a notification is saved in both languages: `title`, `body` (English) and `title_am`, `body_am` (migrate153). The app
+  shows the one its screen is in. The phone message that goes with one is in Amharic when `users.language` is `am`, because a phone
+  message is written before anyone opens a screen. What people typed is not translated.
+- **Limits:** notifications saved before this have English only. An announcement the owner of a closing business wrote has only their text.
+- **Not included:** Telegram messages, sign-in codes and other account emails.
+- **Options rejected:** only the recipient's language (the list would not switch with the app, and would be mixed after a change);
+  a key with its values, put into words by the app (every place that saves one and every older app would change together); translating
+  the English by pattern when it is read (breaks when a text changes).
+- **How to reverse:** show `title` and `body` in `notificationText` (`frontend-next/lib/notifications.ts`) and ignore `am` in
+  `sendPushToUser` (`backend/routes/push.ts`). The columns can stay or be dropped.
+- **Tests:** `backend/__tests__/notices.test.ts`, `backend/test/db/noticeLanguage.db.test.js`,
+  `frontend-next/test/languages/notificationText.test.ts`.
 
 ### 2027-01-01 — Phone sign-up with Telegram and WhatsApp
 
