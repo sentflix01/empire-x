@@ -929,7 +929,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                     href={
                       (b.business_slug ?? (b as { slug?: string }).slug)
                         ? `/showroom/${b.business_slug ?? (b as { slug?: string }).slug}`
-                        : `/profile/${post.author_id}?view=business`
+                        : `/profile/${post.author_id}?view=business&business=${encodeURIComponent(String(b.id))}`
                     }
                     className="min-h-6 min-w-6 text-[10px] text-muted-foreground font-medium hover:text-primary hover:underline flex items-center gap-0.5"
                   >

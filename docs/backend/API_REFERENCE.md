@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **622** across **74** mounted modules · Generated: 2027-01-01
+> Endpoints: **626** across **75** mounted modules · Generated: 2027-01-02
 
 | Legend | Meaning |
 |---|---|
@@ -37,6 +37,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`cart`](#cart--cart) (5)
 - [`commission`](#commission--platform-commission-tracking) (2)
 - [`coupons`](#coupons--coupons) (6)
+- [`credentials`](#credentials--certificates-and-awards-on-a-persons-profile) (4)
 - [`delivery`](#delivery--delivery) (2)
 - [`devops`](#devops--devops) (19)
 - [`directOrders`](#directorders--buy-by-paying-the-seller-directly-guest-or-signed-in) (41)
@@ -338,6 +339,15 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `PATCH` | `/api/coupons/:id/toggle` | 🔒 auth | routes/coupons.ts:85 |
 | `DELETE` | `/api/coupons/:id` | 🔒 auth | routes/coupons.ts:96 |
 
+## credentials — certificates and awards on a person's profile
+
+| Method | Path | Auth | Source |
+|---|---|---|---|
+| `GET` | `/api/credentials/` | 🔒 auth | routes/credentials.ts:29 |
+| `POST` | `/api/credentials/` | 🔒 auth | routes/credentials.ts:44 |
+| `PUT` | `/api/credentials/:id` | 🔒 auth | routes/credentials.ts:54 |
+| `DELETE` | `/api/credentials/:id` | 🔒 auth | routes/credentials.ts:64 |
+
 ## delivery — delivery
 
 | Method | Path | Auth | Source |
@@ -562,8 +572,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/readyz` | 🌐 public | index.ts:133 |
 | `GET` | `/api/health` | ⚪ optional | index.ts:351 |
 | `GET` | `/health` | ⚪ optional | index.ts:351 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:436 |
-| `GET` | `/metrics` | 👑 admin | index.ts:436 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:437 |
+| `GET` | `/metrics` | 👑 admin | index.ts:437 |
 
 ## internalJobs — run scheduled jobs on request.
 

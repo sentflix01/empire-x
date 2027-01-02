@@ -1002,6 +1002,14 @@
   },
   "profile": {
     "businessesHeading": "Businesses",
+    "seeFullPage": "See full page",
+    "aboutMe": "About me",
+    "aboutOwner": "About the owner",
+    "onlyYouSee": "Only you can see this business right now.",
+    "onlyMembersSee": "Only signed-in people can see this business.",
+    "identityChecked": "Nodbusiness checked this person's identity. It did not check their businesses.",
+    "aboutEmptyOwner": "Nothing here yet. On Personal, tap Edit to add your skills, experience and education.",
+    "aboutEmpty": "Nothing here yet.",
     "linkedBusinessUnavailable": "The business in this link is not available right now.",
     "notFound": "Profile not found",
     "notFoundSubtitle": "This user hasn't set up their profile yet.",
@@ -4614,7 +4622,7 @@
       },
       "profileBusinessTab": {
         "title": "Business profile",
-        "description": "This is your business as customers see it. To change its details, tap Edit. To run it, open My business."
+        "description": "Posts shows each business as people see it in the Business feed. Tap one to open its full page. About tells about you and about each business."
       },
       "profileEditBtn": {
         "title": "Edit your profile",
@@ -9137,6 +9145,76 @@
     "delete": "Delete Account",
     "deleteHint": "Remove your personal data and your shop. Orders and payment records are kept for accounting.",
     "updated": "Last updated {{date}}"
+  },
+  "credentials": {
+    "certificates": "Certificates",
+    "awards": "Awards",
+    "notChecked": "Added by this person. Nodbusiness has not checked it.",
+    "empty": {
+      "certificate": "Training, exams or professional papers you have. People with an account can see them.",
+      "award": "Prizes you or your work received. People with an account can see them."
+    },
+    "add": {
+      "certificate": "Add certificate",
+      "award": "Add award"
+    },
+    "edit": {
+      "certificate": "Edit certificate",
+      "award": "Edit award"
+    },
+    "formHint": "Add only what is true and yours. Do not enter ID card or passport numbers.",
+    "name": "Name",
+    "namePlaceholder": "e.g. Hairdressing Level 2",
+    "issuer": "Who gave it",
+    "issuerPlaceholder": "e.g. a college or ministry",
+    "year": "Year (optional)",
+    "validUntil": "Valid until (optional)",
+    "number": "Certificate number (optional)",
+    "numberHint": "People can use it to ask the issuer. Everyone with an account can see it.",
+    "link": "Link (optional)",
+    "linkHint": "A page where people can check it.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Saved",
+    "saveFailed": "Could not save. Please try again.",
+    "loadFailed": "Could not load certificates and awards.",
+    "numberShown": "Number: {{number}}",
+    "validUntilShown": "Valid until {{date}}",
+    "expiredOn": "Expired on {{date}}",
+    "openLink": "{{site}}: check {{name}}",
+    "editItem": "Edit {{name}}",
+    "remove": "Remove",
+    "removeTitle": "Remove this from your profile?",
+    "removeFailed": "Could not remove it. Please try again.",
+    "error": {
+      "name": "Enter the name.",
+      "issuer": "Enter who gave it.",
+      "issued_year": "Enter a year that is not in the future, for example 2024.",
+      "valid_until": "Enter a date.",
+      "link": "Enter a web address, for example https://example.com."
+    }
+  },
+  "readiness": {
+    "title": "Ready for customers",
+    "private": "Only you can see this list.",
+    "count": "{{done}} of {{total}} done",
+    "done": "done",
+    "disclaimer": "This is a reminder, not legal advice. Some work needs its own permit: ask your trade office.",
+    "item": {
+      "identity": "Identity check",
+      "sellerKind": "Seller type: registered or individual",
+      "legalName": "Legal name",
+      "license": "Trade license",
+      "licenseDate": "Trade license: add its last day",
+      "licenseExpired": "Trade license: the last day you gave has passed",
+      "licenseSoon": "Trade license: ends within 30 days",
+      "tin": "Tax number (TIN)",
+      "phone": "Phone or WhatsApp",
+      "map": "Place on the map",
+      "hours": "Opening hours",
+      "returnPolicy": "Return policy",
+      "website": "Website customers can see"
+    }
   },
   "businessDetails": {
     "title": "Business information",

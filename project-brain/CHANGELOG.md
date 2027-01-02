@@ -11,6 +11,20 @@
 - Older notifications stay in English. What a person typed stays as typed. Telegram messages are still English. A native speaker should
   read the Amharic.
 
+## 2027-01-01 — Certificates, awards and a readiness checklist
+
+- People add certificates and awards under About on their profile (new table `owner_credentials`, `migrate152`). Owners also see what each business
+  still misses. See DECISIONS 2027-01-01 "Certificates, awards and a readiness checklist".
+- Education and experience on About show the school and company again.
+- The new lines are in the translation workbooks and show in English until their Amharic is approved.
+
+## 2027-01-01 — Posts and About on the business profile
+
+- The Business view of a profile has the same two buttons as Personal. Posts lists each business as its Business feed card; About has the person
+  and each business apart. See DECISIONS 2027-01-01 "Posts and About on the Business view of a profile".
+- A business found in Search opens its own full page, and "See full page" under About opens that page.
+- The new lines are in the translation workbooks and show in English until their Amharic is approved.
+
 ## 2027-01-01 — Create account, sign in and Marketplace no longer log an error in Amharic
 
 - On most visits after the first, `/register`, `/login`, `/forgot-password`, `/choose-mode`, `/marketplace` and
@@ -903,6 +917,7 @@
 - Sample photos batch 140: eleven photos with a readable person's, company's or maker's name, number plate or faces, or a dark or fading subject, replaced (Hair Extensions, Fish Market, Fire Safety, Bike Tour, Car Rental twice, Event Management, Car Wash, Car Care Products twice, Flower Export). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 141: fourteen photos with a readable company or brand name, number plate, passport number or face, or a dark or dated subject, replaced (Fuel Transport twice, Hostel, Hotel Restaurant, Image Consultant, Immigration, Home Healthcare, Import/Export twice, Ice Cream Shop twice, Gym & Fitness, Gift Shop, Hair Salon). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 142a (privacy): eight places changed because the old stock photo showed readable personal or company details, or small print on a medical scan (Diagnostic Lab, Maternity Clinic three times, Fertility Clinic, Cosmetic Dentistry, Business Registration, Notary Public). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 142: nine photos with a readable brand, price, notice, house number, label or handwriting, or a dark or unrelated subject, replaced (Juice Bar, Gift Shop, Veterinary Clinic, Hotel Restaurant, Lounge & Café, Mailing Service, Event Equipment, Law Firm, Patent Agent). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

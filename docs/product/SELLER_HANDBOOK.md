@@ -4,7 +4,7 @@
 > This handbook is the basis for seller onboarding emails, help articles, and workshop content.
 > Ethiopian context is included as a reference for the launch market — the guide applies globally.
 > Last reviewed: 2026-12-23. The project does not own nodbusiness.app yet; use the deployed frontend URL (https://nodbusiness.vercel.app).
-> Last updated: 2027-01-01 (one notification about the map location added 2027-01-01; business type reminder added 2026-12-31; map location reminder added 2026-12-31; Profile and My business split 2026-12-29; My business number added 2026-12-28; My business added 2026-12-23; Payment alerts and Showroom Analytics updated 2026-12-22; Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
+> Last updated: 2027-01-01 (certificates, awards and the Ready for customers list added 2027-01-01; Posts and About on the business profile added 2027-01-01; one notification about the map location added 2027-01-01; business type reminder added 2026-12-31; map location reminder added 2026-12-31; Profile and My business split 2026-12-29; My business number added 2026-12-28; My business added 2026-12-23; Payment alerts and Showroom Analytics updated 2026-12-22; Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
 
 ---
 
@@ -114,6 +114,19 @@ one notification in the app about it, a day or more after the business was made.
 **Profile or My business?** Your **Profile** is what other people see: you on Personal, your shop on Business. Change
 your own details with **Edit** on Personal, and your shop's name, logo, contact, hours, license and return policy with **Edit** on Business. Everything
 about running the business is in **My business**. People without an account can open the shop page of a public business, never your personal profile.
+
+On Business there are two buttons. **Posts** shows each of your shops as its card in the Business feed, the way other people see it. Tap the card to
+open your website, or the shop's full page if it has no website. If other people cannot see a shop right now, a note above its card says so (only you see the note).
+**About** has two parts: **About me** (your skills, experience and education, which you change with **Edit** on Personal) and **My Businesses**, where
+each shop opens its own contact, hours, legal details, return policy and reviews. People without an account see only the shops, not the part about you.
+
+**Certificates and awards.** Under **About**, then **About me** (or **About** on Personal), tap **Add** next to Certificates or Awards. Write the name and who
+gave it; the year, last day, number and link are optional. People with an account can see them, with a line that Nodbusiness has not checked
+them. After its last day a certificate shows as expired. Add only what is true, and never an ID card or passport number.
+
+**Ready for customers.** At the top of **About me** you see a list of what each shop still misses, for example its opening hours or a trade license
+that ends within 30 days. Tap a line to fill it in. Only you see this list. It is a reminder, not legal advice: some work needs its own
+permit, so ask your trade office.
 
 To change a product, open **My business**, then **Products**, and tap it.
 

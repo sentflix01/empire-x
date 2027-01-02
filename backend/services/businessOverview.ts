@@ -36,8 +36,20 @@ export interface BusinessOverviewItem {
   live: boolean;
   /** The owner has put the business on the map. Without it no map shows it (lib/nearbyOffers.ts). */
   on_map: boolean;
+  /** What the owner has filled in, for their readiness checklist (DECISIONS 2027-01-01). Never the values themselves. */
+  readiness: Readiness;
   todo: TodoCounts;
   out_of_stock: number;
+}
+export interface Readiness {
+  seller_kind: 'registered' | 'individual' | null;
+  legal_name: boolean;
+  tin: boolean;
+  /** ends_soon: within 30 days. no_date: a number without its last day. */
+  license: 'missing' | 'no_date' | 'valid' | 'ends_soon' | 'expired';
+  phone: boolean;
+  hours: boolean;
+  return_policy: boolean;
 }
 export interface BusinessOverview {
   generated_at: string;
@@ -52,8 +64,20 @@ interface Row {
   id: string; business_name: string; business_logo_url: string | null; business_theme_color: string | null;
   business_category: string | null; business_main_category: string | null; business_type: string | null; visibility: string | null;
   site_id: string | null; site_slug: string | null; site_status: string | null; site_sections: string | null; site_removed_at: Date | null;
-  tier: string | null; current_period_end: Date | null; live: boolean; on_map: boolean; out_of_stock: number;
+  tier: string | null; current_period_end: Date | null; live: boolean; on_map: boolean; out_of_stock: number; readiness: Readiness;
 }
+
+const TODAY = "(NOW() AT TIME ZONE 'Africa/Addis_Ababa')::date";
+const READINESS_SQL = `json_build_object(
+                'seller_kind', d.seller_kind,
+                'legal_name', d.legal_name IS NOT NULL,
+                'tin', d.tin IS NOT NULL,
+                'license', CASE WHEN d.license_number IS NULL THEN 'missing' WHEN d.license_valid_until IS NULL THEN 'no_date'
+                                WHEN d.license_valid_until < ${TODAY} THEN 'expired'
+                                WHEN d.license_valid_until <= ${TODAY} + 30 THEN 'ends_soon' ELSE 'valid' END,
+                'phone', COALESCE(b.business_contact_phone, '') <> '' OR d.whatsapp IS NOT NULL,
+                'hours', COALESCE(b.business_hours, '') <> '',
+                'return_policy', d.return_policy IS NOT NULL)`;
 
 export async function businessOverview(ownerId: string): Promise<BusinessOverview> {
   const counts = SELLER_TODOS.map((name) => `COUNT(*) FILTER (WHERE ${SELLER_TODO_SQL[name]})::int AS ${name}`).join(', ');
@@ -64,9 +88,11 @@ export async function businessOverview(ownerId: string): Promise<BusinessOvervie
               (b.latitude IS NOT NULL AND b.longitude IS NOT NULL) AS on_map,
               site.id AS site_id, site.slug AS site_slug, site.status AS site_status, site.sections AS site_sections, site.removed_at AS site_removed_at,
               sub.tier, sub.current_period_end, COALESCE(${liveSubscriptionSql('sub')}, FALSE) AS live,
-              (SELECT COUNT(*)::int FROM products p WHERE p.business_id = b.id AND p.status = 'active' AND p.stock = 0) AS out_of_stock
+              (SELECT COUNT(*)::int FROM products p WHERE p.business_id = b.id AND p.status = 'active' AND p.stock = 0) AS out_of_stock,
+              ${READINESS_SQL} AS readiness
          FROM businesses b
          LEFT JOIN business_subscriptions sub ON sub.business_id = b.id
+         LEFT JOIN business_details d ON d.business_id = b.id
          LEFT JOIN LATERAL (
            SELECT s.id, s.slug, s.status, s.sections, s.removed_at FROM showrooms s
             WHERE s.owner_id = b.owner_id AND (s.status IN ('published','draft') OR s.removed_at IS NOT NULL)
@@ -112,6 +138,7 @@ export async function businessOverview(ownerId: string): Promise<BusinessOvervie
         plan: { tier: active ? String(b.tier) : 'freemium', active, ends_at: end?.toISOString() ?? null },
         live: b.live,
         on_map: b.on_map,
+        readiness: b.readiness,
         todo: byBusiness.get(b.id) ?? none(),
         out_of_stock: b.out_of_stock,
       };

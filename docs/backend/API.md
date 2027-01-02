@@ -581,7 +581,8 @@ kind of order answers `422`.
 Requires auth; never cached. The signed-in owner's businesses (up to 50) and what waits for them, for My business.
 **Response 200:** `generated_at`; `businesses`: `id`, `name`, `logo_url`, `theme_color`, `category`, `main_category`, `type`,
 `visibility`, `website` (`{ id, slug, section_types }` or `null`), `website_state` (`no_website` · `draft` · `live` ·
-`members_only` · `hidden`: neither a running plan, its day of grace, nor the Free level covers it · `taken_down`: moderation took it down), `plan` (`{ tier, active, ends_at }`), `live` (customers can see the business; without it `POST /api/stories` refuses its stories), `on_map` (it has a map location), `todo`
+`members_only` · `hidden`: neither a running plan, its day of grace, nor the Free level covers it · `taken_down`: moderation took it down), `plan` (`{ tier, active, ends_at }`), `live` (customers can see the business; without it `POST /api/stories` refuses its stories), `on_map` (it has a map location), `readiness` (what the owner filled in, never the values: `seller_kind`, `legal_name`, `tin`, `license`
+(`missing` · `no_date` · `valid` · `ends_soon`: within 30 days · `expired`), `phone`, `hours`, `return_policy`), `todo`
 (`{ payments, requests, to_complete, bookings }`) and `out_of_stock`; `other_orders`: the same four counts for orders
 that belong to no business; `products`: how many products the seller has, in a business or not. Each count equals `GET /api/orders?seller_id=…&todo=…&business_id=…`, and `out_of_stock`
 equals `GET /api/products/mine?stock=out&business_id=…`.
@@ -1149,6 +1150,14 @@ Optional contact links, legal details and return policy (DECISIONS 2026-12-31).
   `manager_name`, `show_manager`, `registration_number`, `license_number`, `license_issuer`, `license_valid_until` (`YYYY-MM-DD`),
   `show_license`, `tin` (10 digits), `return_policy` (at most 2,000 characters). A wrong or unknown field answers `422` with `fields`.
 - `GET /api/direct-orders/checkout-info` includes `business.legal_name` and `business.return_policy`.
+
+### GET · POST /api/credentials, PUT · DELETE /api/credentials/:id
+Certificates and awards on a person's profile (DECISIONS 2027-01-01). Requires auth; never cached. They are the person's own word.
+- `GET ?user_id=`: the list: `id`, `kind` (`certificate` or `award`), `name`, `issuer`, `issued_year`, `valid_until`, `expired` (worked out by the
+  server), `credential_number`, `link`. `404` when either person blocked the other.
+- `POST`, `PUT` (the person only): the whole item. `kind`, `name` and `issuer` are required. An award keeps no number or last day. A wrong or
+  unknown field answers `422` with `fields`; so does a 31st item, without `fields`.
+- `DELETE`: the person, or an admin (recorded as `admin.override`). **Response 204.**
 
 ---
 
