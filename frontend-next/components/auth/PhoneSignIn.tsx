@@ -12,12 +12,13 @@ import { useTranslation } from 'react-i18next';
 import AuthLayout from '@/components/AuthLayout';
 import GoogleSignupCompletion from '@/components/auth/GoogleSignupCompletion';
 import MfaChallenge from '@/components/auth/MfaChallenge';
+import PhoneSignInButtons from '@/components/auth/PhoneSignInButtons';
 import WhatsAppSteps from '@/components/auth/WhatsAppSteps';
 import client from '@/lib/api/client';
 import { useAuth } from '@/lib/AuthContext';
 import { destinationAfterSignIn } from '@/lib/afterSignIn';
 import { serverText } from '@/lib/serverText';
-import { finishTelegram, forgetJourney, phoneErrorText, type PhoneJourney, type PhoneSignInResult } from '@/lib/phoneSignIn';
+import { finishTelegram, forgetJourney, phoneErrorText, telegramCanRetry, type PhoneJourney, type PhoneSignInResult } from '@/lib/phoneSignIn';
 
 interface Props {
   journey: PhoneJourney;
@@ -33,6 +34,7 @@ export default function PhoneSignIn({ journey, telegram, onLeave }: Props) {
   const { completeLogin } = useAuth();
   const [step, setStep] = useState<PhoneSignInResult | null>(null);
   const [error, setError] = useState('');
+  const [canRetry, setCanRetry] = useState(false);
   const asked = useRef(false);
 
   const enter = useCallback(async () => {
@@ -53,8 +55,8 @@ export default function PhoneSignIn({ journey, telegram, onLeave }: Props) {
     asked.current = true; // the code works once
     const { code, state } = telegram;
     window.history.replaceState(null, '', window.location.pathname); // not kept in the history
-    if (!code || !state) { setError(t('phoneAuth.telegramCancelled')); return; }
-    finishTelegram(code, state).then(onResult, (err: unknown) => setError(phoneErrorText(t, err)));
+    if (!code || !state) { setCanRetry(true); setError(t('phoneAuth.telegramCancelled')); return; }
+    finishTelegram(code, state).then(onResult, (err: unknown) => { setCanRetry(telegramCanRetry(err)); setError(phoneErrorText(t, err)); });
   }, [onResult, t, telegram]);
 
   if (error) {
@@ -62,6 +64,11 @@ export default function PhoneSignIn({ journey, telegram, onLeave }: Props) {
       <AuthLayout title={t('phoneAuth.notSignedIn')}>
         <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{serverText(t, error)}</p>
         {/suspended/i.test(error) && <p className="mt-3 text-sm"><Link href="/appeal" className="text-primary hover:underline">{t('auth.appealSuspension')}</Link></p>}
+        {canRetry && (
+          <div className="mt-4">
+            <PhoneSignInButtons again options={{ telegram: true, whatsapp: false }} journey={journey} onWhatsApp={() => {}} onError={(message) => { if (message) setError(message); }} />
+          </div>
+        )}
         <button type="button" onClick={() => onLeave('')} className="mt-4 min-h-11 text-sm font-medium text-primary hover:underline">{t('phoneAuth.backToSignIn')}</button>
       </AuthLayout>
     );
