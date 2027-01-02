@@ -1,17 +1,17 @@
 # Translations
 
-Last updated: 1 January 2027
+Last updated: 2 January 2027
 
 One spreadsheet per language. Each one holds every piece of text in the
 Nodbusiness app, in English and in that language.
 
 | File | Language | State |
 | --- | --- | --- |
-| `amharic.xlsx` | Amharic (አማርኛ) | 3,049 lines approved and live (the menus, the language picker, part of the page tours, the landing video player, the booking confirmation notices, the Privacy & Security page, the delete-account window, the Account settings page with two-factor sign-in and "My location", Account standing, the appeal page and the sign-in code step, sign in, create account, the first name screen and the password pages, the invite-friends page, Messages, notifications, and the business profile with its Edit form, Posts and About, certificates and the readiness checklist, all business type names, deleting a business, and gift cards included); 3,277 drafts to check (showroom builder, its design options and history, the plan and billing page, published website and all its sections included); 174 English changed (mostly page tours rewritten on 30 December); 373 empty |
+| `amharic.xlsx` | Amharic (አማርኛ) | 3,078 lines approved and live (the menus, the language picker, part of the page tours, the landing video player, the booking confirmation notices, the Privacy & Security page, the delete-account window, the Account settings page with two-factor sign-in and "My location", Account standing, the appeal page and the sign-in code step, sign in, create account, the first name screen and the password pages, the invite-friends page, Messages, notifications, and the business profile with its Edit form, Posts and About, certificates, earned rewards and the readiness checklist, all business type names, deleting a business, and gift cards included); 3,277 drafts to check (showroom builder, its design options and history, the plan and billing page, published website and all its sections included); 174 English changed (mostly page tours rewritten on 30 December); 373 empty |
 | `afaan-oromo.xlsx` | Afaan Oromo (Afaan Oromoo) | English only; ready to translate |
 | `tigrinya.xlsx` | Tigrinya (ትግርኛ) | English only; ready to translate |
 
-The counts above are from 2 January 2027 (6,873 lines). Rows marked "legal text, needs legal review" in the
+The counts above are from 2 January 2027 (6,902 lines). Rows marked "legal text, needs legal review" in the
 "Where it appears" column are the publish checklist: a legal translator should check them. The first sheet of each file,
 "How to translate", always shows the current counts.
 

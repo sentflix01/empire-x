@@ -1,4 +1,4 @@
-/** Posts and About on a profile, certificates and awards, and the readiness checklist have Amharic for every text. */
+/** Posts and About on a profile, certificates and awards, earned rewards, and the readiness checklist have Amharic for every text. */
 import { describe, expect, it } from 'vitest';
 import en from '@/locales/en.json';
 import am from '@/locales/am.json';
@@ -7,7 +7,7 @@ const flat = (tree: object, prefix = ''): [string, string][] => Object.entries(t
   typeof value === 'object' ? flat(value as object, `${prefix}${key}.`) : [[prefix + key, String(value)] as [string, string]]);
 const english = new Map(flat(en));
 const amharic = new Map(flat(am));
-const ON_SCREEN = /^(credentials\.|readiness\.|profile\.(seeFullPage|aboutMe|aboutOwner|onlyYouSee|onlyMembersSee|identityChecked|aboutEmpty|aboutEmptyOwner|tab\.posts|tab\.about|about|headline|location|skills|experience|education|allBusinesses)$|editProfile\.(add|removeItem)$|tours\.steps\.profile(Personal|Business)Tab\.)/;
+const ON_SCREEN = /^(credentials\.|rewards\.|adminRemove\.|readiness\.|profile\.(seeFullPage|aboutMe|aboutOwner|onlyYouSee|onlyMembersSee|identityChecked|aboutEmpty|aboutEmptyOwner|tab\.posts|tab\.about|about|headline|location|skills|experience|education|allBusinesses)$|editProfile\.(add|removeItem)$|tours\.steps\.profile(Personal|Business)Tab\.)/;
 
 describe('Amharic on the profile', () => {
   it.each([...english].filter(([key]) => ON_SCREEN.test(key)))('%s', (key, text) => {
