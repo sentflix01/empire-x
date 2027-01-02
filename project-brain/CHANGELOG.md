@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2027-01-02 — Earned rewards in Amharic
+
+- The 29 texts of the earned rewards, and of the window where an admin gives a reason, are approved in `language/amharic.xlsx`. The
+  test for the profile covers them. A native speaker should read them.
+
 ## 2027-01-02 — Rewards a business earns
 
 - Businesses earn First 10, 50 and 100 customers, and Highly rated, from completed orders and reviews (`migrate154`, `backend/lib/businessRewards.ts`,
