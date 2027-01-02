@@ -27,7 +27,7 @@ describe('Search: businesses', () => {
     await waitFor(() => expect(screen.getAllByTestId('search-business')).toHaveLength(2));
     const rows = screen.getAllByTestId('search-business');
     expect(rows[0].textContent).toContain('Sunrise Hotel');
-    expect(rows[0].getAttribute('href')).toBe('/profile/o1?view=business');
+    expect(rows[0].getAttribute('href')).toBe('/profile/o1?view=business&business=b1');
     const last = http.get.mock.calls.at(-1)!;
     expect(last[1].params).toMatchObject({ q: 'hotel', type: 'businesses' });
   });

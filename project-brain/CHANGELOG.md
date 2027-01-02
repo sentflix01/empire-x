@@ -11,6 +11,7 @@
 
 - The Business view of a profile has the same two buttons as Personal. Posts lists each business as its Business feed card; About has the person
   and each business apart. See DECISIONS 2027-01-01 "Posts and About on the Business view of a profile".
+- A business found in Search opens its own full page, and "See full page" under About opens that page.
 - The new lines are in the translation workbooks and show in English until their Amharic is approved.
 
 ## 2027-01-01 — Create account, sign in and Marketplace no longer log an error in Amharic

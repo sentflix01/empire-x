@@ -119,6 +119,19 @@ describe('About on the Business view', () => {
     expect(screen.queryByText('details of salon')).toBeNull();
   });
 
+  it('opens the full page from About, not About again', async () => {
+    const page = render(<Profile />);
+    fireEvent.click(await screen.findByRole('button', { name: 'About' }));
+    fireEvent.click(screen.getByRole('button', { name: 'My Businesses' }));
+    const link = screen.getByRole('link', { name: 'See full page' });
+    expect(link).toHaveAttribute('href', '/profile/u1?view=business&business=salon');
+    fireEvent.click(link);
+    h.query = 'view=business&business=salon';
+    page.rerender(<Profile />);
+    expect(await screen.findByText('full page of Hair Salon')).toBeInTheDocument();
+    expect(screen.queryByText('details of salon')).toBeNull();
+  });
+
   it('shows the readiness checklist to the owner only', async () => {
     const readiness = { seller_kind: null, legal_name: false, tin: false, license: 'missing', phone: true, hours: false, return_policy: false };
     h.overview.mockResolvedValue({ businesses: [{ id: 'salon', name: 'Hair Salon', live: true, visibility: 'public', readiness }] });

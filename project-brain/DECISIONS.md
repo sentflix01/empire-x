@@ -5954,7 +5954,8 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   1. **Posts** shows every business as its card in the Business feed: the same component and data (`ownerFeedCards` in `lib/feedBusiness.ts`),
      so it is what visitors see. The card opens the website, or the business's full page on the profile when it has none.
   2. A full page has its own address, `/profile/<person>?view=business&business=<id>`. Without `business` the cards show. Links from feed cards, the
-     Businesses page and post headers now name the business; before, they opened the owner's first one.
+     Businesses page, Search and post headers now name the business; before, they opened the owner's first one. "See full page" under About
+     opens it under Posts.
   3. The cover and name on a feed card are links too, everywhere the card is used.
   4. **About** has two parts. About me: what the person wrote on Personal, and what the identity check covered. My Businesses: each business with its
      own contact, hours, legal details, return policy and reviews, one open at a time.

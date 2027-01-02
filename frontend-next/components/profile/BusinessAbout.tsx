@@ -18,10 +18,12 @@ interface BusinessAboutProps {
   selectedId: string;
   /** A note for the owner under the name, for example "Only you can see this". */
   note?: (businessId: string) => React.ReactNode;
+  /** "See full page" was tapped: the page is on this same screen, under Posts. */
+  onOpenPage?: () => void;
 }
 
 /** Each business with its own contact, hours, legal details, policy and reviews. One is open at a time, and only that one is loaded. */
-export default function BusinessAbout({ businesses, ownerId, selectedId, note }: BusinessAboutProps) {
+export default function BusinessAbout({ businesses, ownerId, selectedId, note, onOpenPage }: BusinessAboutProps) {
   const { t } = useTranslation();
   const [openId, setOpenId] = useState<string | null>(selectedId);
   useEffect(() => setOpenId(selectedId), [selectedId]);
@@ -73,7 +75,8 @@ export default function BusinessAbout({ businesses, ownerId, selectedId, note }:
                   {recordId && <BusinessDetailsCard businessId={recordId} hours={parseBusinessHours(business.business_hours)} />}
                   {recordId && <BusinessReviews businessId={recordId} businessName={business.business_name ?? null} />}
                   {id && (
-                    <Link href={`/profile/${ownerId}?view=business&business=${encodeURIComponent(id)}`} className="inline-flex min-h-6 items-center gap-1 text-sm font-medium text-primary hover:underline">
+                    <Link href={`/profile/${ownerId}?view=business&business=${encodeURIComponent(id)}`}
+                      onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) onOpenPage?.(); }} className="inline-flex min-h-6 items-center gap-1 text-sm font-medium text-primary hover:underline">
                       {t('profile.seeFullPage')} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   )}

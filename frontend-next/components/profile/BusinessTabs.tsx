@@ -118,7 +118,7 @@ export default function BusinessTabs({ profile, businesses, cards, selected, pag
             </div>
           ) : (
             <BusinessAbout businesses={businesses.length ? businesses : [{ ...profile, id: '' } as ProfileBusinessRecord]} ownerId={profile.user_id}
-              selectedId={selected?.id ?? ''} note={hiddenNote} />
+              selectedId={selected?.id ?? ''} note={hiddenNote} onOpenPage={() => setTab('posts')} />
           )}
         </>
       )}
