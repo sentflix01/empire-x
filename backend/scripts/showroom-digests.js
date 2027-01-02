@@ -1,5 +1,5 @@
 /**
- * scripts/showroom-digests.js ? Weekly Showroom Doctor digests for owners.
+ * scripts/showroom-digests.js — Weekly Showroom Doctor digests for owners.
  *
  * For every published showroom with an owner email: run the Doctor, skip if
  * nothing changed since the last digest, and email a compact health report
@@ -37,7 +37,7 @@ function isNeonQuotaError(err) {
   );
 }
 
-// ?? Pure helpers (unit-tested) ???????????????????????????????????????????????
+// ── Pure helpers (unit-tested) ───────────────────────────────────────────────
 function isDue(lastSentAt, now = Date.now()) {
   if (!lastSentAt) return true;
   return now - new Date(lastSentAt).getTime() >= WEEK_MS;
@@ -51,12 +51,12 @@ function buildDigestHtml(report, showroomTitle, builderUrl) {
     <div style="background:${v >= 80 ? '#10b981' : v >= 50 ? '#f59e0b' : '#dc2626'};height:8px;border-radius:99px;width:${v}%;"></div>
     </div> <b style="font-size:12px;">${v}</b></td></tr>`;
   const findings = report.findings.slice(0, 5).map((f) =>
-    `<li style="margin:4px 0;color:${sevColor[f.severity]};"><b>${escapeHtml(String(f.severity).toUpperCase())}</b> ? <span style="color:#18181b;">${escapeHtml(f.message)}</span></li>`).join('');
+    `<li style="margin:4px 0;color:${sevColor[f.severity]};"><b>${escapeHtml(String(f.severity).toUpperCase())}</b> — <span style="color:#18181b;">${escapeHtml(f.message)}</span></li>`).join('');
   return `
   <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;border:1px solid #e4e4e7;border-radius:16px;overflow:hidden;">
     <div style="background:linear-gradient(90deg,#f59e0b,#d97706);padding:14px 20px;">
-      <h2 style="color:#fff;margin:0;font-size:16px;">?? Showroom Health Report</h2>
-      <p style="color:#fffbeb;margin:2px 0 0;font-size:12px;">${escapeHtml(showroomTitle)} ? sector: ${escapeHtml(report.sector)}</p>
+      <h2 style="color:#fff;margin:0;font-size:16px;">🩺 Showroom Health Report</h2>
+      <p style="color:#fffbeb;margin:2px 0 0;font-size:12px;">${escapeHtml(showroomTitle)} · sector: ${escapeHtml(report.sector)}</p>
     </div>
     <div style="padding:18px 20px;">
       <p style="margin:0 0 10px;font-size:30px;font-weight:700;color:${report.score >= 80 ? '#10b981' : report.score >= 55 ? '#f59e0b' : '#dc2626'};">
@@ -67,15 +67,15 @@ function buildDigestHtml(report, showroomTitle, builderUrl) {
         ${bar('Freshness', report.grades.freshness)}
       </table>
       ${report.findings.length ? `<h3 style="font-size:13px;margin:16px 0 4px;">Top priorities</h3><ul style="padding-left:18px;margin:0;font-size:12px;">${findings}</ul>` :
-        '<p style="color:#10b981;font-size:12px;">? No issues found ? excellent showroom!</p>'}
+        '<p style="color:#10b981;font-size:12px;">✓ No issues found — excellent showroom!</p>'}
       <a href="${builderUrl}" style="display:inline-block;margin-top:14px;background:#f59e0b;color:#fff;text-decoration:none;
-         padding:9px 18px;border-radius:10px;font-size:13px;font-weight:600;">Improve in the builder ?</a>
+         padding:9px 18px;border-radius:10px;font-size:13px;font-weight:600;">Improve in the builder →</a>
       <p style="color:#a1a1aa;font-size:10px;margin-top:14px;">Weekly report from Nodbusiness Showroom Doctor.</p>
     </div>
   </div>`;
 }
 
-// ?? Runner ???????????????????????????????????????????????????????????????????
+// ── Runner ───────────────────────────────────────────────────────────────────
 async function runDigests() {
   let showrooms;
   try {
@@ -114,7 +114,7 @@ async function runDigests() {
       const builderUrl = `${getPrimaryFrontendUrl()}/showroom/create?edit=${sh.id}`;
       const html = buildDigestHtml(result.report, sh.title ?? sh.id, builderUrl);
       try {
-        await sendCustomEmail(sh.email, `?? Your "${sh.title ?? 'showroom'}" weekly health report ? ${result.report.score}/100`, html);
+        await sendCustomEmail(sh.email, `🩺 Your "${sh.title ?? 'showroom'}" weekly health report — ${result.report.score}/100`, html);
       } catch (err) {
         failed++; emailFailures++;
         logger.warn({ err: err.message, showroomId: sh.id }, 'digest: email not sent');

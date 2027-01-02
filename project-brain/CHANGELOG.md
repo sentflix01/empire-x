@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2027-01-02 — The weekly website report email has its symbols back
+
+- Its subject and text showed `?` and `??` where 🩺, —, ·, ✓ and → belong, since the file was once saved in the wrong encoding. The
+  original characters are restored (`backend/scripts/showroom-digests.js`), and tests check the subject and the text.
+- Owners get it only once the live app can send email (TD-031).
+
 ## 2027-01-02 — Plan dates in Addis Ababa time
 
 - The English notifications and emails about a plan name its last day in Addis Ababa, like the Amharic. They used the server's day,
