@@ -69,7 +69,7 @@ import { isChapaConfigured, isChapaTestMode } from '../lib/chapaClient';
 import { PREPAY_MONTHS } from '../lib/subscriptionBilling';
 import { isEnabled } from '../lib/featureFlags';
 import { invoicePeriod, invoiceSubscriptionId, subscriptionPeriod } from '../lib/stripeSubscriptionPeriod';
-import { planPaymentFailedNotice } from '../lib/notices';
+import { enDay, planPaymentFailedNotice } from '../lib/notices';
 
 const router = Router();
 
@@ -262,7 +262,7 @@ router.post('/create', requireAuth, requireIsolatedPaymentEnvironment, requireFe
       && activeSubscription.current_period_end && new Date(activeSubscription.current_period_end).getTime() > Date.now()) {
       res.status(409).json({
         error: 'subscription_already_active',
-        message: `This business already has an active ${activeSubscription.tier} subscription through ${new Date(activeSubscription.current_period_end).toLocaleDateString()}.`,
+        message: `This business already has an active ${activeSubscription.tier} subscription through ${enDay(activeSubscription.current_period_end)}.`,
       });
       return;
     }

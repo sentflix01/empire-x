@@ -93,3 +93,20 @@ it('describes a photo or a shared order in the chat in both languages', () => {
   expect(messagePreview('context', card, 'am')).toBe('📦 ትዕዛዝ፦ Coffee');
   expect(messagePreview('text', 'Hi  there', 'am')).toBe('Hi there');
 });
+
+it('names the day in Addis Ababa in both languages, also just after midnight there', () => {
+  const end = new Date('2027-01-12T22:30:00Z'); // 01:30 on 13 January in Addis Ababa
+  for (const n of [general.planPaidNotice('Pro', end), general.planEndedNotice('Cafe', 3, end), general.planEndsSoonNotice('Cafe', false, end, true)]) {
+    expect(n.body).toContain('13 January 2027');
+    expect(n.am.body).toContain('13 ጃንዋሪ 2027');
+  }
+  const { buildRenewalReminderHtml, buildLegacyGrantHtml } = require('../scripts/business-subscription-lifecycle');
+  expect(buildRenewalReminderHtml('Cafe', end, false, 'https://example.test', true)).toContain('13 January 2027');
+  expect(buildLegacyGrantHtml('Cafe', end, 'https://example.test')).toContain('13 January 2027');
+});
+
+it.each([['Other', 'for an event with'], ['Engagement', 'for an engagement with'], ['Wedding', 'for a wedding with']])('asks about a date in correct English (%s)', (what, words) => {
+  expect(orders.newDateRequestNotice({ kind: 'event', what, day, guests: 20, buyer: 'Selam' }).body).toContain(words);
+  const { newDateRequestEmail } = require('../lib/sellerEmails');
+  expect(newDateRequestEmail('en', { kind: 'event', what, day, guests: 20, buyer: 'Selam', notes: null }).html).toContain(`asks about <strong>${words.slice(4, -5)}</strong>`);
+});

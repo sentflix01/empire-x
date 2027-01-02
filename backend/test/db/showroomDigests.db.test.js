@@ -37,6 +37,7 @@ describe('showroom digests', () => {
   it('one bad address does not stop the others, and is tried again next time', async () => {
     sendCustomEmail.mockResolvedValue(undefined).mockRejectedValueOnce(new Error('Mailbox not found'));
     expect(await runScheduledDigests()).toEqual({ sent: 4, skipped: 0, failed: 1 });
+    expect(sendCustomEmail.mock.calls[0][1]).toMatch(/^🩺 Your ".+" weekly health report — \d+\/100$/);
     expect(await digestsRecorded(4)).toBe(4);
     expect(await runScheduledDigests()).toEqual({ sent: 1, skipped: 4, failed: 0 });
   });

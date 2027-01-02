@@ -8,6 +8,18 @@
 - The new lines are in the translation workbooks and show in English until their Amharic is approved. The two notifications have Amharic; a native
   speaker should read it.
 
+## 2027-01-02 — The weekly website report email has its symbols back
+
+- Its subject and text showed `?` and `??` where 🩺, —, ·, ✓ and → belong, since the file was once saved in the wrong encoding. The
+  original characters are restored (`backend/scripts/showroom-digests.js`), and tests check the subject and the text.
+- Owners get it only once the live app can send email (TD-031).
+
+## 2027-01-02 — Plan dates in Addis Ababa time
+
+- The English notifications and emails about a plan name its last day in Addis Ababa, like the Amharic. They used the server's day,
+  one day early for a plan that ends between midnight and 3 am. Dates are written "13 January 2027" (`enDay`, `backend/lib/notices.ts`).
+- The notification and email about a date request say "for an event" or "for an engagement", not "for a other" or "for a engagement".
+
 ## 2027-01-02 — Posts and About, certificates and the readiness checklist in Amharic
 
 - The 64 texts added with these screens, and 16 others on the same screens (the page guides, Skills, Education and so on), are approved in `language/amharic.xlsx`. A test fails when one is missing. A native speaker should read them.
