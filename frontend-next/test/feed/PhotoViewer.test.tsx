@@ -78,7 +78,7 @@ describe('PostCard photos and profile links', () => {
     render(<PostCard post={post} />);
     expect(screen.getByRole('link', { name: 'Mewacho' }).getAttribute('href')).toBe('/profile/author-1?view=personal');
     expect(screen.getByRole('link', { name: /View Mewacho's profile/ }).getAttribute('href')).toBe('/profile/author-1?view=personal');
-    expect((await screen.findByRole('link', { name: /Mountain Climb/ })).getAttribute('href')).toBe('/profile/author-1?view=business');
+    expect((await screen.findByRole('link', { name: /Mountain Climb/ })).getAttribute('href')).toBe('/profile/author-1?view=business&business=b1');
   });
 
   it('tapping the photo opens it full screen with Like and Comments', () => {

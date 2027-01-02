@@ -344,7 +344,7 @@ function Search() {
         {results.businesses?.length > 0 && (tab === "all" || tab === "businesses") && (
           <CollapsibleSection title={t('search.businesses')} icon={Store} count={results.businesses.length} sectionKey="businesses" expandedSections={expandedSections} setExpandedSections={setExpandedSections}>
             {results.businesses.map(b => (
-              <Link key={b.id} href={`/profile/${b.owner_id}?view=business`} data-testid="search-business"
+              <Link key={b.id} href={`/profile/${b.owner_id}?view=business&business=${encodeURIComponent(b.id)}`} data-testid="search-business"
                 className="flex items-center gap-3 p-3 rounded-xl hover:bg-secondary/50 transition-colors">
                 <div className="w-10 h-10 rounded-xl bg-primary-subtle flex items-center justify-center shrink-0 overflow-hidden">
                   {b.business_logo_url ? <Image src={b.business_logo_url} alt="" width={40} height={40} className="w-full h-full object-cover rounded-xl" unoptimized /> : <Store className="w-5 h-5 text-primary" aria-hidden="true" />}

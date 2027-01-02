@@ -1,5 +1,19 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Certificates, awards and a readiness checklist
+
+- People add certificates and awards under About on their profile (new table `owner_credentials`, `migrate152`). Owners also see what each business
+  still misses. See DECISIONS 2027-01-01 "Certificates, awards and a readiness checklist".
+- Education and experience on About show the school and company again.
+- The new lines are in the translation workbooks and show in English until their Amharic is approved.
+
+## 2027-01-01 — Posts and About on the business profile
+
+- The Business view of a profile has the same two buttons as Personal. Posts lists each business as its Business feed card; About has the person
+  and each business apart. See DECISIONS 2027-01-01 "Posts and About on the Business view of a profile".
+- A business found in Search opens its own full page, and "See full page" under About opens that page.
+- The new lines are in the translation workbooks and show in English until their Amharic is approved.
+
 ## 2027-01-01 — Create account, sign in and Marketplace no longer log an error in Amharic
 
 - On most visits after the first, `/register`, `/login`, `/forgot-password`, `/choose-mode`, `/marketplace` and

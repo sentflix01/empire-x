@@ -84,13 +84,8 @@ export function businessToFeedBusiness(business: Row, showrooms: Row[]): Row {
   return { ...showroomToFeedBusiness(site), business_id: String(business.id), business_record_id: String(business.id) };
 }
 
-/** Every business card entry for one owner, newest business first. */
-export async function loadOwnerFeedBusinesses(ownerId: string): Promise<Row[]> {
-  if (!ownerId) return [];
-  const [businesses, showrooms] = await Promise.all([
-    (loadOwnerBusinesses(ownerId) as unknown as Promise<Row[]>).then((rows) => rows.slice(0, 20)).catch(() => [] as Row[]),
-    (entities.Showroom.filter({ owner_id: ownerId, status: 'published' }, '-created_at', 20) as Promise<Row[]>).catch(() => [] as Row[]),
-  ]);
+/** One card entry for each of an owner's businesses, and for each published site without a business record. */
+export function ownerFeedCards(businesses: Row[], showrooms: Row[]): Row[] {
   const published = showrooms.filter((s) => s.status === 'published');
   const entries = businesses.map((b) => businessToFeedBusiness(b, published));
   // A published site with no business profile still deserves its card.
@@ -98,4 +93,14 @@ export async function loadOwnerFeedBusinesses(ownerId: string): Promise<Row[]> {
     if (!businesses.some((b) => showroomForBusiness(b, [site]))) entries.push(showroomToFeedBusiness(site));
   }
   return entries;
+}
+
+/** Every business card entry for one owner, newest business first. */
+export async function loadOwnerFeedBusinesses(ownerId: string): Promise<Row[]> {
+  if (!ownerId) return [];
+  const [businesses, showrooms] = await Promise.all([
+    (loadOwnerBusinesses(ownerId) as unknown as Promise<Row[]>).then((rows) => rows.slice(0, 20)).catch(() => [] as Row[]),
+    (entities.Showroom.filter({ owner_id: ownerId, status: 'published' }, '-created_at', 20) as Promise<Row[]>).catch(() => [] as Row[]),
+  ]);
+  return ownerFeedCards(businesses, showrooms);
 }

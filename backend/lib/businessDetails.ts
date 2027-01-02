@@ -24,7 +24,7 @@ export type DetailsValues = Record<string, unknown>;
 export interface FieldError { field: string; message: string }
 
 /** An https address on one of `hosts` (any site when empty), or null. A missing "https://" is added. */
-function webAddress(raw: string, hosts: string[] = []): string | null {
+export function webAddress(raw: string, hosts: string[] = []): string | null {
   try {
     const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`);
     const host = url.hostname.toLowerCase();
@@ -40,7 +40,7 @@ function telegramName(raw: string): string | null {
   return /^[a-z][a-z0-9_]{3,31}$/i.test(name) ? name : null;
 }
 
-function realDate(raw: string): boolean {
+export function realDate(raw: string): boolean {
   const date = /^20\d\d-\d\d-\d\d$/.test(raw) ? new Date(`${raw}T00:00:00Z`) : null;
   return !!date && !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === raw;
 }
