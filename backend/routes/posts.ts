@@ -27,6 +27,7 @@ import { isUuid, uuidParams } from '../lib/uuidParams';
 import { cursorKeySql, readCursor, readLimit } from '../lib/commentCursor';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
+import { saveNotice, likedNotice, reactedNotice, commentedNotice, repliedNotice } from '../lib/notices';
 
 const router = Router();
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
@@ -323,10 +324,9 @@ router.post('/:id/like', requireAuth, async (req: Request, res: Response) => {
       const authorId = postResult.rows[0].author_id as string;
       pool.query('SELECT display_name FROM user_profiles WHERE user_id=$1', [req.user!.id])
         .then(async ({rows:[liker]}) => {
-          const name = (liker as Record<string,string>)?.display_name ?? 'Someone';
-          const { rows:[notif] } = await pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'like',$2,'','/feed?post='||$3,false) RETURNING *`, [authorId, `${name} liked your post`, id]);
-          emitNotification(authorId, notif as Record<string,unknown>);
-          sendPushToUser(authorId, `${name} liked your post`, '', `/feed?post=${id}`).catch(()=>undefined);
+          const n = likedNotice((liker as Record<string,string>)?.display_name);
+          emitNotification(authorId, await saveNotice(pool, authorId, 'like', n, `/feed?post=${id}`));
+          sendPushToUser(authorId, n.title, n.body, `/feed?post=${id}`, n.am).catch(()=>undefined);
         }).catch(()=>undefined);
     }
     res.json({ liked, like_count: countResult.rows[0]?.like_count ?? 0 });
@@ -366,9 +366,8 @@ router.put('/:id/reaction', requireAuth, async (req: Request, res: Response) => 
       const { rows: [post] } = await pool.query('SELECT author_id, notifications_off FROM posts WHERE id=$1', [req.params.id]);
       if (post && post.author_id !== req.user!.id && !post.notifications_off) {
         pool.query('SELECT display_name FROM user_profiles WHERE user_id=$1', [req.user!.id]).then(async ({ rows: [who] }) => {
-          const name = (who as Record<string, string> | undefined)?.display_name ?? 'Someone';
-          const { rows: [notif] } = await pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'like',$2,'','/feed?post='||$3,false) RETURNING *`, [post.author_id, `${name} reacted ${reaction} to your post`, req.params.id]);
-          emitNotification(post.author_id, notif as Record<string, unknown>);
+          const n = reactedNotice((who as Record<string, string> | undefined)?.display_name, reaction);
+          emitNotification(post.author_id, await saveNotice(pool, post.author_id, 'like', n, `/feed?post=${req.params.id}`));
         }).catch(() => undefined);
       }
     }
@@ -551,14 +550,13 @@ router.post('/:id/comments', requireAuth, async (req: Request, res: Response) =>
       pool.query('UPDATE posts SET comment_count=comment_count+1 WHERE id=$1', [req.params.id]),
     ]);
     invalidateCache('posts:list').catch(()=>undefined);
-    const commenterName = profile.display_name ?? 'Someone';
+    const said = content.trim().slice(0,80);
     if (postResult.rows.length && postResult.rows[0].author_id !== req.user!.id && !postResult.rows[0].notifications_off) {
       const authorId = postResult.rows[0].author_id as string;
-      pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'comment',$2,$3,'/feed?post='||$4,false) RETURNING *`,
-        [authorId, `${commenterName} ${parentId?'replied to a comment on':'commented on'} your post`, content.trim().slice(0,80), req.params.id]
-      ).then(({rows:[notif]}) => {
-        emitNotification(authorId, notif as Record<string,unknown>);
-        sendPushToUser(authorId, notif.title as string, notif.body as string, `/feed?post=${req.params.id}`).catch(()=>undefined);
+      const n = commentedNotice(profile.display_name, said, Boolean(parentId));
+      saveNotice(pool, authorId, 'comment', n, `/feed?post=${req.params.id}`).then((row) => {
+        emitNotification(authorId, row);
+        sendPushToUser(authorId, n.title, n.body, `/feed?post=${req.params.id}`, n.am).catch(()=>undefined);
       }).catch(()=>undefined);
     }
     if (parentId) {
@@ -566,10 +564,9 @@ router.post('/:id/comments', requireAuth, async (req: Request, res: Response) =>
         .then(async ({rows}) => {
           const parentAuthor = rows[0]?.author_id as string|undefined;
           if (parentAuthor && parentAuthor!==req.user!.id && parentAuthor!==postResult.rows[0]?.author_id) {
-            const { rows:[notif] } = await pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'comment',$2,$3,'/feed?post='||$4,false) RETURNING *`,
-              [parentAuthor, `${commenterName} replied to your comment`, content.trim().slice(0,80), req.params.id]);
-            emitNotification(parentAuthor, notif as Record<string,unknown>);
-            sendPushToUser(parentAuthor, notif.title as string, notif.body as string, `/feed?post=${req.params.id}`).catch(()=>undefined);
+            const n = repliedNotice(profile.display_name, said);
+            emitNotification(parentAuthor, await saveNotice(pool, parentAuthor, 'comment', n, `/feed?post=${req.params.id}`));
+            sendPushToUser(parentAuthor, n.title, n.body, `/feed?post=${req.params.id}`, n.am).catch(()=>undefined);
           }
         }).catch(()=>undefined);
     }

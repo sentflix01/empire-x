@@ -15,6 +15,7 @@ import { isUuid, uuidParams } from '../lib/uuidParams';
 import { checkJoin, choicesOf, join, leave, listWaiting, markTold, stillWaiting, tellWaiting, waitingListSection } from '../lib/waitingList';
 import { optionalAuth, requireAuth } from '../middleware/auth';
 import { getRecord } from '../utils/crud';
+import { someoneWaitingNotice } from '../lib/notices';
 
 const router = Router();
 uuidParams(router, ['id', 'entryId']);
@@ -62,7 +63,7 @@ router.post('/:id/waiting-list', joinLimiter, optionalAuth, async (req: Request,
     if (id) {
       const { entries } = await listWaiting(String(site.id));
       if (entries.filter((e) => !e.told_at && e.choice === input.choice).length === 1) {
-        await queueNotification({ userId: String(site.owner_id), type: 'business', title: 'Someone is waiting', body: input.choice || String(site.title ?? ''), link: `/showrooms/${site.id}` }).catch(() => undefined);
+        await queueNotification({ userId: String(site.owner_id), type: 'business', ...someoneWaitingNotice(input.choice || String(site.title ?? '')), link: `/showrooms/${site.id}` }).catch(() => undefined);
       }
     }
     // Someone already waiting gets an id too, one that removes nothing, so that typing another

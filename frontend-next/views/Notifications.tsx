@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { tx, txDate } from '@/lib/tx';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
+import { notificationText } from '@/lib/notifications';
 import UserIdentity from '@/components/ui/UserIdentity';
 
 // ── Notification item type ────────────────────────────────────────────────────
@@ -20,6 +21,8 @@ interface NotificationItem {
   id: string;
   title: string;
   body?: string | null;
+  title_am?: string | null;
+  body_am?: string | null;
   type: string;
   created_at: string;
   is_read: boolean;
@@ -233,6 +236,7 @@ function NotificationsView() {
       ) : (
         <div className="space-y-1">
           {notifications.map((n, i) => {
+            const text = notificationText(n);
             const day = dayHeading(n.created_at);
             const newDay = i === 0 || dayHeading(notifications[i - 1].created_at) !== day;
             const Icon = TYPE_ICONS[n.type as keyof typeof TYPE_ICONS] || Bell;
@@ -271,7 +275,7 @@ function NotificationsView() {
                 )}
                 <span className="block flex-1 min-w-0 pr-6">
                   <span className="flex items-center gap-1.5 flex-wrap">
-                    <span className="block text-sm font-medium leading-snug">{n.title}</span>
+                    <span className="block text-sm font-medium leading-snug">{text.title}</span>
                     {/* Group count badge — e.g. "5 people liked your post" */}
                     {(n.group_count ?? 0) > 1 && (
                       <span className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary-subtle text-primary">
@@ -279,8 +283,8 @@ function NotificationsView() {
                       </span>
                     )}
                   </span>
-                  {n.body && (
-                    <span className="block text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.body}</span>
+                  {text.body && (
+                    <span className="block text-xs text-muted-foreground mt-0.5 line-clamp-2">{text.body}</span>
                   )}
                   <span className="block text-xs text-muted-foreground mt-1">{fromNow(n.created_at)}</span>
                 </span>

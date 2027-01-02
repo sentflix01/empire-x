@@ -8,6 +8,7 @@ import logger from './logger';
 import { getPrimaryFrontendUrl } from './frontendUrl';
 import { queueNotification } from './queue';
 import { sendCustomEmail } from '../utils/mailer';
+import { availableNowNotice } from './notices';
 
 /** Open waits a website can hold; a limit against abuse, not a plan limit. */
 export const MAX_WAITING = 2000;
@@ -155,13 +156,13 @@ export async function tellWaiting(site: { id: string; title: string }, choice: s
   }
 
   const business = clean(site.title, 120) || 'A business';
-  const title = choice ? `${choice} is available now` : `Good news from ${business}`;
-  const body = choice ? `${business}: you asked us to tell you.` : 'You asked to be told. Open the website to see.';
+  const news = availableNowNotice(business, choice);
+  const title = news.title; // the email is in English
   const link = `/showrooms/${site.id}`;
   const failed: string[] = [];
   const send = async (p: (typeof claimed)[number]) => {
     try {
-      if (p.user_id) { await queueNotification({ userId: p.user_id, title, body, link, type: 'business' }); return; }
+      if (p.user_id) { await queueNotification({ userId: p.user_id, ...news, link, type: 'business' }); return; }
       await sendCustomEmail(p.email!, title,
         `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px"><h1 style="font-size:20px">${escapeHtml(title)}</h1>
          <p>${escapeHtml(business)} asked us to tell you, because this email address is on their waiting list.</p>

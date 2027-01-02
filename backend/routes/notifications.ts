@@ -7,6 +7,7 @@ import { emitNotification } from '../socket';
 import { sendPushToUser } from './push';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
+import { groupedTitles } from '../lib/notices';
 
 const router = Router();
 
@@ -42,7 +43,7 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
       // Notifications don't record who caused them yet, so there is no sender
       // to show. Selecting the missing columns made every request fail with
       // a 500 (audit FUNC-01); the page shows its default icon for null.
-      `SELECT id, user_id, type, title, body, link, is_read, created_at,
+      `SELECT id, user_id, type, title, body, title_am, body_am, link, is_read, created_at,
               NULL::text AS actor_name, NULL::text AS actor_avatar
        FROM notifications WHERE ${conditions.join(' AND ')}
        ORDER BY ${orderClause} LIMIT $${values.length}`,
@@ -72,8 +73,7 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
 
     const result = grouped.map((n) => {
       if ((n.group_count as number || 1) > 1) {
-        const action = n.type === 'like' ? 'liked' : n.type === 'comment' ? 'commented on' : 'followed';
-        return { ...n, title: `${n.group_count} people ${action} your post` };
+        return { ...n, ...groupedTitles(n.type as string, n.group_count) };
       }
       return n;
     });

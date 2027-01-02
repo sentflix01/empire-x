@@ -154,6 +154,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate150.js` | Phone sign-up (DECISIONS 2027-01-01): `users.email` may be NULL, only when `provider = 'phone'` (CHECK `users_email_or_phone`); `user_phones`, the private sign-in number, one per account (unique E.164 number, `verified_via` telegram or whatsapp, unique `telegram_sub`), deleted with the account; `phone_auth_attempts`, one WhatsApp sign-in in progress, deleted an hour after it ends by `auth-state-cleanup` |
 | `migrate151.js` | Emails to sellers in their language (DECISIONS 2027-01-01): `users.language` (`en` or `am`; NULL means English), saved by the app and cleared when the account is deleted. Additive; rollback in the file header. |
 | `migrate152.js` | Certificates and awards (DECISIONS 2027-01-01): `owner_credentials`, up to 30 rows per person, deleted with the account. Written only through `routes/credentials.ts`. The older `user_profiles.certifications` and `awards` are unchanged. New table; rollback in the file header. |
+| `migrate153.js` | Notifications in two languages (DECISIONS 2027-01-01): `notifications.title_am`, `notifications.body_am`, next to the English `title` and `body`; NULL means there is only that one text. Additive; rollback in the file header. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 

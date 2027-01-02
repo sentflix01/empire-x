@@ -37,10 +37,12 @@ export async function sendMapLocationNotices(): Promise<{ sent: number }> {
        INSERT INTO business_notices (business_id, kind) SELECT id, 'map_location' FROM due
        ON CONFLICT DO NOTHING RETURNING business_id
      )
-     INSERT INTO notifications (user_id, type, title, body, link, is_read)
+     INSERT INTO notifications (user_id, type, title, body, link, is_read, title_am, body_am)
      SELECT b.owner_id, 'business', 'Put ' || COALESCE(NULLIF(LEFT(TRIM(b.business_name), 80), ''), 'your business') || ' on the map',
             'Customers nearby can''t find it on the map yet. Tap to set its location. Only sell online? You can ignore this.',
-            '/business/edit?id=' || b.id || '#business-map', FALSE
+            '/business/edit?id=' || b.id || '#business-map', FALSE,
+            COALESCE('«' || NULLIF(LEFT(TRIM(b.business_name), 80), '') || '»ን', 'ንግድዎን') || ' በካርታው ላይ ያስቀምጡ',
+            'በአቅራቢያዎ ያሉ ደንበኞች በካርታው ላይ ገና ሊያገኙት አይችሉም። አካባቢውን ለማስቀመጥ ይንኩ። የሚሸጡት በኦንላይን ብቻ ነው? ይህን መተው ይችላሉ።'
        FROM claimed c JOIN businesses b ON b.id = c.business_id
      RETURNING *`,
     [QUIET_HOURS, MAX_PER_RUN],

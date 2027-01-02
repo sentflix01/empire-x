@@ -7,6 +7,7 @@
 import pool from '../db/pool';
 import logger from './logger';
 import { queueNotification } from './queue';
+import { membershipEndedNotice, membershipEndsNotice } from './notices';
 
 export const REMIND_DAYS_BEFORE = 3;
 /** How long the owner still sees a member whose time ended. */
@@ -109,7 +110,6 @@ export async function startMembership(orderId: string): Promise<{ plan_name: str
   }
 }
 
-const dayText = (d: Date) => new Date(d).toLocaleDateString('en-GB', { timeZone: 'Africa/Addis_Ababa', day: 'numeric', month: 'long', year: 'numeric' });
 
 /**
  * The owner ends a membership: every running and coming period of that member and
@@ -149,8 +149,7 @@ export async function tellMembershipEnded(orderId: string): Promise<void> {
     if (!m) return;
     await queueNotification({
       userId: m.user_id, type: 'business', link: '/orders',
-      title: m.left_until ? `${m.business} cancelled one period of your membership` : `${m.business} ended your membership`,
-      body: `${m.plan_name}. ${m.left_until ? `You are still a member until ${dayText(m.left_until)}. ` : ''}Ask the business about your payment.`,
+      ...membershipEndedNotice(m.business, m.plan_name, m.left_until),
     });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'membership end message failed');
@@ -186,11 +185,9 @@ export async function sendMembershipReminders(): Promise<{ started: number; remi
         (SELECT s.id FROM showrooms s WHERE s.business_id = m.business_id AND s.status = 'published' ORDER BY s.created_at DESC LIMIT 1) AS site`, [REMIND_DAYS_BEFORE]);
   let reminded = 0;
   for (const r of rows) {
-    const day = dayText(r.ends_at);
     try {
       await queueNotification({
-        userId: r.user_id, type: 'business', title: `Your membership ends on ${day}`,
-        body: `${r.plan_name} at ${r.business}. It does not renew by itself. To go on, pay for the next period before that day.`, link: r.site ? `/showrooms/${r.site}` : '/orders',
+        userId: r.user_id, type: 'business', ...membershipEndsNotice(r.business, r.plan_name, r.ends_at), link: r.site ? `/showrooms/${r.site}` : '/orders',
       });
       reminded += 1;
     } catch (err) {

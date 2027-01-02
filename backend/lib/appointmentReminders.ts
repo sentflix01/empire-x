@@ -18,7 +18,8 @@ import { emailLanguage, escapeHtml } from './emailText';
 import { appointmentReminderEmail } from './orderEmails';
 import { emitNotification } from '../socket';
 import { notifyUser as telegramNotify } from '../routes/telegram';
-import { BOOKING_TIME_ZONE } from './roomAvailability';
+import { saveNotice } from './notices';
+import { appointmentReminderNotice } from './orderNotices';
 
 export const REMINDER_HOURS_BEFORE = 24;
 const BOOKED = ['requested', 'awaiting_payment', 'payment_reported', 'paid', 'confirmed'];
@@ -43,10 +44,8 @@ export async function sendAppointmentReminders(now = new Date()): Promise<number
   for (const r of rows) {
     const biz = byId.get(r.business_id);
     const phoneShown = biz?.business_contact_phone && (biz.public_contact_fields ?? ['business_contact_phone']).includes('business_contact_phone');
-    const when = new Date(r.starts_at).toLocaleString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-    const title = `Reminder: ${r.product_title}`;
     // Who the visit is with, when the client chose or was given a person (Beauty audit F-003).
-    const text = `Your booking at ${biz?.business_name ?? 'the business'}${r.staff_name ? ` with ${r.staff_name}` : ''} is on ${when} (Addis Ababa time).`;
+    const reminder = appointmentReminderNotice({ ...r }, biz?.business_name ?? null, new Date(r.starts_at));
     try {
       if (r.buyer_email) {
         const email = appointmentReminderEmail(emailLanguage(r.buyer_language) ?? 'en', {
@@ -55,12 +54,8 @@ export async function sendAppointmentReminders(now = new Date()): Promise<number
         await sendCustomEmail(r.buyer_email, email.subject, email.html);
       }
       if (r.buyer_id) {
-        const { rows: [n] } = await pool.query(
-          `INSERT INTO notifications (user_id, type, title, body, link, is_read) VALUES ($1,'order',$2,$3,'/orders',false) RETURNING *`,
-          [r.buyer_id, title, text],
-        );
-        if (n) emitNotification(r.buyer_id, n as Record<string, unknown>);
-        await telegramNotify(r.buyer_id, `<b>${escapeHtml(title)}</b>\n${escapeHtml(text)}`).catch(() => undefined);
+        emitNotification(r.buyer_id, await saveNotice(pool, r.buyer_id, 'order', reminder, '/orders'));
+        await telegramNotify(r.buyer_id, `<b>${escapeHtml(reminder.title)}</b>\n${escapeHtml(reminder.body)}`).catch(() => undefined);
       }
     } catch (err) {
       logger.warn({ err: (err as Error).message, orderId: r.id }, 'appointment reminder delivery failed');

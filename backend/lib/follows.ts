@@ -16,6 +16,7 @@ import { displayNames } from './messaging';
 import { forgetPicks } from './locationSharing';
 import { invalidateCache } from '../middleware/cache';
 import { emitNotification, invalidateFollowerCache } from '../socket';
+import { type Notice, saveNotice, followRequestNotice, followAcceptedNotice } from './notices';
 
 /** Requests one person may have waiting at the same time. */
 export const MAX_WAITING_REQUESTS = 200;
@@ -116,7 +117,7 @@ export async function toggleFollow(me: string, owner: string): Promise<FollowOut
   });
   if (outcome.status === 'followed' || outcome.status === 'unfollowed') await followsChanged(owner);
   if (outcome.status === 'requested' && outcome.notify) {
-    void tell(owner, me, 'friend_request', (name) => `${name} asked to follow you`, '/friends#follow-requests');
+    void tell(owner, me, 'friend_request', followRequestNotice, '/friends#follow-requests');
   }
   return outcome;
 }
@@ -133,7 +134,7 @@ export async function acceptRequest(owner: string, requester: string): Promise<b
   });
   if (result.added) {
     await followsChanged(owner);
-    void tell(requester, owner, 'connection', (name) => `${name} accepted your follow request`, `/profile/${owner}?view=personal`);
+    void tell(requester, owner, 'connection', followAcceptedNotice, `/profile/${owner}?view=personal`);
   }
   return result.accepted;
 }
@@ -176,17 +177,13 @@ export async function purgeClosedFollowRequests(): Promise<{ deleted: number }> 
 }
 
 /** A notice in the app and by push. A failure is logged and never undoes the follow or request. */
-async function tell(to: string, about: string, type: string, title: (name: string) => string, link: string): Promise<void> {
+async function tell(to: string, about: string, type: string, write: (name: string | undefined) => Notice, link: string): Promise<void> {
   try {
-    const text = title((await displayNames([about])).get(about) || 'Someone');
-    const { rows: [notice] } = await pool.query(
-      `INSERT INTO notifications (user_id, type, title, body, link, is_read) VALUES ($1, $2, $3, '', $4, FALSE) RETURNING *`,
-      [to, type, text, link],
-    );
-    emitNotification(to, notice as Record<string, unknown>);
+    const n = write((await displayNames([about])).get(about));
+    emitNotification(to, await saveNotice(pool, to, type, n, link));
     // Loaded late: routes/push needs the web-push keys, which scripts and tests may not have.
     const { sendPushToUser } = require('../routes/push') as typeof import('../routes/push');
-    await sendPushToUser(to, text, '', link);
+    await sendPushToUser(to, n.title, n.body, link, n.am);
   } catch (err) {
     logger.warn({ err: (err as Error).message, type }, 'Follow notice failed');
   }

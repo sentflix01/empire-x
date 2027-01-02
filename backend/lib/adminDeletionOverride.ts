@@ -22,6 +22,8 @@
 import type { PoolClient } from 'pg';
 import { PAID_MEMBERSHIP_OF_BUYER_SQL } from './accountData';
 import { changeReservationStateInTransaction } from '../services/orderInventory';
+import { saveNotice } from './notices';
+import { accountClosedOrderNotice } from './orderNotices';
 
 type Queryable = Pick<PoolClient, 'query'>;
 
@@ -110,11 +112,7 @@ export async function cancelUnpaidOrdersForOverride(db: PoolClient, userId: stri
     if (!ids.includes(order.id)) continue;
     const other = order.role === 'seller' ? order.buyer_id : order.seller_id;
     if (!other || other === userId) continue;
-    await db.query(
-      `INSERT INTO notifications (user_id, type, title, body, link, is_read) VALUES ($1, 'order', $2, $3, '/orders', false)`,
-      [other, `Order cancelled: ${order.product_title ?? 'order'}`,
-        'This order was cancelled because the other account was closed. Nothing was paid on it.'],
-    );
+    await saveNotice(db, other, 'order', accountClosedOrderNotice(order), '/orders');
   }
   return ids;
 }

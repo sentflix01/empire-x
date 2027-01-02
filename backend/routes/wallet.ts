@@ -20,6 +20,7 @@ import { platformCollectionRetired } from '../middleware/platformCollectionRetir
 import { safeFrontendReturn, scriptString, urlUnder } from '../lib/sandboxPage';
 import crypto from 'crypto';
 import { isAdminWithMfa } from '../lib/adminMfa';
+import { withdrawalNotice } from '../lib/notices';
 
 const walletRetired = platformCollectionRetired('The wallet no longer accepts money. NodBusiness never holds funds; you can still withdraw an existing balance.');
 
@@ -134,7 +135,8 @@ router.post('/withdraw', requireAuth, requireIsolatedPaymentEnvironment, async (
   if (amount === null) { apiError.validationError(res, 'Enter an amount greater than 0 with at most 2 decimals'); return; }
   try {
     const { wallet } = await atomicWalletOp(req.user!.id, 'withdrawal', amount, `Withdrawal to ${bank_name ?? 'bank'} ${account_number ?? ''}`.trim(), null, { actor_id: req.user!.id, actor_email: req.user!.email, ip: req.ip, ua: req.get('user-agent') });
-    pool.query(`INSERT INTO notifications (user_id,type,title,body) SELECT id,'order','Withdrawal Request',$1 FROM users WHERE role='admin' LIMIT 1`, [`User ${req.user!.id} requested withdrawal of ${amount} ETB`]).catch(()=>undefined);
+    const n = withdrawalNotice(req.user!.id, amount);
+    pool.query(`INSERT INTO notifications (user_id,type,title,body,title_am,body_am) SELECT id,'order',$1,$2,$3,$4 FROM users WHERE role='admin' LIMIT 1`, [n.title, n.body, n.am.title, n.am.body]).catch(()=>undefined);
     res.json({ success: true, message: 'Withdrawal request submitted. Processing within 1-3 business days.', wallet });
   } catch (err) {
     if ((err as {code?:string}).code === 'INSUFFICIENT_BALANCE') { apiError.validationError(res, 'Insufficient balance'); return; }

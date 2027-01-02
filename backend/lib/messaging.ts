@@ -15,6 +15,7 @@ import pool from '../db/pool';
 import logger from './logger';
 import { isBlockedEitherWay, messageRefusal } from './socialGraph';
 import { PERSON_PROFILE_ORDER, personProfileJoin } from './personProfile';
+import { type Notice } from './notices';
 
 export { personProfileJoin, PERSON_PROFILE_ORDER };
 
@@ -217,18 +218,20 @@ export async function contextCard(
 
 const CONTEXT_ICON: Record<string, string> = { product: '🛍️', order: '📦', showroom: '🏪', quote: '📋' };
 
-/** The one-line summary shown in the chat list. */
-export function messagePreview(type: string, content: string): string {
-  if (type === 'image') return '📷 Photo';
-  if (type === 'file') return '📎 File';
-  if (type === 'product') return '🛍️ Product';
-  if (type === 'order_update') return '📦 Order update';
+const PREVIEW = {
+  en: { image: '📷 Photo', file: '📎 File', product: '🛍️ Product', order_update: '📦 Order update', shared: '📌 Shared item', order: 'Order: ', quote: 'Quote request: ' },
+  am: { image: '📷 ፎቶ', file: '📎 ፋይል', product: '🛍️ ምርት', order_update: '📦 የትዕዛዝ መረጃ', shared: '📌 የተጋራ ነገር', order: 'ትዕዛዝ፦ ', quote: 'የዋጋ ጥያቄ፦ ' },
+} as const;
+/** The one-line summary shown in the chat list (English) and in notifications (both languages). */
+export function messagePreview(type: string, content: string, lang: 'en' | 'am' = 'en'): string {
+  const words = PREVIEW[lang];
+  if (type === 'image' || type === 'file' || type === 'product' || type === 'order_update') return words[type];
   if (type === 'context') {
     try {
       const card = JSON.parse(content) as ContextCard;
-      const label = card.kind === 'order' ? `Order: ${card.title}` : card.kind === 'quote' ? `Quote request: ${card.title}` : card.title;
+      const label = card.kind === 'order' || card.kind === 'quote' ? `${words[card.kind]}${card.title}` : card.title;
       return `${CONTEXT_ICON[card.kind] ?? '📌'} ${label}`.slice(0, 200);
-    } catch { return '📌 Shared item'; }
+    } catch { return words.shared; }
   }
   return content.replace(/\s+/g, ' ').trim().slice(0, 200);
 }
@@ -273,13 +276,13 @@ export function isSafeAttachmentUrl(value: string): boolean {
  * the logs) but never fail the send.
  */
 export async function insertMessageNotifications(
-  recipients: string[], title: string, body: string, link: string, type: 'message' | 'inquiry' = 'message',
+  recipients: string[], n: Notice, link: string, type: 'message' | 'inquiry' = 'message',
 ): Promise<Array<Record<string, unknown>>> {
   if (!recipients.length) return [];
-  const values = recipients.map((_, i) => `($${i * 4 + 1}, '${type}', $${i * 4 + 2}, $${i * 4 + 3}, $${i * 4 + 4}, FALSE)`).join(',');
-  const params = recipients.flatMap((rid) => [rid, title.slice(0, 200), body.slice(0, 500), link]);
+  const values = recipients.map((_, i) => `($${i * 6 + 1}, '${type}', $${i * 6 + 2}, $${i * 6 + 3}, $${i * 6 + 4}, FALSE, $${i * 6 + 5}, $${i * 6 + 6})`).join(',');
+  const params = recipients.flatMap((rid) => [rid, n.title.slice(0, 200), n.body.slice(0, 500), link, n.am.title.slice(0, 200), n.am.body.slice(0, 500)]);
   try {
-    const { rows } = await pool.query(`INSERT INTO notifications (user_id, type, title, body, link, is_read) VALUES ${values} RETURNING *`, params);
+    const { rows } = await pool.query(`INSERT INTO notifications (user_id, type, title, body, link, is_read, title_am, body_am) VALUES ${values} RETURNING *`, params);
     return rows as Array<Record<string, unknown>>;
   } catch (err) {
     logger.error({ err: (err as Error).message, recipients: recipients.length }, 'message notification insert failed');

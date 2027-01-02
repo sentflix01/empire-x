@@ -29,6 +29,7 @@ import { invalidateUserCache } from '../middleware/auth';
 import { emitNotification } from '../socket';
 import { sendCustomEmail } from '../utils/mailer';
 import { restoreSite, siteListChanged } from './moderation';
+import { APPEALED, type Notice, type NoticeText, saveNotice, appealReceivedNotice, appealDecidedNotice } from './notices';
 
 type Queryable = Pick<PoolClient, 'query'>;
 
@@ -140,16 +141,9 @@ export async function listMyDecisions(userId: string): Promise<MyDecision[]> {
 
 // ── Notifications ────────────────────────────────────────────────────────────
 
-const ACTION_TEXT: Record<string, string> = {
-  remove_content: 'the removal of your content', warn: 'the warning you received', ban: 'the suspension of your account',
-};
-
-async function notifyInApp(db: Queryable, userId: string, title: string, body: string): Promise<void> {
-  const { rows: [row] } = await db.query(
-    `INSERT INTO notifications (user_id, type, title, body, link) VALUES ($1, 'moderation', $2, $3, '/account/standing') RETURNING *`,
-    [userId, title.slice(0, 200), body.slice(0, 1000)],
-  );
-  if (row) emitNotification(userId, row as Record<string, unknown>);
+async function notifyInApp(db: Queryable, userId: string, n: Notice): Promise<void> {
+  const cut = (text: NoticeText) => ({ title: text.title.slice(0, 200), body: text.body.slice(0, 1000) });
+  emitNotification(userId, await saveNotice(db, userId, 'moderation', { ...cut(n), am: cut(n.am) }, '/account/standing'));
 }
 
 /** Best-effort email; a failed send never fails the appeal. */
@@ -212,8 +206,7 @@ export async function submitAppeal(appellant: Appellant, decisionId: string, sta
     if (!created) throw new AppealError(409, 'This decision has already been appealed. Each decision can be appealed once.', 'APPEAL_EXISTS');
     appeal = created;
     await client.query('UPDATE moderation_decisions SET appeal_pending = TRUE WHERE id = $1', [decisionId]);
-    await notifyInApp(client, appellant.id, 'We received your appeal',
-      `Where possible, a person who did not make the first decision will review your appeal against ${ACTION_TEXT[action]}. We aim to reply within 14 days.`);
+    await notifyInApp(client, appellant.id, appealReceivedNotice(action));
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);
@@ -227,7 +220,7 @@ export async function submitAppeal(appellant: Appellant, decisionId: string, sta
   });
   if (appellant.is_banned) {
     sendAppealEmail(appellant.email, 'We received your appeal', [
-      `We received your appeal against ${ACTION_TEXT[action]}.`,
+      `We received your appeal against ${APPEALED[action]?.[0]}.`,
       'Where possible, a person who did not make the first decision will review it. We aim to reply within 14 days and will email you the outcome.',
     ]);
   }
@@ -553,14 +546,10 @@ export async function decideAppeal(appealId: string, outcomeInput: unknown, note
     );
     if (row.appellant_user_id) {
       appellant = { id: String(row.appellant_user_id), email: String(row.appellant_email), was_banned: Boolean(row.appellant_banned) };
-      const title = outcome === 'reversed' ? 'Your appeal was successful' : 'Your appeal was reviewed: the decision stands';
-      const change = outcome === 'reversed'
-        ? (action === 'remove_content' ? (String(row.target_type) === 'product' ? 'Your listing is back as a draft; publish it again when it is ready.'
-          : String(row.target_type) === 'showroom' ? 'Your website is back as it was before it was taken down.' : 'Your content is visible again.')
-          : action === 'ban' ? (banLifted ? 'Your account is active again; you can sign in.' : 'Another suspension on your account still applies.')
-            : 'The warning has been withdrawn.')
-        : 'We looked at it again and the decision stays in place.';
-      await notifyInApp(client, appellant.id, title, `${change} Reviewer's note: ${note}`);
+      const change = outcome !== 'reversed' ? 'stands'
+        : action === 'remove_content' ? (String(row.target_type) === 'product' ? 'listing' : String(row.target_type) === 'showroom' ? 'website' : 'content')
+          : action === 'ban' ? (banLifted ? 'active' : 'otherBan') : 'warning';
+      await notifyInApp(client, appellant.id, appealDecidedNotice(change, note));
     }
     await client.query('COMMIT');
     result = { appeal: updated, restored, ban_lifted: banLifted, same_reviewer: rule.same_reviewer };
