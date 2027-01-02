@@ -461,7 +461,7 @@ export default function ProfilePeek({
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    <UserIcon className="w-3 h-3" /> Personal
+                    <UserIcon className="w-3 h-3" /> {t('profile.personalTab')}
                   </button>
                   <button
                     onClick={() => setPeekView("business")}
@@ -472,7 +472,7 @@ export default function ProfilePeek({
                     }`}
                     style={peekView === "business" ? { backgroundColor: fillForWhiteText(themeColor) } : {}}
                   >
-                    <Store className="w-3 h-3" /> Business
+                    <Store className="w-3 h-3" /> {t('profile.businessTab')}
                   </button>
                 </div>
               )}

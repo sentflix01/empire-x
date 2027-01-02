@@ -331,7 +331,7 @@ function Profile() {
                       className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all"
                       style={view === 'personal' ? { background: IDENTITY.personal.css, color: 'white' } : { color: token.muted }}
                     >
-                      <User className="w-3 h-3" /> Personal
+                      <User className="w-3 h-3" /> {t('profile.personalTab')}
                     </button>
                     <button
                       onClick={() => view !== 'business' && handleFlip()}
@@ -339,7 +339,7 @@ function Profile() {
                       className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all"
                       style={view === 'business' ? { background: IDENTITY.business.css, color: 'white' } : { color: token.muted }}
                     >
-                      <Store className="w-3 h-3" /> Business
+                      <Store className="w-3 h-3" /> {t('profile.businessTab')}
                     </button>
                   </div>
                 )}
@@ -357,7 +357,7 @@ function Profile() {
                     )}
                     <Button size="sm" className="rounded-full h-8" disabled={chat.busy}
                       onClick={() => void chat.start({ userId: profile.user_id })}>
-                      <MessageCircle className="w-3 h-3 mr-1" aria-hidden="true" /> Message
+                      <MessageCircle className="w-3 h-3 mr-1" aria-hidden="true" /> {t('profile.message')}
                     </Button>
                   </div>
                 )}
