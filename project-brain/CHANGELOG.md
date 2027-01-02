@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2027-01-02 — Build plan for connecting companies through their own API
+
+- `docs/product/CONNECTED_BUSINESS_PLAN.md` checked against today's code and extended with a seven-step build plan for the
+  pilot, pass marks, domain proof, refresh rules and five new questions for the owner. Plan only: no code changed.
+
 ## 2027-01-02 — Posts and About, certificates and the readiness checklist in Amharic
 
 - The 64 texts added with these screens, and 16 others on the same screens (the page guides, Skills, Education and so on), are approved in `language/amharic.xlsx`. A test fails when one is missing. A native speaker should read them.

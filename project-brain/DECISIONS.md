@@ -3951,6 +3951,13 @@ items in the open list until confirmed.
 - **Options rejected:** live site in a frame; copying or scraping sites; browser calls to the company; push-only API;
   listing brands without their agreement. Reasons and sources: `docs/product/CONNECTED_BUSINESS_PLAN.md` §3 and §14.
 - **How to reverse:** nothing to undo in code; mark the plan as withdrawn.
+- **Update 2027-01-02 (build plan, Proposed, owner to confirm):** the owner asked for the API plan again, so the existing
+  plan was checked against the code and §12 became a build plan of seven steps. Proposed: only step 1 (developer guide)
+  before there is a pilot company; refresh every 60 minutes, 15 at the fastest (was 5); one storage for the feed and
+  websites, with the old per-section Studio sources kept but not developed; domain proof by a DNS record checked daily;
+  setup kept 90 days after an agreement ends. Found: the address and size protection and the Enterprise switch are
+  already built. Rejected: refresh every 5 minutes (our free job runs every 15); building all steps with an invented
+  company first. To reverse: restore the earlier §11 to §13; no code changed.
 
 ### 2026-12-22 — Premium's external API data is "coming soon" until visitors can see it
 
