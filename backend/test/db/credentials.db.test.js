@@ -68,7 +68,10 @@ it('changes and removes only the person\'s own; an admin may remove a false one 
   await request(app).delete(url).set(as(other)).expect(404);
   const changed = await request(app).put(url).set(as(owner)).send({ kind: 'certificate', name: 'Level 3', issuer: 'College' }).expect(200);
   expect(changed.body).toMatchObject({ id, name: 'Level 3', issued_year: null, link: null, expired: false });
-  await request(app).delete(url).set(as(admin)).expect(204);
+  await request(app).delete(url).set(as(admin)).expect(422);
+  await request(app).delete(url).set(as(admin)).send({ reason: 'The college has no such course' }).expect(204);
+  const { rows: told } = await pool.query('SELECT body FROM notifications WHERE user_id=$1', [owner.id]);
+  expect(told).toEqual([{ body: 'Nodbusiness removed "Level 3". Reason: The college has no such course' }]);
   expect((await list(owner)).body).toEqual([]);
   await new Promise((r) => { setTimeout(r, 200); });
   const { rows } = await pool.query("SELECT 1 FROM audit_logs WHERE action='admin.override' AND actor_id=$1 AND entity_id=$2", [admin.id, id]);

@@ -9355,5 +9355,42 @@
     "confirmEmail": "Confirm email",
     "changeEmail": "Use another email",
     "emailAdded": "Email added. You can now sign in with it too."
+  },
+  "rewards": {
+    "title": "Earned on Nodbusiness",
+    "note": "From completed orders and customer reviews here. Nobody can buy or type these in.",
+    "first10": "First 10 customers",
+    "customers": "{{n}} customers",
+    "short": "{{n}}+ customers",
+    "highlyRated": "Highly rated",
+    "customersRule": "At least {{n}} different customers completed an order.",
+    "ratedRule": "An average of {{average}} or more, from at least {{reviews}} customer reviews.",
+    "open": "Earned rewards: {{rewards}}. See how they are earned",
+    "onlyYou": "Only you can see what follows.",
+    "onlyAdmins": "Only the owner and admins can see what follows.",
+    "nextCustomers": "{{n}} of {{goal}} customers for the next reward",
+    "nextReviews": "{{n}} of {{goal}} reviews for Highly rated",
+    "nextAverage": "Your average is {{average}}. Highly rated needs {{goal}}.",
+    "daily": "Counted once a day. Each customer with an account counts once. Refunded and cancelled orders do not count.",
+    "notCounted": "Not counted yet. We count once a day.",
+    "remove": "Remove",
+    "removeItem": "Remove reward: {{name}}",
+    "giveBack": "Give back",
+    "giveBackItem": {
+      "customers": "Give back the customers reward",
+      "rating": "Give back Highly rated"
+    },
+    "removed": {
+      "customers": "Nodbusiness removed the customers reward.",
+      "rating": "Nodbusiness removed Highly rated."
+    },
+    "loadFailed": "Could not load the numbers. Try again later.",
+    "changeFailed": "Could not change the reward. Try again."
+  },
+  "adminRemove": {
+    "reason": "Reason",
+    "hint": "The person gets this reason in a notification.",
+    "short": "Write at least 5 characters.",
+    "failed": "Could not remove it. Try again."
   }
 }

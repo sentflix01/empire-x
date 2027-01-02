@@ -1,5 +1,13 @@
 # Project Brain Changelog
 
+## 2027-01-02 — Rewards a business earns
+
+- Businesses earn First 10, 50 and 100 customers, and Highly rated, from completed orders and reviews (`migrate154`, `backend/lib/businessRewards.ts`,
+  daily job `business-rewards`). They show on the business card and under About. See DECISIONS 2027-01-02 "Rewards a business earns".
+- Admins can take a reward away or give it back, and remove a false certificate, on the profile itself. The owner gets the reason.
+- The new lines are in the translation workbooks and show in English until their Amharic is approved. The two notifications have Amharic; a native
+  speaker should read it.
+
 ## 2027-01-02 — The weekly website report email has its symbols back
 
 - Its subject and text showed `?` and `??` where 🩺, —, ·, ✓ and → belong, since the file was once saved in the wrong encoding. The

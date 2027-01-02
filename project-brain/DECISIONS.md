@@ -6010,11 +6010,35 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   license is needed to trade. Which work needs its own permit was not confirmed from an official text, so the list only says to ask the
   trade office. A lawyer should read the wording.
 - **Also fixed:** About showed empty lines for education and no company for experience, because it read other field names than the form saves.
-- **Known gap:** an admin can remove a false certificate only through the API; there is no button for it yet.
+- **Known gap:** an admin can remove a false certificate only through the API; there is no button for it yet. (Closed 2 Jan 2027, next entry.)
 - **Not included (step 3, not approved):** certificates checked by Nodbusiness, and earned rewards.
 - **How to reverse:** revert the change; `DROP TABLE owner_credentials` once nobody needs the entries.
 - **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/backend/API.md`, `docs/legal/PRIVACY_POLICY.md`. Tests:
   `backend/test/db/credentials.db.test.js`, `frontend-next/test/profile/credentials.test.tsx`.
+
+### 2027-01-02 — Rewards a business earns
+
+- **Status:** Accepted (owner, 2 Jan 2027: the plan with the rules below, then "Build step 3A"). Points marked *Proposed* are for the owner to confirm.
+- **Decision owner:** Project owner
+- **Problem:** certificates and awards are the person's own word. The owner wanted rewards that Nodbusiness itself can stand behind.
+- **Decision:**
+  1. A business, not a person, earns: **First 10 customers**, **50 customers**, **100 customers** (that many different customers with a completed
+     order), and **Highly rated** (average of 4.8 or more, from at least 10 reviews).
+  2. Nobody can type them in, buy them or ask for them. They are counted once a day (job `business-rewards`) and go away when the numbers drop.
+  3. Each customer counts once. The owner, seed and demo accounts, and orders that are not completed now (refunded, cancelled) do not count.
+  4. They show on the business card and under About, My Businesses, with the rule. Only the owner and admins see the numbers and the progress.
+  5. An admin can take a reward away or give it back, and remove a false certificate. A reason is required and the owner gets it.
+  6. *Proposed:* guests do not count, because nothing tells two guests apart.
+  7. *Proposed:* the card shows one short text (the customer level, or else Highly rated) in the row of the stars, so every card keeps one height.
+- **Known limits:** friends can still place fake orders; an admin can only remove the reward afterwards. A class, school place or gift card that stays
+  "paid" and never becomes "completed" does not count, the same as for reviews.
+- **Rejected for now:** rewards for fast replies and on-time delivery (Airbnb and Etsy have them): we do not record who cancelled an order, and have no
+  reliable record of on-time delivery. A "Verified business" badge: it would say more than we checked.
+- **Sources (read 2 Jan 2027):** https://www.airbnb.com/help/article/829 (4.8), https://help.etsy.com/hc/en-us/articles/4403058372503 (4.8, a minimum of orders).
+- **Not included (step 3B, not approved):** certificates and licenses checked by Nodbusiness; a lawyer first (DECISIONS 2026-12-31).
+- **How to reverse:** revert the change; the header of `backend/db/migrate154.js` has the database steps. Counts can be made again from the orders.
+- **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/backend/API.md`. Tests: `backend/test/db/businessRewards.db.test.js`,
+  `frontend-next/test/profile/rewards.test.tsx`.
 
 ### 2027-01-02 — No Vercel previews for automated branches
 

@@ -1,6 +1,6 @@
 # Nodbusiness — Entity Relationship Diagram (ERD)
 
-> Last updated: 2027-01-01
+> Last updated: 2027-01-02
 > Database conventions and useful queries live in `docs/backend/DATABASE.md`.
 > The diagram shows the main relationships; the **complete table inventory**
 > below lists all 97 tables created by `backend/db/migrate*.js` (through
@@ -141,6 +141,7 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 | `business_payment_accounts` | `migrate56.js` | `businesses` |
 | `business_details` | `migrate147.js` | `businesses` |
 | `business_notices` | `migrate149.js` | `businesses` |
+| `business_rewards` | `migrate154.js` | `businesses` |
 | `business_subscriptions` | `migrate37.js` | `businesses` |
 | `subscription_payments` | `migrate63.js` | `businesses`, `showrooms`, `users` |
 | `business_subscription_notices` | `migrate49.js` | — |

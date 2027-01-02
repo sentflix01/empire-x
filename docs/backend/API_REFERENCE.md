@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **626** across **75** mounted modules · Generated: 2027-01-02
+> Endpoints: **628** across **76** mounted modules · Generated: 2027-01-02
 
 | Legend | Meaning |
 |---|---|
@@ -31,6 +31,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`businessDetails`](#businessdetails--contact-links-legal-details-and-the-return) (2)
 - [`businesses`](#businesses--businesses) (16)
 - [`businessReviews`](#businessreviews--reviews-of-a-business-by-verified-customers) (5)
+- [`businessRewards`](#businessrewards--the-numbers-behind-a-businesss-rewards-decisions-2027-01-02) (2)
 - [`businessRooms`](#businessrooms--a-businesss-room-types-and-its-bookings-calendar) (5)
 - [`businessTours`](#businesstours--a-businesss-tours-and-their-departure-dates) (7)
 - [`businessWebhooks`](#businesswebhooks--business-webhook-management) (4)
@@ -280,6 +281,13 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `DELETE` | `/api/businesses/:businessId/reviews/:reviewId` | 🔒 auth | routes/businessReviews.ts:166 |
 | `PUT` | `/api/businesses/:businessId/reviews/:reviewId/status` | 👑 admin | routes/businessReviews.ts:184 |
 
+## businessRewards — the numbers behind a business's rewards (DECISIONS 2027-01-02).
+
+| Method | Path | Auth | Source |
+|---|---|---|---|
+| `GET` | `/api/businesses/:businessId/rewards/` | 🔒 auth | routes/businessRewards.ts:28 |
+| `PUT` | `/api/businesses/:businessId/rewards/:kind` | 👑 admin | routes/businessRewards.ts:42 |
+
 ## businessRooms — a business's room types and its bookings calendar.
 
 | Method | Path | Auth | Source |
@@ -343,10 +351,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/credentials/` | 🔒 auth | routes/credentials.ts:29 |
-| `POST` | `/api/credentials/` | 🔒 auth | routes/credentials.ts:44 |
-| `PUT` | `/api/credentials/:id` | 🔒 auth | routes/credentials.ts:54 |
-| `DELETE` | `/api/credentials/:id` | 🔒 auth | routes/credentials.ts:64 |
+| `GET` | `/api/credentials/` | 🔒 auth | routes/credentials.ts:33 |
+| `POST` | `/api/credentials/` | 🔒 auth | routes/credentials.ts:48 |
+| `PUT` | `/api/credentials/:id` | 🔒 auth | routes/credentials.ts:58 |
+| `DELETE` | `/api/credentials/:id` | 🔒 auth | routes/credentials.ts:68 |
 
 ## delivery — delivery
 
@@ -572,14 +580,14 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/readyz` | 🌐 public | index.ts:133 |
 | `GET` | `/api/health` | ⚪ optional | index.ts:351 |
 | `GET` | `/health` | ⚪ optional | index.ts:351 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:437 |
-| `GET` | `/metrics` | 👑 admin | index.ts:437 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:438 |
+| `GET` | `/metrics` | 👑 admin | index.ts:438 |
 
 ## internalJobs — run scheduled jobs on request.
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:130 |
+| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:133 |
 
 ## locations — Live GPS location for Enterprise businesses
 

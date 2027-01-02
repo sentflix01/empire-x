@@ -14,7 +14,7 @@ const hasPersonAbout = (profile: UserProfile) => Boolean(profile.bio || profile.
   || [profile.skills, profile.experience, profile.education].some((raw) => jsonList(raw).length));
 
 /** What a person wrote about themselves, with their certificates and awards: the About of the Personal profile, and "About me" on the Business one. */
-export default function PersonAbout({ profile, signedIn, isOwner }: { profile: UserProfile; signedIn: boolean; isOwner: boolean }) {
+export default function PersonAbout({ profile, signedIn, isOwner, isAdmin = false }: { profile: UserProfile; signedIn: boolean; isOwner: boolean; isAdmin?: boolean }) {
   const { t } = useTranslation();
   const [credentials, setCredentials] = useState<Credential[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -95,7 +95,7 @@ export default function PersonAbout({ profile, signedIn, isOwner }: { profile: U
           </div>
         </div>
       )}
-      {credentials && <Credentials list={credentials} isOwner={isOwner} onChange={setCredentials} />}
+      {credentials && <Credentials list={credentials} isOwner={isOwner} isAdmin={isAdmin} onChange={setCredentials} />}
       {failed && <p role="alert" className="text-sm text-destructive">{t('credentials.loadFailed')}</p>}
       {!hasPersonAbout(profile) && (isOwner || (credentials?.length === 0)) && (
         <p className="py-8 text-center text-sm text-muted-foreground">{t(isOwner ? 'profile.aboutEmptyOwner' : 'profile.aboutEmpty')}</p>

@@ -27,4 +27,5 @@ export async function fetchCredentials(userId: string): Promise<Credential[]> {
 }
 export const saveCredential = async (form: CredentialForm, id?: string): Promise<Credential> =>
   (id ? await client.put<Credential>(one(id), form) : await client.post<Credential>(PATH, form)).data;
-export const deleteCredential = async (id: string) => { await client.delete(one(id)); };
+/** reason: only when an admin removes someone else's; the person gets it. */
+export const deleteCredential = async (id: string, reason?: string) => { await client.delete(one(id), reason ? { data: { reason } } : undefined); };

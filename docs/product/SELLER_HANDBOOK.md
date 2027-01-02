@@ -4,7 +4,7 @@
 > This handbook is the basis for seller onboarding emails, help articles, and workshop content.
 > Ethiopian context is included as a reference for the launch market — the guide applies globally.
 > Last reviewed: 2026-12-23. The project does not own nodbusiness.app yet; use the deployed frontend URL (https://nodbusiness.vercel.app).
-> Last updated: 2027-01-01 (certificates, awards and the Ready for customers list added 2027-01-01; Posts and About on the business profile added 2027-01-01; one notification about the map location added 2027-01-01; business type reminder added 2026-12-31; map location reminder added 2026-12-31; Profile and My business split 2026-12-29; My business number added 2026-12-28; My business added 2026-12-23; Payment alerts and Showroom Analytics updated 2026-12-22; Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
+> Last updated: 2027-01-02 (earned rewards added 2027-01-02; certificates, awards and the Ready for customers list added 2027-01-01; Posts and About on the business profile added 2027-01-01; one notification about the map location added 2027-01-01; business type reminder added 2026-12-31; map location reminder added 2026-12-31; Profile and My business split 2026-12-29; My business number added 2026-12-28; My business added 2026-12-23; Payment alerts and Showroom Analytics updated 2026-12-22; Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
 
 ---
 
@@ -123,6 +123,18 @@ each shop opens its own contact, hours, legal details, return policy and reviews
 **Certificates and awards.** Under **About**, then **About me** (or **About** on Personal), tap **Add** next to Certificates or Awards. Write the name and who
 gave it; the year, last day, number and link are optional. People with an account can see them, with a line that Nodbusiness has not checked
 them. After its last day a certificate shows as expired. Add only what is true, and never an ID card or passport number.
+
+**Earned on Nodbusiness.** A shop earns these from real orders and reviews. You cannot type them in, buy them or ask for them:
+
+| Reward | How a shop earns it |
+|---|---|
+| First 10 customers, 50 customers, 100 customers | That many different customers with a completed order |
+| Highly rated | An average of 4.8 or more, from at least 10 customer reviews |
+
+They show on the shop's card and under **About**, **My Businesses**, where only you also see how far the next one is. We count once a day. Each customer
+with an account counts once; your own orders, guests without an account, and refunded or cancelled orders do not count. So mark an order
+**completed** when it is done. Highly rated goes away when the average drops. Nodbusiness can remove a reward, for example after fake orders; you
+get a message with the reason.
 
 **Ready for customers.** At the top of **About me** you see a list of what each shop still misses, for example its opening hours or a trade license
 that ends within 30 days. Tap a line to fill it in. Only you see this list. It is a reminder, not legal advice: some work needs its own

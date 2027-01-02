@@ -27,6 +27,7 @@ function all(who: string): Notice[] {
     ...people.flatMap((p) => [g.planEndsSoonNotice(p, true, at, true), g.planEndsSoonNotice(p, false, at, false), g.movedToFreeNotice(p, true), g.movedToFreeNotice(p, false)]),
     g.membershipEndedNotice(who, who, at), g.membershipEndedNotice(who, who, null), g.membershipEndsNotice(who, who, at), g.availableNowNotice(who, who), g.availableNowNotice(who, null), g.someoneWaitingNotice(who),
     g.emailAddedNotice(who), g.withdrawalNotice(who, 900), g.reportClosedNotice(true), g.reportClosedNotice(false), g.siteRestoredNotice(true, who), g.siteRestoredNotice(false, who),
+    g.rewardNotice(who, 'customers', who), g.rewardNotice(null, 'rating', null), g.credentialRemovedNotice(who, who),
     ...['post', 'listing', 'comment', 'message', 'review', 'website', 'account'].flatMap((label) => [...['remove_content', 'warn', 'ban'].map((a) => g.decisionNotice(a, label, who, { en: '', am: g.APPEAL_HINT_AM })), ...['dismiss', 'remove_content', 'warn', 'ban'].map((a) => g.reportOutcomeNotice(label, a))]),
     ...['remove_content', 'warn', 'ban'].map((a) => g.appealReceivedNotice(a)), ...(Object.keys(g.APPEAL_CHANGES) as Array<keyof typeof g.APPEAL_CHANGES>).map((c) => g.appealDecidedNotice(c, who)),
     o.newRequestNotice({ item: who, requested: who, quantity: 2, buyer: who, listed: who, terms: { details: null, unit: null, deliveries: null } }), o.newRequestNotice({ item: who, requested: who, quantity: 2, buyer: who, listed: null, terms: { details: farm, unit: 'litre', deliveries: 14 } }),

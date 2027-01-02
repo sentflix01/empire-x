@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** 2026-12-28
+> **Last updated:** 2027-01-02
 > **Status:** Current — describes the workflows in `.github/workflows/`.
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
@@ -229,7 +229,7 @@ File: `.github/workflows/scheduled-jobs.yml`
 Runs every 15 minutes, plus a daily run at 01:23 UTC (and on manual dispatch, choosing the
 `frequent` or `daily` set). Calls `POST /api/internal/jobs/:name` on the backend: every 15
 minutes direct-order expiry, subscription lifecycle, cleanups, business deletions and alert
-checks; daily the database backup and showroom digests (job list:
+checks; daily the database backup, showroom digests and business rewards (job list:
 [API.md](../backend/API.md#post-apiinternaljobsname)). Each set has its own concurrency group.
 A `409` (the previous run still holds its lease) shows as a warning annotation, and fails the
 run once that job has been running for over an hour. Needs the `JOBS_SECRET`
