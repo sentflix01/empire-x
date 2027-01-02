@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2027-01-02 — Plan dates in Addis Ababa time
+
+- The English notifications and emails about a plan name its last day in Addis Ababa, like the Amharic. They used the server's day,
+  one day early for a plan that ends between midnight and 3 am. Dates are written "13 January 2027" (`enDay`, `backend/lib/notices.ts`).
+- The notification and email about a date request say "for an event" or "for an engagement", not "for a other" or "for a engagement".
+
 ## 2027-01-02 — Posts and About, certificates and the readiness checklist in Amharic
 
 - The 64 texts added with these screens, and 16 others on the same screens (the page guides, Skills, Education and so on), are approved in `language/amharic.xlsx`. A test fails when one is missing. A native speaker should read them.

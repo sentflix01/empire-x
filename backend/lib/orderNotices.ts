@@ -3,7 +3,7 @@
  * The names the server gives an order ("Quote: …", dates) are in Amharic too: amharicTitle. The emails about the same
  * events: lib/orderEmails.ts (customers) and lib/sellerEmails.ts (sellers).
  */
-import { EVENTS, amDate, amWhen, amharicTitle, title, type Order } from './orderEmails';
+import { EVENTS, eventEn, amDate, amWhen, amharicTitle, title, type Order } from './orderEmails';
 import { amharicBudget, amharicWord, orderDetails, type Filled } from './orderDetails';
 import { amDay, notice } from './notices';
 import { BOOKING_TIME_ZONE } from './roomAvailability';
@@ -54,7 +54,7 @@ export const newDateRequestNotice = (p: { kind: 'catering' | 'event'; what: stri
   const [day, what] = [amDate(p.day), EVENTS[p.what] ?? p.what];
   return p.kind === 'catering'
     ? notice(`Catering request: ${p.day}`, `${p.buyer} asks for catering for ${guests}. Set the price to reply.`, `የምግብ ዝግጅት ጥያቄ፦ ${day}`, `${p.buyer} ለ${p.guests} እንግዳ የምግብ ዝግጅት ጠይቀዋል። መልስ ለመስጠት ዋጋውን ያስገቡ።`)
-    : notice(`Date request: ${p.what}, ${p.day}`, `${p.buyer} asks about ${p.day} for a ${p.what.toLowerCase()} with ${guests}. Set the price to reply.`, `የቀን ጥያቄ፦ ${what}፣ ${day}`, `${p.buyer} ስለ ዝግጅት ቀን ጠይቀዋል፦ ${what}፣ ${day}፣ ${p.guests} እንግዳ። መልስ ለመስጠት ዋጋውን ያስገቡ።`);
+    : notice(`Date request: ${p.what}, ${p.day}`, `${p.buyer} asks about ${p.day} for ${eventEn(p.what)} with ${guests}. Set the price to reply.`, `የቀን ጥያቄ፦ ${what}፣ ${day}`, `${p.buyer} ስለ ዝግጅት ቀን ጠይቀዋል፦ ${what}፣ ${day}፣ ${p.guests} እንግዳ። መልስ ለመስጠት ዋጋውን ያስገቡ።`);
 };
 
 export const newQuoteNotice = (p: { service: string; buyer: string; filled: Filled; budget: string | null; neededBy: string | null }) => {
