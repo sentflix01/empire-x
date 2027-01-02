@@ -970,6 +970,14 @@
   },
   "profile": {
     "businessesHeading": "ንግዶች",
+    "seeFullPage": "ሙሉ ገጹን ይመልከቱ",
+    "aboutMe": "ስለ እኔ",
+    "aboutOwner": "ስለ ባለቤቱ",
+    "onlyYouSee": "ይህን ንግድ አሁን ማየት የሚችሉት እርስዎ ብቻ ነዎት።",
+    "onlyMembersSee": "ይህን ንግድ ማየት የሚችሉት ወደ Nodbusiness የገቡ ሰዎች ብቻ ናቸው።",
+    "identityChecked": "Nodbusiness የዚህን ሰው ማንነት አረጋግጧል። የንግዶቹን ትክክለኛነት ግን አላረጋገጠም።",
+    "aboutEmptyOwner": "እስካሁን ምንም የለም። ክህሎቶችዎን፣ የሥራ ልምድዎን እና ትምህርትዎን ለማከል “ግል” ላይ ሆነው “አርም”ን ይንኩ።",
+    "aboutEmpty": "እስካሁን ምንም የለም።",
     "linkedBusinessUnavailable": "በዚህ ሊንክ ያለው ንግድ አሁን አይገኝም።",
     "notFound": "መገለጫ አልተገኘም",
     "notFoundSubtitle": "ይህ ተጠቃሚ መገለጫ ገና አልቀረፀም።",
@@ -1049,10 +1057,21 @@
     "connections_other": "ግንኙነቶች",
     "followers_one": "ተከታይ",
     "followers_other": "ተከታዮች",
+    "tab": {
+      "posts": "ፖስቶች",
+      "about": "መረጃ"
+    },
+    "about": "መግለጫ",
+    "headline": "የሙያ መግለጫ",
+    "location": "አካባቢ",
+    "skills": "ክህሎቶች",
+    "experience": "የሥራ ልምድ",
+    "education": "ትምህርት",
     "viewSite": "ድረ-ገጹን ይመልከቱ",
     "rooms": "ክፍሎች",
     "getInTouch": "ያግኙን",
-    "poweredBy": "የቀረበው በ፦"
+    "poweredBy": "የቀረበው በ፦",
+    "allBusinesses": "ሁሉም ንግዶች"
   },
   "orders": {
     "title": "ትዕዛዞች",
@@ -2208,6 +2227,10 @@
     "seeWhy": "ምክንያቱን ይመልከቱ"
   },
   "editProfile": {
+    "add": "አክል",
+    "removeItem": "{{item}}ን አስወግድ",
+    "awardNamePlaceholder": "ለምሳሌ፦ የ2015 ምርጥ ጀማሪ ንግድ",
+    "awardIssuerPlaceholder": "ለምሳሌ፦ የንግድ ምክር ቤት",
     "businessSaved": "የንግድ መገለጫው ተቀምጧል ✓"
   },
   "checkout": {
@@ -2761,8 +2784,13 @@
       "profileViewToggle": {
         "title": "ዕይታ ቀያሪ"
       },
+      "profilePersonalTab": {
+        "title": "ፖስቶች እና መረጃ",
+        "description": "“ፖስቶች” ያጋሯቸው ናቸው። “መረጃ” ስለ ራስዎ የጻፉት ነው።"
+      },
       "profileBusinessTab": {
-        "title": "ስራ ፕሮፋይል"
+        "title": "ስራ ፕሮፋይል",
+        "description": "“ፖስቶች” እያንዳንዱን ንግድ ሰዎች በንግድ ገጽ ላይ እንደሚያዩት ያሳያል። ሙሉ ገጹን ለመክፈት አንዱን ይንኩ። “መረጃ” ስለ እርስዎ እና ስለ እያንዳንዱ ንግድ ይገልጻል።"
       },
       "profileEditBtn": {
         "title": "ፕሮፋይልዎን ያርትዑ"
@@ -3596,6 +3624,76 @@
     "delete": "መለያን ሰርዝ",
     "deleteHint": "የግል መረጃዎን እና ሱቅዎን ያስወግዱ። የትዕዛዝ እና የክፍያ መዝገቦች ለሂሳብ አያያዝ ይቀመጣሉ።",
     "updated": "መጨረሻ የተሻሻለው፦ {{date}}"
+  },
+  "credentials": {
+    "certificates": "የምስክር ወረቀቶች",
+    "awards": "ሽልማቶች",
+    "notChecked": "የመለያው ባለቤት የጨመረው ነው። Nodbusiness አላረጋገጠውም።",
+    "empty": {
+      "certificate": "ያገኟቸው የሥልጠና፣ የፈተና ወይም የሙያ ማስረጃዎች። መለያ ያላቸው ሰዎች ሊያዩአቸው ይችላሉ።",
+      "award": "ለእርስዎ ወይም ለሥራዎ የተሰጡ ሽልማቶች። መለያ ያላቸው ሰዎች ሊያዩአቸው ይችላሉ።"
+    },
+    "add": {
+      "certificate": "የምስክር ወረቀት ያክሉ",
+      "award": "ሽልማት ያክሉ"
+    },
+    "edit": {
+      "certificate": "የምስክር ወረቀቱን ያርትዑ",
+      "award": "ሽልማቱን ያርትዑ"
+    },
+    "formHint": "እውነተኛ የሆነውንና የእርስዎ የሆነውን ብቻ ያክሉ። የመታወቂያ ወይም የፓስፖርት ቁጥር አያስገቡ።",
+    "name": "ስም",
+    "namePlaceholder": "ለምሳሌ፦ የፀጉር ሥራ ደረጃ 2",
+    "issuer": "የሰጠው አካል",
+    "issuerPlaceholder": "ለምሳሌ፦ ኮሌጅ ወይም ሚኒስቴር",
+    "year": "ዓመት (አማራጭ)",
+    "validUntil": "የሚያበቃበት ቀን (አማራጭ)",
+    "number": "የምስክር ወረቀቱ ቁጥር (አማራጭ)",
+    "numberHint": "ሰዎች የሰጠውን አካል ለመጠየቅ ሊጠቀሙበት ይችላሉ። መለያ ያለው ሰው ሁሉ ሊያየው ይችላል።",
+    "link": "ሊንክ (አማራጭ)",
+    "linkHint": "ሰዎች ትክክለኛነቱን ማረጋገጥ የሚችሉበት ገጽ።",
+    "save": "አስቀምጥ",
+    "cancel": "ተመለስ",
+    "saved": "ተቀምጧል",
+    "saveFailed": "ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "loadFailed": "የምስክር ወረቀቶችንና ሽልማቶችን መጫን አልተቻለም።",
+    "numberShown": "ቁጥር፦ {{number}}",
+    "validUntilShown": "እስከ {{date}} ድረስ ያገለግላል",
+    "expiredOn": "{{date}} ላይ ጊዜው አልፏል",
+    "openLink": "{{site}}፦ {{name}}ን ያረጋግጡ",
+    "editItem": "{{name}}ን ያርትዑ",
+    "remove": "አስወግድ",
+    "removeTitle": "ይህ ከመገለጫዎ ይወገድ?",
+    "removeFailed": "ማስወገድ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "error": {
+      "name": "ስሙን ያስገቡ።",
+      "issuer": "የሰጠውን አካል ያስገቡ።",
+      "issued_year": "ገና ያልደረሰ ዓመት አያስገቡ፤ ለምሳሌ 2024 ማስገባት ይችላሉ።",
+      "valid_until": "ቀን ያስገቡ።",
+      "link": "የድረ-ገጽ አድራሻ ያስገቡ፤ ለምሳሌ https://example.com።"
+    }
+  },
+  "readiness": {
+    "title": "ለደንበኞች ዝግጁነት",
+    "private": "ይህን ዝርዝር ማየት የሚችሉት እርስዎ ብቻ ነዎት።",
+    "count": "ከ{{total}} ውስጥ {{done}} ተጠናቋል",
+    "done": "ተጠናቋል",
+    "disclaimer": "ይህ ማስታወሻ እንጂ የሕግ ምክር አይደለም። አንዳንድ ሥራዎች የራሳቸው ፈቃድ ያስፈልጋቸዋል፤ የንግድ ቢሮዎን ይጠይቁ።",
+    "item": {
+      "identity": "የማንነት ማረጋገጫ",
+      "sellerKind": "የሻጩ ዓይነት፦ የተመዘገበ ንግድ ወይም ግለሰብ ሻጭ",
+      "legalName": "ሕጋዊ ስም",
+      "license": "የንግድ ፈቃድ",
+      "licenseDate": "የንግድ ፈቃድ፦ የሚያበቃበትን ቀን ያክሉ",
+      "licenseExpired": "የንግድ ፈቃድ፦ ያስገቡት የማብቂያ ቀን አልፏል",
+      "licenseSoon": "የንግድ ፈቃድ፦ በ30 ቀናት ውስጥ ያበቃል",
+      "tin": "የግብር ከፋይ መለያ ቁጥር (TIN)",
+      "phone": "ስልክ ወይም WhatsApp",
+      "map": "በካርታው ላይ ያለው ቦታ",
+      "hours": "የሥራ ሰዓታት",
+      "returnPolicy": "የመመለሻ ፖሊሲ",
+      "website": "ደንበኞች ማየት የሚችሉት ድረ-ገጽ"
+    }
   },
   "businessDetails": {
     "title": "የንግድ መረጃ",
