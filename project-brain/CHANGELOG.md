@@ -5,6 +5,11 @@
 - The 64 texts added with these screens, and 16 others on the same screens (the page guides, Skills, Education and so on), are approved in `language/amharic.xlsx`. A test fails when one is missing. A native speaker should read them.
 - "Personal", "Business" and "Message" on a profile were fixed in English in the code; they now follow the language.
 
+## 2027-01-02 — No Vercel previews for automated branches
+
+- Branches named `claude/…`, `ccr-…` and `dependabot/…` no longer build a preview, so the live website can be updated within the
+  free 100 deployments a day. End a branch name with `-preview` to get one. See DECISIONS 2027-01-02.
+
 ## 2027-01-01 — Notifications in Amharic
 
 - Notifications about orders, bookings, payments, messages, posts, follows, plans, moderation and the rest are saved in English and
