@@ -1157,7 +1157,17 @@ Certificates and awards on a person's profile (DECISIONS 2027-01-01). Requires a
   server), `credential_number`, `link`. `404` when either person blocked the other.
 - `POST`, `PUT` (the person only): the whole item. `kind`, `name` and `issuer` are required. An award keeps no number or last day. A wrong or
   unknown field answers `422` with `fields`; so does a 31st item, without `fields`.
-- `DELETE`: the person, or an admin (recorded as `admin.override`). **Response 204.**
+- `DELETE`: the person, or an admin with `{ "reason" }` (5 to 500 characters, else `422`). The person gets the reason in a notification; it is
+  recorded as `admin.override` and `credential.remove`. **Response 204.**
+
+### GET /api/businesses/:businessId/rewards, PUT /api/businesses/:businessId/rewards/:kind
+Rewards a business earns (DECISIONS 2027-01-02). What everybody sees is on the business itself, read-only: `reward_customers` (0, 10, 50 or
+100 different customers with a completed order) and `reward_highly_rated` (average of 4.8 or more from at least 10 reviews). Counted by the
+daily job `business-rewards`.
+- `GET` (owner or admin; `404` for others; never cached): `{ customers: { count, level, next, removed }, rating: { average, reviews, earned, min_average, min_reviews, removed }, counted_at }`.
+  `counted_at` is `null` until the first daily count.
+- `PUT` (admin): `kind` is `customers` or `rating`. `{ "removed": true, "reason": "…" }` takes it away at once and keeps it away; `{ "removed": false }` gives it back.
+  The owner gets a notification; audited as `business_reward.remove` and `business_reward.restore`. Answers like `GET`.
 
 ---
 
@@ -1316,7 +1326,7 @@ Response:
 ```json
 {
   "items": [
-    { "type": "showroom" | "business", "record": { ... }, "distance_km": 1.5, "relationship": "friend", "rating_avg": 4.5, "rating_count": 12 }
+    { "type": "showroom" | "business", "record": { ... }, "distance_km": 1.5, "relationship": "friend", "rating_avg": 4.5, "rating_count": 12, "reward_customers": 10, "reward_highly_rated": false }
   ],
   "owners": { "<owner_id>": { "display_name": "Dawit", "avatar_url": null, "is_verified": false, "is_seed": false, "ticker_text": null, "ticker_type": null } },
   "next_offset": 20
@@ -1517,7 +1527,7 @@ backend host sleeps when idle:
 | Cadence | Jobs |
 |---|---|
 | Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `membership-reminders` (tells members once, 3 days before a paid membership ends; starts paid periods left without dates; completes orders of periods that are over), `map-location-notices` (one message in the app per business that has no place on the map), `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily), `appointment-reminders`, `account-erasure` (deleted accounts: files still in storage, Stripe plans, and shop content whose moderation case ended) |
-| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it), `waiting-list-cleanup` (deletes waiting-list contact details 30 days after the person was told, or after 12 months; also closed follow requests after 30 days) |
+| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it), `waiting-list-cleanup` (deletes waiting-list contact details 30 days after the person was told, or after 12 months; also closed follow requests after 30 days), `business-rewards` (counts customers and reviews for the rewards businesses earn) |
 | By hand | `feed-ticker-backfill`, `demo-spotlight-carousel`, `demo-spotlight-refresh` |
 
 Returns `404` unless `JOBS_SECRET` (32+ characters) is set; needs

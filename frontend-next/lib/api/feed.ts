@@ -17,6 +17,9 @@ export interface BusinessFeedItem {
   /** Average stars from verified customers; null when nobody has reviewed. */
   rating_avg?: number | null;
   rating_count?: number;
+  /** Earned rewards (components/business/Rewards.tsx). Missing from an older API. */
+  reward_customers?: number;
+  reward_highly_rated?: boolean;
 }
 
 export interface FeedOwner {

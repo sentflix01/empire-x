@@ -6,6 +6,7 @@ import { ArrowRight, ChevronDown, Mail, MapPin, Phone } from 'lucide-react';
 import type { ProfileBusinessRecord } from '@/components/profile/BusinessProfile';
 import BusinessDetailsCard from '@/components/profile/BusinessDetailsCard';
 import BusinessReviews from '@/components/business/BusinessReviews';
+import Rewards, { rewardsOf } from '@/components/business/Rewards';
 import SafeImage from '@/components/ui/SafeImage';
 import { businessTypeLabel } from '@/lib/businessTypeLabel';
 import { fillForWhiteText } from '@/lib/contrast';
@@ -16,6 +17,8 @@ interface BusinessAboutProps {
   ownerId: string;
   /** The business chosen in the header: open at first, and when it changes. */
   selectedId: string;
+  isOwner: boolean;
+  isAdmin: boolean;
   /** A note for the owner under the name, for example "Only you can see this". */
   note?: (businessId: string) => React.ReactNode;
   /** "See full page" was tapped: the page is on this same screen, under Posts. */
@@ -23,7 +26,7 @@ interface BusinessAboutProps {
 }
 
 /** Each business with its own contact, hours, legal details, policy and reviews. One is open at a time, and only that one is loaded. */
-export default function BusinessAbout({ businesses, ownerId, selectedId, note, onOpenPage }: BusinessAboutProps) {
+export default function BusinessAbout({ businesses, ownerId, selectedId, isOwner, isAdmin, note, onOpenPage }: BusinessAboutProps) {
   const { t } = useTranslation();
   const [openId, setOpenId] = useState<string | null>(selectedId);
   useEffect(() => setOpenId(selectedId), [selectedId]);
@@ -72,6 +75,7 @@ export default function BusinessAbout({ businesses, ownerId, selectedId, note, o
                       ))}
                     </ul>
                   )}
+                  {recordId && <Rewards businessId={recordId} earned={rewardsOf(business)} isOwner={isOwner} isAdmin={isAdmin} />}
                   {recordId && <BusinessDetailsCard businessId={recordId} hours={parseBusinessHours(business.business_hours)} />}
                   {recordId && <BusinessReviews businessId={recordId} businessName={business.business_name ?? null} />}
                   {id && (

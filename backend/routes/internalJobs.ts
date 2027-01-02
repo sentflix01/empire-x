@@ -36,6 +36,7 @@ import { purgeClosedFollowRequests } from '../lib/follows';
 import { purgeOldPositions } from '../lib/locationSharing';
 import { purgeRemovedContent } from '../lib/moderationRetention';
 import { runAccountErasure } from '../lib/accountErasure';
+import { countBusinessRewards } from '../lib/businessRewards';
 
 const { runBusinessSubscriptionLifecycle } = require('../scripts/business-subscription-lifecycle') as {
   runBusinessSubscriptionLifecycle: () => Promise<unknown>;
@@ -73,6 +74,8 @@ export const JOBS: Record<string, { leaseSeconds: number; run: () => Promise<unk
   // Contact details 30 days after the person was told, or after 12 months (DECISIONS 2026-12-24)
   // Also closed follow requests after 30 days (DECISIONS 2026-12-28), and shared positions older than 24 hours (2026-12-31)
   'waiting-list-cleanup':      { leaseSeconds: LEASE_DEFAULT_S, run: async () => ({ waiting_list: await purgeWaitingList(), follow_requests: await purgeClosedFollowRequests(), positions: await purgeOldPositions() }) },
+  // Rewards businesses earn from completed orders and reviews (DECISIONS 2027-01-02)
+  'business-rewards':          { leaseSeconds: LEASE_DEFAULT_S, run: () => countBusinessRewards() },
   // One reminder 3 days before a paid membership ends (DECISIONS 2026-12-24)
   'membership-reminders':      { leaseSeconds: LEASE_DEFAULT_S, run: () => sendMembershipReminders() },
   // One message per business that is not on the map (DECISIONS 2027-01-01)

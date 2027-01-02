@@ -80,11 +80,15 @@ router.get('/businesses', optionalAuth, async (req: Request, res: Response) => {
       );
       for (const r of rows) pins.set(String(r.id), { lat: Number(r.latitude), lon: Number(r.longitude), exact: r.address_public === true });
     }
-    // Ratings from verified customers (business_reviews), one query for the page's businesses.
-    const ratings = new Map<string, { avg: number; count: number }>();
+    // Ratings from verified customers (business_reviews) and earned rewards (lib/businessRewards), one query for the page's businesses.
+    const ratings = new Map<string, { avg: number | null; count: number; customers: number; highlyRated: boolean }>();
     if (pinIds.length) {
-      const { rows } = await pool.query('SELECT id, average_rating, review_count FROM businesses WHERE id = ANY($1::uuid[]) AND review_count > 0', [pinIds]);
-      for (const r of rows) ratings.set(String(r.id), { avg: Number(r.average_rating), count: Number(r.review_count) });
+      const { rows } = await pool.query(
+        `SELECT id, average_rating, review_count, reward_customers, reward_highly_rated FROM businesses
+          WHERE id = ANY($1::uuid[]) AND (review_count > 0 OR reward_customers > 0)`, [pinIds]);
+      for (const r of rows) ratings.set(String(r.id), {
+        avg: Number(r.review_count) > 0 ? Number(r.average_rating) : null, count: Number(r.review_count), customers: Number(r.reward_customers), highlyRated: r.reward_highly_rated === true,
+      });
     }
     const distanceOf = (businessId: unknown): number | null => {
       const pin = hasPoint && businessId ? pins.get(String(businessId)) : undefined;
@@ -161,6 +165,8 @@ router.get('/businesses', optionalAuth, async (req: Request, res: Response) => {
         relationship: relationship[i.ownerId] ?? null,
         rating_avg: ratings.get(i.businessId)?.avg ?? null,
         rating_count: ratings.get(i.businessId)?.count ?? 0,
+        reward_customers: ratings.get(i.businessId)?.customers ?? 0,
+        reward_highly_rated: ratings.get(i.businessId)?.highlyRated ?? false,
       })),
       owners,
       next_offset: offset + limit < inRange.length ? offset + limit : null,

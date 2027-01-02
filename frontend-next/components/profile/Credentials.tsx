@@ -5,6 +5,7 @@ import { Award, ExternalLink, FileCheck, Pencil, Plus, Trash2 } from 'lucide-rea
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import RemoveWithReasonDialog from '@/components/ui/RemoveWithReasonDialog';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -89,9 +90,10 @@ function CredentialDialog({ kind, saved, onClose, onSaved }: { kind: Kind; saved
 /**
  * Certificates and awards of a person, always with the line that Nodbusiness
  * did not check them. The owner adds, changes and removes them here. Visitors
- * see only the kinds that have something.
+ * see only the kinds that have something. An admin can remove a false one, with
+ * a reason the person gets.
  */
-export default function Credentials({ list, isOwner, onChange }: { list: Credential[]; isOwner: boolean; onChange: (next: Credential[]) => void }) {
+export default function Credentials({ list, isOwner, isAdmin, onChange }: { list: Credential[]; isOwner: boolean; isAdmin: boolean; onChange: (next: Credential[]) => void }) {
   const { t, i18n } = useTranslation();
   const [editing, setEditing] = useState<{ kind: Kind; saved: Credential | null } | null>(null);
   const [removing, setRemoving] = useState<Credential | null>(null);
@@ -142,9 +144,9 @@ export default function Credentials({ list, isOwner, onChange }: { list: Credent
                           </a>
                         )}
                       </div>
-                      {isOwner && (
+                      {(isOwner || isAdmin) && (
                         <div className="flex shrink-0">
-                          <button type="button" className={SMALL} aria-label={t('credentials.editItem', { name: c.name })} onClick={() => setEditing({ kind, saved: c })}><Pencil className="h-4 w-4" aria-hidden="true" /></button>
+                          {isOwner && <button type="button" className={SMALL} aria-label={t('credentials.editItem', { name: c.name })} onClick={() => setEditing({ kind, saved: c })}><Pencil className="h-4 w-4" aria-hidden="true" /></button>}
                           <button type="button" className={SMALL} aria-label={t('editProfile.removeItem', { item: c.name })} onClick={() => setRemoving(c)}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
                         </div>
                       )}
@@ -160,7 +162,11 @@ export default function Credentials({ list, isOwner, onChange }: { list: Credent
         <CredentialDialog kind={editing.kind} saved={editing.saved} onClose={() => setEditing(null)}
           onSaved={(c) => onChange(editing.saved ? list.map((x) => (x.id === c.id ? c : x)) : [...list, c])} />
       )}
-      <ConfirmDialog open={Boolean(removing)} onOpenChange={(open) => { if (!open) setRemoving(null); }} title={t('credentials.removeTitle')}
+      {removing && !isOwner && (
+        <RemoveWithReasonDialog title={t('editProfile.removeItem', { item: removing.name })} onClose={() => setRemoving(null)}
+          onRemove={async (reason) => { await deleteCredential(removing.id, reason); onChange(list.filter((c) => c.id !== removing.id)); }} />
+      )}
+      <ConfirmDialog open={Boolean(removing) && isOwner} onOpenChange={(open) => { if (!open) setRemoving(null); }} title={t('credentials.removeTitle')}
         description={removing?.name ?? ''} confirmLabel={t('credentials.remove')} cancelLabel={t('credentials.cancel')} onConfirm={remove} />
     </>
   );

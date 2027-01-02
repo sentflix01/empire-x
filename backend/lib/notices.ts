@@ -195,3 +195,24 @@ export const APPEAL_CHANGES = {
 export const appealDecidedNotice = (change: keyof typeof APPEAL_CHANGES, note: string) =>
   notice(change === 'stands' ? 'Your appeal was reviewed: the decision stands' : 'Your appeal was successful', `${APPEAL_CHANGES[change][0]} Reviewer's note: ${note}`,
     change === 'stands' ? 'ይግባኝዎ ታይቷል፦ ውሳኔው ይጸናል' : 'ይግባኝዎ ተቀባይነት አግኝቷል', `${APPEAL_CHANGES[change][1]} የገምጋሚው ማስታወሻ፦ ${note}`);
+
+// ── Taken away by an admin: a reward (lib/businessRewards.ts) or a certificate (routes/credentials.ts) ────────
+
+/** The reason an admin typed, or null when it is missing or not 5 to 500 characters. */
+export const removalReason = (body: unknown): string | null => {
+  const typed = (body as { reason?: unknown } | null | undefined)?.reason;
+  const reason = typeof typed === 'string' ? typed.trim() : '';
+  return reason.length >= 5 && reason.length <= 500 ? reason : null;
+};
+const REWARD_NAMES = { customers: ['customers reward', 'የደንበኞች ሽልማት'], rating: ['Highly rated reward', 'የከፍተኛ ደረጃ ሽልማት'] } as const;
+/** reason: null when the reward is given back. */
+export const rewardNotice = (business: string | null, kind: keyof typeof REWARD_NAMES, reason: string | null) => {
+  const [en, am] = REWARD_NAMES[kind];
+  const name = business || 'your business';
+  const nameAm = business ? `«${business}»` : 'ንግድዎ';
+  return reason
+    ? notice(`${name}: reward removed`, `Nodbusiness removed the ${en}. Reason: ${reason}`, `${nameAm}፦ ሽልማት ተወግዷል`, `Nodbusiness ${am} አስወግዷል። ምክንያት፦ ${reason}`)
+    : notice(`${name}: reward given back`, `Nodbusiness gave back the ${en}. It shows when the numbers reach it.`, `${nameAm}፦ ሽልማት ተመልሷል`, `Nodbusiness ${am} መልሷል። ቁጥሮቹ ሲደርሱ ይታያል።`);
+};
+export const credentialRemovedNotice = (name: string, reason: string) =>
+  notice('Removed from your profile', `Nodbusiness removed "${name}". Reason: ${reason}`, 'ከመገለጫዎ ተወግዷል', `Nodbusiness «${name}»ን አስወግዷል። ምክንያት፦ ${reason}`);

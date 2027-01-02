@@ -69,6 +69,10 @@
       "description": "Reviews of a business by verified customers."
     },
     {
+      "name": "businessRewards",
+      "description": "the numbers behind a business's rewards (DECISIONS 2027-01-02)."
+    },
+    {
       "name": "businessRooms",
       "description": "a business's room types and its bookings calendar."
     },
@@ -4553,6 +4557,100 @@
         "x-source": "backend/routes/businessReviews.ts:184"
       }
     },
+    "/api/businesses/{businessId}/rewards": {
+      "get": {
+        "operationId": "get_businesses_businessId_rewards",
+        "tags": [
+          "businessRewards"
+        ],
+        "summary": "GET /api/businesses/{businessId}/rewards",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/businessRewards.ts:28"
+      }
+    },
+    "/api/businesses/{businessId}/rewards/{kind}": {
+      "put": {
+        "operationId": "put_businesses_businessId_rewards_kind",
+        "tags": [
+          "businessRewards"
+        ],
+        "summary": "PUT /api/businesses/{businessId}/rewards/{kind}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "admin",
+        "x-source": "backend/routes/businessRewards.ts:42"
+      }
+    },
     "/api/businesses/{businessId}/rooms": {
       "get": {
         "operationId": "get_businesses_businessId_rooms",
@@ -5682,7 +5780,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/credentials.ts:29"
+        "x-source": "backend/routes/credentials.ts:33"
       },
       "post": {
         "operationId": "post_credentials",
@@ -5710,7 +5808,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/credentials.ts:44"
+        "x-source": "backend/routes/credentials.ts:48"
       }
     },
     "/api/credentials/{id}": {
@@ -5753,7 +5851,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/credentials.ts:54"
+        "x-source": "backend/routes/credentials.ts:58"
       },
       "delete": {
         "operationId": "delete_credentials_id",
@@ -5791,7 +5889,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/credentials.ts:64"
+        "x-source": "backend/routes/credentials.ts:68"
       }
     },
     "/api/delivery/order/{orderId}": {
@@ -10971,7 +11069,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:437"
+        "x-source": "backend/index.ts:438"
       }
     },
     "/metrics": {
@@ -11001,7 +11099,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:437"
+        "x-source": "backend/index.ts:438"
       }
     },
     "/api/internal/jobs/{name}": {
@@ -11037,7 +11135,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/internalJobs.ts:130"
+        "x-source": "backend/routes/internalJobs.ts:133"
       }
     },
     "/api/locations/update": {

@@ -4,7 +4,8 @@
  *
  * GET /?user_id=   a person's list, for signed-in people: it is about the person, and
  *                  personal details need an account (platform model decisions §7).
- * POST /, PUT /:id the person's own. DELETE /:id the person, or an admin removing a false one.
+ * POST /, PUT /:id the person's own. DELETE /:id the person, or an admin removing a false one:
+ *                  the admin gives a reason and the person gets it.
  */
 import { Router } from 'express';
 import type { Request, Response } from 'express';
@@ -15,7 +16,10 @@ import { requireAuth } from '../middleware/auth';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
+import { auditActor, auditLog } from '../lib/auditLogger';
 import { isBlockedEitherWay } from '../lib/socialGraph';
+import { credentialRemovedNotice, removalReason, saveNotice } from '../lib/notices';
+import { emitNotification } from '../socket';
 import { addCredential, changeCredential, listCredentials, MAX_CREDENTIALS, parseCredential } from '../lib/credentials';
 
 const router = Router();
@@ -63,11 +67,19 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
 
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { rows: [gone] } = await pool.query<{ user_id: string }>(
-      'DELETE FROM owner_credentials WHERE id = $1 AND (user_id = $2 OR $3::boolean) RETURNING user_id',
-      [req.params.id, req.user!.id, isAdminWithMfa(req.user)]);
+    const { rows: [found] } = await pool.query<{ user_id: string }>('SELECT user_id FROM owner_credentials WHERE id = $1', [req.params.id]);
+    const own = found?.user_id === req.user!.id;
+    if (!found || (!own && !isAdminWithMfa(req.user))) { apiError.notFound(res, 'Not found'); return; }
+    const reason = own ? null : removalReason(req.body);
+    if (!own && !reason) { apiError.validationError(res, 'Write a reason of 5 to 500 characters', [{ field: 'reason', message: 'Write a reason of 5 to 500 characters' }]); return; }
+    const { rows: [gone] } = await pool.query<{ user_id: string; name: string }>('DELETE FROM owner_credentials WHERE id = $1 RETURNING user_id, name', [req.params.id]);
     if (!gone) { apiError.notFound(res, 'Not found'); return; }
     recordAdminOverride(req, gone.user_id);
+    if (reason) {
+      await auditLog({ ...auditActor(req), action: 'credential.remove', entity_type: 'owner_credential', entity_id: req.params.id, metadata: { user_id: gone.user_id, reason } });
+      await saveNotice(pool, gone.user_id, 'moderation', credentialRemovedNotice(gone.name, reason), '/profile')
+        .then((saved) => emitNotification(gone.user_id, saved), (err: Error) => logger.warn({ err: err.message }, 'credential notice not saved'));
+    }
     res.status(204).end();
   } catch (err) { failed(res, err, 'delete'); }
 });

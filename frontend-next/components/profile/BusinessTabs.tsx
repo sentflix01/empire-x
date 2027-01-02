@@ -11,6 +11,7 @@ import BusinessProfile, { type ProfileBusinessRecord } from '@/components/profil
 import BusinessAbout from '@/components/profile/BusinessAbout';
 import PersonAbout from '@/components/profile/PersonAbout';
 import ProfileTabs from '@/components/profile/ProfileTabs';
+import { rewardsOf } from '@/components/business/Rewards';
 import ReadinessChecklist from '@/components/profile/ReadinessChecklist';
 
 type FeedCard = React.ComponentProps<typeof BusinessFeedCard>['biz'];
@@ -88,7 +89,7 @@ export default function BusinessTabs({ profile, businesses, cards, selected, pag
             <BusinessFeedCard biz={card as FeedCard} viewer={user} ownerName={profile.display_name} ownerAvatarUrl={profile.avatar_url as string | undefined}
               ownerIsVerified={Boolean(profile.is_verified)} ownerIsSeed={Boolean(profile.is_seed)}
               ownerTickerText={profile.ticker_text} ownerTickerType={profile.ticker_type}
-              ratingAvg={record?.average_rating == null ? null : Number(record.average_rating)} ratingCount={record?.review_count ?? 0} />
+              ratingAvg={record?.average_rating == null ? null : Number(record.average_rating)} ratingCount={record?.review_count ?? 0} rewards={rewardsOf(record)} />
           </div>
         );
       }))}
@@ -114,11 +115,11 @@ export default function BusinessTabs({ profile, businesses, cards, selected, pag
                 </p>
               )}
               {isOwner && <ReadinessChecklist businesses={overview} verified={Boolean(profile.is_verified)} />}
-              <PersonAbout profile={profile} signedIn={showPerson} isOwner={isOwner} />
+              <PersonAbout profile={profile} signedIn={showPerson} isOwner={isOwner} isAdmin={!isOwner && user?.role === 'admin'} />
             </div>
           ) : (
             <BusinessAbout businesses={businesses.length ? businesses : [{ ...profile, id: '' } as ProfileBusinessRecord]} ownerId={profile.user_id}
-              selectedId={selected?.id ?? ''} note={hiddenNote} onOpenPage={() => setTab('posts')} />
+              selectedId={selected?.id ?? ''} isOwner={isOwner} isAdmin={user?.role === 'admin'} note={hiddenNote} onOpenPage={() => setTab('posts')} />
           )}
         </>
       )}

@@ -95,6 +95,9 @@ export interface Business extends BaseEntity {
   /** Average stars from verified customers (business_reviews) and how many reviewed. */
   average_rating?: number | string | null;
   review_count?: number | null;
+  /** Earned rewards (components/business/Rewards.tsx): the customer level reached, and highly rated. */
+  reward_customers?: number;
+  reward_highly_rated?: boolean;
   business_name?: string;
   /** Older 9-value category (shop, course…), derived from the main category; kept for existing screens. */
   business_category?: string;
