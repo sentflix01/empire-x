@@ -6,10 +6,21 @@
   original characters are restored (`backend/scripts/showroom-digests.js`), and tests check the subject and the text.
 - Owners get it only once the live app can send email (TD-031).
 
+## 2027-01-02 — Plan dates in Addis Ababa time
+
+- The English notifications and emails about a plan name its last day in Addis Ababa, like the Amharic. They used the server's day,
+  one day early for a plan that ends between midnight and 3 am. Dates are written "13 January 2027" (`enDay`, `backend/lib/notices.ts`).
+- The notification and email about a date request say "for an event" or "for an engagement", not "for a other" or "for a engagement".
+
 ## 2027-01-02 — Posts and About, certificates and the readiness checklist in Amharic
 
 - The 64 texts added with these screens, and 16 others on the same screens (the page guides, Skills, Education and so on), are approved in `language/amharic.xlsx`. A test fails when one is missing. A native speaker should read them.
 - "Personal", "Business" and "Message" on a profile were fixed in English in the code; they now follow the language.
+
+## 2027-01-02 — No Vercel previews for automated branches
+
+- Branches named `claude/…`, `ccr-…` and `dependabot/…` no longer build a preview, so the live website can be updated within the
+  free 100 deployments a day. End a branch name with `-preview` to get one. See DECISIONS 2027-01-02.
 
 ## 2027-01-01 — Notifications in Amharic
 

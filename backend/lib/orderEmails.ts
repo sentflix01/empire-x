@@ -40,6 +40,8 @@ const PREFIXED: Record<string, string[]> = {
 export const EVENTS: Record<string, string> = {
   Catering: 'የምግብ ዝግጅት', Wedding: 'ሠርግ', Engagement: 'ቀለበት', Birthday: 'ልደት', 'Meeting or conference': 'ስብሰባ ወይም ጉባኤ', 'Holiday party': 'የበዓል ዝግጅት', Other: 'ሌላ ዝግጅት',
 };
+/** The kind of event in an English sentence: "a wedding", "an engagement", "an event" for Other. */
+export const eventEn = (what: string): string => (what === 'Other' ? 'an event' : `${/^[AEIOU]/.test(what) ? 'an' : 'a'} ${what.toLowerCase()}`);
 
 /**
  * The order's title with the parts the server added ("Quote:", "· 3 nights", the date) in Amharic. Names a
