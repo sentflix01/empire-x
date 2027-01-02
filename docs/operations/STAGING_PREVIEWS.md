@@ -1,6 +1,6 @@
 # Previews, production and a staging backend
 
-> **Last updated:** 2026-12-09
+> **Last updated:** 2027-01-02
 > **Owner:** Project owner (Vercel, Render and Supabase dashboards)
 
 ## The two addresses
@@ -8,7 +8,7 @@
 | | Preview | Production |
 |---|---|---|
 | Example | `nodbusiness-git-<branch>-sentflixs-projects.vercel.app` | `nodbusiness.vercel.app` |
-| Built from | A pull request's branch, on every push | `main`, on every merge |
+| Built from | A pull request's branch, on every push. Not `claude/…`, `ccr-…` or `dependabot/…`, unless the name ends in `-preview` | `main`, on every merge |
 | Used by | The owner and reviewers, before merging | Real users |
 | Indexed by search engines | No | Yes |
 

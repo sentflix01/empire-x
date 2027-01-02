@@ -1,6 +1,6 @@
 # Nodbusiness — Vercel Setup Guide
 
-> **Last updated:** 2026-12-22
+> **Last updated:** 2027-01-02
 > **Current live URL:** https://nodbusiness.vercel.app
 > **Project:** `nodbusiness` on Vercel Hobby (free)
 
@@ -41,7 +41,7 @@
 
 **Automatic:** after CI passes on a push to `main` that changes files in `frontend-next/`, the GitHub Actions `deploy.yml` workflow deploys it with the Vercel CLI (after the migration job). The push itself does not deploy: `frontend-next/vercel.json` turns off Vercel's own Git deployments for `main` (`git.deploymentEnabled`). Keep that file. Without it, Vercel also deploys every merge straight to production, before CI and the migrations, and each merge uses two of the 100 deployments a day on the free plan.
 
-**Preview deployments:** Every PR automatically gets a preview URL at `nodbusiness-git-BRANCH-<team-slug>.vercel.app`. Previews call the production backend, which does not trust their origin, so they cannot sign in; see [STAGING_PREVIEWS.md](STAGING_PREVIEWS.md) for what they can do and how to give them a staging backend.
+**Preview deployments:** A PR gets a preview URL at `nodbusiness-git-BRANCH-<team-slug>.vercel.app`, except from automated branches (`claude/…`, `ccr-…`, `dependabot/…`): their pushes used up the free plan's 100 deployments a day, and the live site could not be updated. To get a preview of such work, push it to a branch whose name ends in `-preview`, for example `claude/new-page-preview`. The rules are in `frontend-next/vercel.json`. Do not use Vercel's "Ignored Build Step" for this: a build it cancels still counts. Previews call the production backend, which does not trust their origin, so they cannot sign in; see [STAGING_PREVIEWS.md](STAGING_PREVIEWS.md) for what they can do and how to give them a staging backend.
 
 **Deployment in CI:** `deploy.yml` runs `vercel build --prod`, then
 `vercel deploy --prebuilt --prod`. Pipeline, manual deploys and rollback:

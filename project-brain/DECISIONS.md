@@ -6015,3 +6015,18 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **How to reverse:** revert the change; `DROP TABLE owner_credentials` once nobody needs the entries.
 - **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/backend/API.md`, `docs/legal/PRIVACY_POLICY.md`. Tests:
   `backend/test/db/credentials.db.test.js`, `frontend-next/test/profile/credentials.test.tsx`.
+
+### 2027-01-02 — No Vercel previews for automated branches
+
+- **Status:** Proposed (owner to confirm)
+- **Decision owner:** Project owner
+- **Context:** the free plan allows 100 deployments in 24 hours, previews included. On 1 Jan 2027 about 55 previews were built
+  and Vercel refused the live website's update three times. Almost every pull request comes from a `claude/` branch.
+- **Decision:** `frontend-next/vercel.json` turns off Git deployments for `claude/**`, `ccr-*` and `dependabot/**`. A branch whose
+  name ends in `-preview` still gets one, and so does any other branch. This changes "Pull request previews stay on" in the
+  entry of 2026-12-22; `main` stays as decided there.
+- **What is lost:** no clickable preview for most pull requests. CI still builds the website and runs the browser tests.
+- **Options rejected:** Vercel's "Ignored Build Step", for example to build only when website files change (Vercel counts a
+  cancelled build as a full deployment); all previews off; Vercel Pro (costs money).
+- **How to reverse:** remove those lines from `frontend-next/vercel.json` and `frontend-next/test/vercelConfig.test.ts`.
+- **Source (read 2 Jan 2027):** Vercel docs, "Git configuration" (`git.deploymentEnabled`) and "Project settings" (Ignored Build Step).
