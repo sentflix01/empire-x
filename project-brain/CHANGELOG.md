@@ -3,7 +3,7 @@
 ## 2027-01-02 — No Vercel previews for automated branches
 
 - Branches named `claude/…`, `ccr-…` and `dependabot/…` no longer build a preview, so the live website can be updated within the
-  free 100 deployments a day. End a branch name with `-preview` to get one. Proposed; see DECISIONS 2027-01-02.
+  free 100 deployments a day. End a branch name with `-preview` to get one. See DECISIONS 2027-01-02.
 
 ## 2027-01-01 — Notifications in Amharic
 

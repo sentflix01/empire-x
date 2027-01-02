@@ -6018,7 +6018,7 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 
 ### 2027-01-02 — No Vercel previews for automated branches
 
-- **Status:** Proposed (owner to confirm)
+- **Status:** Accepted (owner, 2 Jan 2027: "Open & merge when green")
 - **Decision owner:** Project owner
 - **Context:** the free plan allows 100 deployments in 24 hours, previews included. On 1 Jan 2027 about 55 previews were built
   and Vercel refused the live website's update three times. Almost every pull request comes from a `claude/` branch.
