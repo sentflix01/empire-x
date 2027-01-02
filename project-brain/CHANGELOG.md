@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2027-01-02 — The weekly website report email has its symbols back
+
+- Its subject and text showed `?` and `??` where 🩺, —, ·, ✓ and → belong, since the file was once saved in the wrong encoding. The
+  original characters are restored (`backend/scripts/showroom-digests.js`), and tests check the subject and the text.
+- Owners get it only once the live app can send email (TD-031).
+
 ## 2027-01-02 — Posts and About, certificates and the readiness checklist in Amharic
 
 - The 64 texts added with these screens, and 16 others on the same screens (the page guides, Skills, Education and so on), are approved in `language/amharic.xlsx`. A test fails when one is missing. A native speaker should read them.

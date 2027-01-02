@@ -44,7 +44,12 @@ describe('buildDigestHtml', () => {
   });
   test('positive case shows all-clear instead of findings', () => {
     const clean = buildDigestHtml({ ...report, findings: [] }, 'X', 'u');
-    expect(clean).toContain('No issues found');
+    expect(clean).toContain('✓ No issues found — excellent showroom!');
+  });
+  test('has its symbols, not question marks from a badly saved file', () => {
+    for (const text of [html, buildDigestHtml({ ...report, findings: [] }, 'X', 'u')]) expect(text.replace('create?edit=', '')).not.toContain('?');
+    expect(html).toContain('🩺 Showroom Health Report');
+    expect(html).toContain('Improve in the builder →');
   });
 });
 
