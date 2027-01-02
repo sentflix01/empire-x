@@ -1,9 +1,9 @@
 # Phone sign-up with Telegram and WhatsApp: set-up and testing
 
-> Last updated: 2027-01-02
+> Last updated: 2027-01-01
 
-People can sign up and sign in with a phone number, without an email, through Telegram or WhatsApp. Each is **off** until
-its steps below are done (on the live site Telegram is on since 2 January 2027, with the bot @NodbusinessTestBot). Decision, limits and risks: `project-brain/DECISIONS.md`, 2027-01-01 "Phone sign-up with Telegram
+People can sign up and sign in with a phone number, without an email, through Telegram or WhatsApp. Both are **off** until
+the steps below are done. Decision, limits and risks: `project-brain/DECISIONS.md`, 2027-01-01 "Phone sign-up with Telegram
 and WhatsApp". Code: `backend/routes/phoneAuth.ts`, `backend/lib/telegramLogin.ts`, `backend/lib/whatsappLogin.ts`.
 
 Put secrets only in Render (backend → Environment). Never in Git or in a chat.
@@ -13,15 +13,10 @@ Put secrets only in Render (backend → Environment). Never in Git or in a chat.
 1. In Telegram, open **@BotFather** (blue tick) and create a bot with `/newbot`, or use the one that sends notifications.
    People see its name when they sign in.
 2. Open BotFather's app, choose the bot, then **Login Widget**.
-3. If the screen offers **Switch to OpenID Connect Login**, tap it: a new bot starts with Telegram's older login, which does
-   not show the two values below. Under **Allowed URLs** register this address, exactly: `https://<the website>/auth/telegram/callback`. `<the website>` is the first address in
+3. Register this address, exactly: `https://<the website>/auth/telegram/callback`. `<the website>` is the first address in
    the backend's `FRONTEND_URL`.
 4. Copy the **Client ID** and **Client Secret** into Render as `TELEGRAM_LOGIN_CLIENT_ID` and `TELEGRAM_LOGIN_CLIENT_SECRET`.
 5. Set `FF_PHONE_SIGNUP_TELEGRAM=true`, let Render restart, and sign up with a real phone.
-
-The Client Secret is not the bot token. Telegram always lets people refuse to share their number. Then it still tells them
-"You have successfully logged in", but Nodbusiness signs nobody in and asks them to try again. Test this in a new private
-window, so an earlier sign-in is not mistaken for a new one.
 
 ## WhatsApp (free up to 1,000 replies a month)
 

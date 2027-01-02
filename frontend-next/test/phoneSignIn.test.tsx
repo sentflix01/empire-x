@@ -56,11 +56,8 @@ describe('buttons', () => {
     expect(container.innerHTML).toBe('');
     rerender(<PhoneSignInButtons {...props} options={{ telegram: false, whatsapp: true }} />);
     expect(screen.queryByText('Continue with Telegram')).toBeNull();
-    expect(screen.queryByText(/Telegram will ask/)).toBeNull();
     fireEvent.click(screen.getByText('Continue with WhatsApp'));
     expect(props.onWhatsApp).toHaveBeenCalled();
-    rerender(<PhoneSignInButtons {...props} options={{ telegram: true, whatsapp: false }} />);
-    expect(screen.getByText(/Telegram will ask to share your phone number/)).toBeTruthy();
     h.get.mockRejectedValueOnce(new Error('offline'));
     expect(await phoneOptions()).toEqual({ telegram: false, whatsapp: false });
   });
@@ -140,23 +137,10 @@ describe('back from Telegram', () => {
     expect(h.replace).toHaveBeenCalledWith('/orders');
   });
 
-  it('signs nobody in without the number, and offers Telegram again', async () => {
-    h.post.mockRejectedValueOnce({ status: 422, code: 'PHONE_NOT_SHARED', error: 'x' });
-    await open({ telegram: { code: 'c', state: 's' } });
-    expect(screen.getByRole('alert').textContent).toMatch(/did not share your phone number, so you are not signed in/);
-    expect(h.storeToken).not.toHaveBeenCalled();
-    expect(h.completeLogin).not.toHaveBeenCalled();
-    h.post.mockRejectedValueOnce({ status: 503, code: 'TELEGRAM_UNAVAILABLE', error: 'x' });
-    fireEvent.click(screen.getByText('Try again with Telegram')); await wait(0);
-    expect(h.post).toHaveBeenLastCalledWith('/api/auth/phone/telegram/start', {}, expect.anything());
-    expect(screen.getByRole('alert').textContent).toMatch(/not answering/);
-  });
-
   it('says which app to use, or that it was not finished', async () => {
     h.post.mockRejectedValueOnce({ status: 409, code: 'PHONE_USES_OTHER_APP', channel: 'whatsapp', error: 'x' });
     await open({ telegram: { code: 'c', state: 's' } });
     expect(screen.getByRole('alert').textContent).toBe('This number already has an account. Continue with WhatsApp to sign in.');
-    expect(screen.queryByText('Try again with Telegram')).toBeNull();
     await open({ telegram: { code: null, state: null } });
     expect(screen.getByText(/did not finish in Telegram/)).toBeTruthy();
   });

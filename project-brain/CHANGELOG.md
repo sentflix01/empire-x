@@ -1,10 +1,5 @@
 # Project Brain Changelog
 
-## 2027-01-02 — Telegram sign-in says it needs the phone number
-
-- The sign-in and sign-up pages say that Telegram will ask for the number and why. Someone who refuses is told they are not signed in
-  and can try again from that page. The rule is unchanged: no number, no sign-in. Set-up guide: `docs/operations/PHONE_SIGN_IN.md`.
-
 ## 2027-01-02 — The weekly website report email has its symbols back
 
 - Its subject and text showed `?` and `??` where 🩺, —, ·, ✓ and → belong, since the file was once saved in the wrong encoding. The

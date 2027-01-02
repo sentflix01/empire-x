@@ -11,11 +11,9 @@ interface Props {
   journey: PhoneJourney;
   onWhatsApp: () => void;
   onError: (message: string) => void;
-  /** Shown after Telegram was refused: the button then says "Try again with Telegram". */
-  again?: boolean;
 }
 
-export default function PhoneSignInButtons({ options, journey, onWhatsApp, onError, again = false }: Props) {
+export default function PhoneSignInButtons({ options, journey, onWhatsApp, onError }: Props) {
   const { t } = useTranslation();
   const [leaving, setLeaving] = useState(false);
 
@@ -37,7 +35,7 @@ export default function PhoneSignInButtons({ options, journey, onWhatsApp, onErr
       {options.telegram && (
         <Button type="button" variant="outline" className="h-11 w-full font-medium" disabled={leaving} onClick={() => { void telegram(); }}>
           {leaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="mr-2 h-4 w-4" aria-hidden="true" />}
-          {t(again ? 'phoneAuth.telegramAgain' : 'phoneAuth.telegram')}
+          {t('phoneAuth.telegram')}
         </Button>
       )}
       {options.whatsapp && (
@@ -45,7 +43,7 @@ export default function PhoneSignInButtons({ options, journey, onWhatsApp, onErr
           <MessageCircle className="mr-2 h-4 w-4" aria-hidden="true" />{t('phoneAuth.whatsapp')}
         </Button>
       )}
-      <p className="text-center text-xs text-muted-foreground">{t(options.telegram ? 'phoneAuth.telegramHint' : 'phoneAuth.hint')}</p>
+      <p className="text-center text-xs text-muted-foreground">{t('phoneAuth.hint')}</p>
     </div>
   );
 }

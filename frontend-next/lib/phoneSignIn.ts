@@ -97,13 +97,6 @@ export const forgetWhatsAppAttempt = () => forget(ATTEMPT_KEY);
 let appealToken: string | null = null;
 export function takeAppealToken(): string | null { const token = appealToken; appealToken = null; return token; }
 
-const TELEGRAM_RETRY = ['PHONE_NOT_SHARED', 'TELEGRAM_LOGIN_EXPIRED', 'TELEGRAM_UNAVAILABLE', 'TELEGRAM_NOT_VERIFIED'];
-/** Whether going to Telegram again can help. It cannot when the number belongs to another account or the account is suspended. */
-export function telegramCanRetry(err: unknown): boolean {
-  const code = apiErrorBody(err)?.code;
-  return typeof code === 'string' && TELEGRAM_RETRY.includes(code);
-}
-
 /** The API's refusal in the person's language. */
 export function phoneErrorText(t: TFunction, err: unknown): string {
   const body = apiErrorBody(err);
